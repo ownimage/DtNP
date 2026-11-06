@@ -383,12 +383,18 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2f45d82eafeaf5c4f89c6fc396c54980, type: 2}
-  - {fileID: 2100000, guid: 07d3965712637b3439d40789acbd5173, type: 2}
-  - {fileID: 2100000, guid: 44a9759384a597a44be3755da988fd07, type: 2}
-  - {fileID: 2100000, guid: bfc6e13e7bfeb9649aabee1fb63f6c10, type: 2}
-  - {fileID: 2100000, guid: d006fbc9bef293347ad84eef039896d8, type: 2}
-  - {fileID: 2100000, guid: 02270cb9c0e0ca942969ee628542b369, type: 2}
+  - {fileID: 2100000, guid: 32f70cc8f249010408875ba02759abc4, type: 2}
+  - {fileID: 2100000, guid: 1cfb7dfad0dece64b993ff991f933ebf, type: 2}
+  - {fileID: 2100000, guid: d88347206f1218e49a6e6411c363a67b, type: 2}
+  - {fileID: 2100000, guid: 008ce699fdc50ff42b38aaea4fc9a14f, type: 2}
+  - {fileID: 2100000, guid: 926a96dd92bfbcc47929aabc46556a9a, type: 2}
+  - {fileID: 2100000, guid: e404ff2fa49b70b46830456bd8e29aee, type: 2}
+  - {fileID: 2100000, guid: a06116e5e2b952e469d404acd78e0a2d, type: 2}
+  - {fileID: 2100000, guid: 829acea8dd3ea7a41a3417e57f1af7d6, type: 2}
+  - {fileID: 2100000, guid: 0b8022edb184aa345a4693fe4489d5d6, type: 2}
+  - {fileID: 2100000, guid: 65b57d4258e33c644905c3c6e95faf2c, type: 2}
+  - {fileID: 2100000, guid: f5975c1bfc7062742b62cd1d136d4288, type: 2}
+  - {fileID: 2100000, guid: 829c9bef359ae834ebe1687ea657c6e2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -415,7 +421,7 @@ SkinnedMeshRenderer:
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
   m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 4300000, guid: ad8839223d392c646b0771cc7443c444, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 27afe7cdbc3155b4f982127c721b5750, type: 2}
   m_Bones:
   - {fileID: 5804347438922850755}
   - {fileID: 4077700053254797232}
@@ -437,8 +443,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 5804347438922850755}
   m_AABB:
-    m_Center: {x: 0, y: 1.3, z: 0}
-    m_Extent: {x: 2, y: 2, z: 2}
+    m_Center: {x: 0, y: 1.2, z: 0}
+    m_Extent: {x: 1.55, y: 1.5, z: 1}
   m_DirtyAABB: 0
 --- !u!95 &3690499261384308776
 Animator:

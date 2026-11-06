@@ -6,6 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SantaExploration.unity
-    guid: a8e03e5f3de228b4b9defc1e5a325439
+    path: Assets/Scenes/SnowmanExploration.unity
+    guid: afe8fa8fb3db7e248b7272ff40650058
   m_configObjects: {}
