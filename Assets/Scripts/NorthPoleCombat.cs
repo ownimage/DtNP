@@ -15,7 +15,8 @@ public static class NorthPoleCombat {
  if(santa.GetComponent<SantaHarvesting>()==null)santa.gameObject.AddComponent<SantaHarvesting>();
  var all=Resources.FindObjectsOfTypeAll<SnowmanPlayer>();SnowmanPlayer template=null;foreach(var snowman in all)if(snowman.gameObject.scene.IsValid()){template=snowman;break;}if(template==null){Debug.LogError("Snowman template missing from scene");return;}
  var encounter=new GameObject("Snowman enemy encounter").AddComponent<SnowmanEnemyGame>();encounter.Initialize(santa,template);
- Debug.Log("Combat ready: "+encounter.AliveCount+" roaming snowmen at four spawn points");
+ DarkElfIndustry.Begin(encounter);
+ Debug.Log("Combat ready: Santa and the Dark Elf; snowmen require a coal-powered press.");
  }
 }
 

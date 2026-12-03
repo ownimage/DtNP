@@ -96,6 +96,8 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         var game=SnowmanEnemyGame.Instance;
         if(game!=null&&game.SpawnPoints!=null)foreach(var spawn in game.SpawnPoints)if(spawn!=null)Marker(spawn.position,new Color(.1f,.8f,1),3);
         foreach(var enemy in enemies)if(enemy!=null&&enemy.gameObject.activeInHierarchy)Marker(enemy.transform.position,new Color(1,.15f,.13f),3);
+        var elf=DarkElfIndustry.Instance;
+        if(elf!=null)Marker(elf.transform.position,new Color(.8f,.25f,1),5);
         var bases=BaseBuildingGame.Instance;
         if(bases!=null&&bases.Sites!=null)foreach(var site in bases.Sites)
         {
@@ -106,7 +108,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         GUI.EndGroup();
         var style=new GUIStyle(GUI.skin.label){fontSize=11};
         GUI.Label(new Rect(Panel.x+8,Map.yMax+2,Panel.width-16,16),"Green Santa  •  Gold bases",style);
-        GUI.Label(new Rect(Panel.x+8,Map.yMax+16,Panel.width-16,16),"Red enemies  •  Blue spawns",style);
+        GUI.Label(new Rect(Panel.x+8,Map.yMax+16,Panel.width-16,16),"Purple elf / Red foes / Blue press",style);
         var e=Event.current;
         if(e.type==EventType.MouseDown&&e.button==0&&Map.Contains(e.mousePosition))
         {

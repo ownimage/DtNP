@@ -6,6 +6,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
 {
     public const int MaximumPopulation=500;
     int populationLimit=14,spawnCursor;
+    bool producing;
     public int PopulationLimit
     {
         get => populationLimit;
@@ -28,7 +29,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     public float RespawnSeconds { get; set; } = 12f;
     public bool ShowSettings { get; set; } = true;
     public bool EnemiesPaused { get; set; }
-    public int SettingsTab { get; set; }
+    public int SettingsTab { get; set; } = 2;
     float treeRegrowthSeconds=60;
     public float TreeRegrowthSeconds { get => treeRegrowthSeconds; set => treeRegrowthSeconds=Mathf.Clamp(value,5,300); }
     public SantaPlayer Player { get; private set; }
@@ -37,7 +38,6 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     sealed class Slot { public SnowmanEnemy enemy; public float diedAt=-1000, nextAttempt; public int generation; }
     readonly List<Slot> slots = new List<Slot>();
     GameObject template;
-    Material markerMaterial;
     MeshCollider groundCollider;
     Vector2 settingsScroll;
     Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,Mathf.Min(338,Screen.width-32),Mathf.Max(190,Mathf.Min(450,Screen.height-128)));
@@ -55,30 +55,14 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         template=Instantiate(replacement!=null?replacement:source.gameObject,transform);
         template.name="Enemy template (inactive)";template.SetActive(false);
         template.GetComponent<SnowmanPlayer>().enabled=false;
-        SpawnPoints=new Transform[4];
-        markerMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        markerMaterial.color=new Color(.1f,.65f,.9f);
-        var positions=new[]{new Vector3(-32,0,-32),new Vector3(32,0,-32),new Vector3(-32,0,32),new Vector3(32,0,32)};
-        for(int i=0;i<positions.Length;i++)
-        {
-            Vector3 point=Ground(positions[i]);
-            // Clear a small spawn pocket, including branch collisions.
-            foreach(var tree in FindObjectsByType<CapsuleCollider>())
-                if(tree.name.Contains("Pine")&&Vector3.ProjectOnPlane(tree.transform.position-point,Vector3.up).magnitude<5)
-                    tree.gameObject.SetActive(false);
-            var root=new GameObject("Snowman spawn point "+(i+1));root.transform.SetParent(transform);root.transform.position=point;
-            SpawnPoints[i]=root.transform;
-            var ring=root.AddComponent<LineRenderer>();ring.loop=true;ring.useWorldSpace=false;ring.positionCount=40;
-            ring.widthMultiplier=.16f;ring.sharedMaterial=markerMaterial;
-            for(int k=0;k<40;k++){float a=k*Mathf.PI*2/40;ring.SetPosition(k,new Vector3(Mathf.Cos(a)*3,.12f,Mathf.Sin(a)*3));}
-            var beacon=GameObject.CreatePrimitive(PrimitiveType.Cylinder);beacon.name="Ice-blue spawn beacon";
-            beacon.transform.SetParent(root.transform,false);beacon.transform.localPosition=Vector3.up*1.5f;
-            beacon.transform.localScale=new Vector3(.3f,1.5f,.3f);beacon.GetComponent<Renderer>().sharedMaterial=markerMaterial;
-            var collider=beacon.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
-        }
+        SpawnPoints=new Transform[0];
+        // Keep original scene art available, but begin with Santa and the Dark Elf only.
+        foreach(var snowman in FindObjectsByType<SnowmanPlayer>())
+            if(snowman.gameObject!=template)snowman.gameObject.SetActive(false);
+        foreach(var target in FindObjectsByType<SnowmanTarget>())target.gameObject.SetActive(false);
         Physics.SyncTransforms();
         for(int i=0;i<MaximumPopulation;i++)slots.Add(new Slot());
-        for(int i=0;i<PopulationLimit;i++)TrySpawn(i);
+
     }
 
     public static Vector3 Ground(Vector3 point)
@@ -92,7 +76,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
 
     public bool TrySpawn(int index)
     {
-        if(EnemiesPaused||index<0||index>=PopulationLimit||index>=slots.Count)return false;
+        if(!producing||SpawnPoints.Length==0||EnemiesPaused||index<0||index>=PopulationLimit||index>=slots.Count)return false;
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
         var origin=SpawnPoints[index%SpawnPoints.Length].position;
@@ -124,15 +108,23 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     {
         if(Input.GetKeyDown(KeyCode.F2))ShowSettings=!ShowSettings;
         if(Player==null||EnemiesPaused)return;
-        // Spread creation and retry work over frames when raising the limit.
-        int attempts=0;
-        for(int scanned=0;scanned<PopulationLimit&&attempts<4;scanned++)
+    }
+    public void RegisterPress(Transform output) { SpawnPoints=new[]{output}; }
+    public bool TryProduce()
+    {
+        if(EnemiesPaused||SpawnPoints.Length==0||AliveCount>=PopulationLimit)return false;
+        producing=true;
+        try
         {
-            int i=spawnCursor++%PopulationLimit;
-            if(slots[i].enemy!=null||Time.time<slots[i].nextAttempt||Time.time-slots[i].diedAt<Mathf.Clamp(RespawnSeconds,1,60))continue;
-            attempts++;TrySpawn(i);
+            for(int scanned=0;scanned<PopulationLimit;scanned++)
+            {
+                int i=spawnCursor++%PopulationLimit;
+                if(slots[i].enemy!=null||Time.time<slots[i].nextAttempt||Time.time-slots[i].diedAt<Mathf.Clamp(RespawnSeconds,1,60))continue;
+                if(TrySpawn(i))return true;
+            }
+            return false;
         }
-        if(spawnCursor>1000000)spawnCursor=0;
+        finally { producing=false; }
     }
     public static bool PointerOverPanel()
     {
@@ -149,8 +141,15 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         Rect panel=Panel;
         float x=panel.x+12,width=panel.width-24;
         GUI.Label(new Rect(x,panel.y+8,width,22),"GAME SETTINGS");
-        if(GUI.Toggle(new Rect(x,panel.y+32,width/2-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
-        if(GUI.Toggle(new Rect(x+width/2+3,panel.y+32,width/2-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
+        if(GUI.Toggle(new Rect(x,panel.y+32,width/3-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
+        if(GUI.Toggle(new Rect(x+width/3,panel.y+32,width/3-3,26),SettingsTab==2,"Dark Elf","Button"))SettingsTab=2;
+        if(GUI.Toggle(new Rect(x+width*2/3,panel.y+32,width/3-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
+        if(SettingsTab==2)
+        {
+            var elf=DarkElfIndustry.Instance;
+            if(elf!=null)elf.DrawStatus(new Rect(x,panel.y+66,width,panel.height-78));
+            return;
+        }
         if(SettingsTab==1)
         {
             float generalWidth=width-20;
@@ -185,10 +184,10 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         GUI.Label(new Rect(0,98,contentWidth,38),"0 = wander   •   100 = chase\nEach snowman has its own tendency.");
         GUI.Label(new Rect(0,144,contentWidth,20),"3. Nose firing range: "+FireRange.ToString("F0")+" m");
         FireRange=GUI.HorizontalSlider(new Rect(0,168,contentWidth,18),FireRange,2,25);
-        GUI.Label(new Rect(0,196,contentWidth,20),"4. Respawn delay: "+RespawnSeconds.ToString("F0")+" seconds");
+        GUI.Label(new Rect(0,196,contentWidth,20),"4. Press cycle: "+RespawnSeconds.ToString("F0")+" seconds");
         RespawnSeconds=GUI.HorizontalSlider(new Rect(0,220,contentWidth,18),RespawnSeconds,1,60);
         if(GUI.Button(new Rect(0,260,contentWidth,28),"Reset defaults")){MoveSpeed=1.1f;Tracking=.7f;FireRange=10;RespawnSeconds=12;PopulationLimit=14;}
         GUI.EndScrollView();
     }
-    void OnDestroy(){if(Instance==this)Instance=null;if(markerMaterial!=null)Destroy(markerMaterial);}
+    void OnDestroy(){if(Instance==this)Instance=null;}
 }

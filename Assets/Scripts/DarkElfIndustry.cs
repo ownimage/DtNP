@@ -1,0 +1,192 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// The imported Evil Dwarf plays the protected Dark Elf antagonist.
+[RequireComponent(typeof(CharacterController))]
+public sealed class DarkElfIndustry : MonoBehaviour
+{
+    public const int StoneMineWood=30,CoalMineWood=40,PressStone=40,PressCoal=20,CoalPerSnowman=2;
+    public const float RunSpeed=12,ChopSeconds=2.5f,MineSeconds=5,BuildMineSeconds=8,BuildPressSeconds=12;
+    public static DarkElfIndustry Instance { get; private set; }
+    public enum Task { GatherWood,BuildStoneMine,MineStone,BuildCoalMine,MineCoal,BuildPress,FuelPress }
+    public Task CurrentTask { get; private set; }
+    public int Wood { get; private set; }
+    public int Stone { get; private set; }
+    public int Coal { get; private set; }
+    public int TreesCut { get; private set; }
+    public int SnowmenMade { get; private set; }
+    public bool Evading { get; private set; }
+    public float Progress { get; private set; }
+    public float MovementSpeed => navigator!=null?navigator.Speed:0;
+    public DarkElfStructure StoneMine { get; private set; }
+    public DarkElfStructure CoalMine { get; private set; }
+    public DarkElfStructure Press { get; private set; }
+    public readonly List<string> History=new List<string>();
+    public static readonly Vector3 StoneSite=new Vector3(25,0,8),CoalSite=new Vector3(25,0,-24),PressSite=new Vector3(25,0,-8);
+    public string Activity => Evading?"Running away from Santa":CurrentTask==Task.GatherWood?"Cutting trees for 70 wood":CurrentTask==Task.BuildStoneMine?"Building stone mine":CurrentTask==Task.MineStone?"Mining 40 stone":CurrentTask==Task.BuildCoalMine?"Building coal mine":CurrentTask==Task.MineCoal?"Mining 20 coal":(CurrentTask==Task.BuildPress?"Building snowman press":"Mining coal to fuel the press");
+    SnowmanEnemyGame game;
+    CharacterController body;
+    DarkElfNavigator navigator;
+    Animator animator;
+    HarvestableTree tree;
+    Vector3 treeApproach,fleeGoal;
+    readonly HashSet<HarvestableTree> rejected=new HashSet<HarvestableTree>();
+    float retryAt,elapsed,pressClock;
+    bool working;
+    Vector2 statusScroll;
+    public static void Begin(SnowmanEnemyGame encounter)
+    {
+        if(Instance!=null)return;
+        var prefab=Resources.Load<GameObject>("Enemies/DarkElf");
+        if(prefab==null){Debug.LogError("Dark Elf prefab missing: run Build Dark Elf Industry Assets.");return;}
+        var root=Instantiate(prefab,SnowmanEnemyGame.Ground(new Vector3(8,0,-5))+Vector3.up*.1f,Quaternion.identity);
+        root.name="Dark Elf";root.GetComponent<DarkElfIndustry>().Initialize(encounter);
+    }
+    void Awake(){Instance=this;body=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();navigator=new DarkElfNavigator(transform,body);}
+    public void Initialize(SnowmanEnemyGame encounter)
+    {
+        game=encounter;
+        // Reserve the three building footprints; these permanently removed pines
+        // are separate from the seven real trees the elf must harvest for wood.
+        foreach(var trunk in FindObjectsByType<CapsuleCollider>())
+        {
+            if(!trunk.name.Contains("Pine"))continue;
+            if(new[]{StoneSite,CoalSite,PressSite}.Any(p=>Vector3.ProjectOnPlane(trunk.transform.position-p,Vector3.up).magnitude<5))trunk.gameObject.SetActive(false);
+        }
+        foreach(var actor in FindObjectsByType<CharacterController>())if(actor!=body)Physics.IgnoreCollision(body,actor);
+        History.Add("Started: wood 0, stone 0, coal 0");
+    }
+    void Update(){Tick(Time.deltaTime);}
+    public void Tick(float dt)
+    {
+        if(game==null||game.Player==null)return;
+        elapsed+=dt;working=false;
+        if(game.EnemiesPaused){navigator.Stand(dt);Animate();return;}
+        RunPress(dt);
+        var away=Vector3.ProjectOnPlane(transform.position-game.Player.transform.position,Vector3.up);
+        if(away.magnitude<10&&!Evading){Evading=true;fleeGoal=EscapeGoal(away);}
+        if(Evading)
+        {
+            if(away.magnitude>=16)Evading=false;
+            else
+            {
+                if(navigator.MoveTo(fleeGoal,dt,RunSpeed)||navigator.Failed)fleeGoal=EscapeGoal(away);
+                Animate();return;
+            }
+        }
+        switch(CurrentTask)
+        {
+            case Task.GatherWood:
+                GatherWood(dt);break;
+            case Task.BuildStoneMine:
+                if(StoneMine==null&&Wood>=StoneMineWood){Wood-=StoneMineWood;StoneMine=DarkElfStructure.Create(DarkElfStructure.Kind.StoneMine,StoneSite);History.Add("Spent 30 wood on stone mine");}
+                if(Build(StoneMine,BuildMineSeconds,dt)){CurrentTask=Task.MineStone;History.Add("Stone mine complete");}break;
+            case Task.MineStone:
+                if(Mine(StoneMine,dt)){Stone+=10;History.Add("Mined 10 stone");if(Stone>=PressStone)CurrentTask=Task.BuildCoalMine;}break;
+            case Task.BuildCoalMine:
+                if(CoalMine==null&&Wood>=CoalMineWood){Wood-=CoalMineWood;CoalMine=DarkElfStructure.Create(DarkElfStructure.Kind.CoalMine,CoalSite);History.Add("Spent 40 wood on coal mine");}
+                if(Build(CoalMine,BuildMineSeconds,dt)){CurrentTask=Task.MineCoal;History.Add("Coal mine complete");}break;
+            case Task.MineCoal:
+                if(Mine(CoalMine,dt)){Coal+=5;History.Add("Mined 5 coal");if(Coal>=PressCoal)CurrentTask=Task.BuildPress;}break;
+            case Task.BuildPress:
+                if(Press==null&&Stone>=PressStone&&Coal>=PressCoal){Stone-=PressStone;Coal-=PressCoal;Press=DarkElfStructure.Create(DarkElfStructure.Kind.SnowmanPress,PressSite);History.Add("Spent 40 stone and 20 coal on press");}
+                if(Build(Press,BuildPressSeconds,dt)){game.RegisterPress(Press.Output);CurrentTask=Task.FuelPress;History.Add("Coal-powered snowman press complete");}break;
+            case Task.FuelPress:
+                if(Mine(CoalMine,dt))Coal+=5;break;
+        }
+        Animate();
+    }
+    Vector3 EscapeGoal(Vector3 away)
+    {
+        if(away.sqrMagnitude<.1f)away=Vector3.right;
+        foreach(float angle in new[]{0f,45f,-45f,90f,-90f,135f,-135f})
+        {
+            var goal=SnowmanEnemyGame.Ground(transform.position+Quaternion.Euler(0,angle,0)*away.normalized*20);
+            if(navigator.Clear(goal))return goal;
+        }
+        return SnowmanEnemyGame.Ground(transform.position+Vector3.forward*8);
+    }
+    void GatherWood(float dt)
+    {
+        if(Wood>=StoneMineWood+CoalMineWood){Progress=0;CurrentTask=Task.BuildStoneMine;tree=null;return;}
+        if(tree==null||!tree.CanHarvest)
+        {
+            tree=null;Progress=0;
+            if(elapsed<retryAt){navigator.Stand(dt);return;}
+            foreach(var candidate in HarvestableTree.Trees.Where(t=>t!=null&&t.CanHarvest&&!rejected.Contains(t)).OrderBy(t=>(t.transform.position-transform.position).sqrMagnitude).Take(35))
+            {
+                for(int i=0;i<16;i++)
+                {
+                    var direction=Quaternion.Euler(0,i*22.5f,0)*Vector3.forward;
+                    var point=SnowmanEnemyGame.Ground(candidate.transform.position+direction*3.9f);
+                    if(!navigator.Clear(point))continue;
+                    tree=candidate;treeApproach=point;break;
+                }
+                if(tree!=null)break;rejected.Add(candidate);
+            }
+            if(tree==null){retryAt=elapsed+3;rejected.Clear();navigator.Stand(dt);return;}
+        }
+        if(!navigator.MoveTo(treeApproach,dt,RunSpeed))
+        {
+            if(navigator.Failed){rejected.Add(tree);tree=null;}return;
+        }
+        var aim=tree.transform.position+Vector3.up;
+        var delta=aim-(transform.position+Vector3.up);
+        if(delta.magnitude>4.5f||(Physics.Raycast(transform.position+Vector3.up,delta.normalized,out var hit,delta.magnitude,~0,QueryTriggerInteraction.Ignore)&&!hit.transform.IsChildOf(tree.transform)))
+        {rejected.Add(tree);tree=null;Progress=0;return;}
+        Face(tree.transform.position,dt);working=true;Progress+=dt/ChopSeconds;
+        if(Progress>=1)
+        {
+            if(tree.Fell(transform.position)){Wood+=HarvestableTree.WoodYield;TreesCut++;History.Add("Harvested tree +10 wood");}
+            tree=null;Progress=0;
+        }
+    }
+    bool Build(DarkElfStructure site,float seconds,float dt)
+    {
+        if(site==null)return false;
+        if(!navigator.MoveTo(site.WorkPoint,dt,RunSpeed))return false;
+        working=true;Face(site.transform.position,dt);Progress=Mathf.Clamp01(Progress+dt/seconds);site.Reveal(Progress);
+        if(Progress<1)return false;Progress=0;return true;
+    }
+    bool Mine(DarkElfStructure site,float dt)
+    {
+        if(site==null||!site.Complete)return false;
+        if(!navigator.MoveTo(site.WorkPoint,dt,RunSpeed))return false;
+        working=true;Face(site.transform.position,dt);Progress+=dt/MineSeconds;
+        if(Progress<1)return false;Progress=0;return true;
+    }
+    void Face(Vector3 point,float dt){var d=Vector3.ProjectOnPlane(point-transform.position,Vector3.up);if(d.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(d),360*dt);}
+    void Animate(){if(animator!=null){animator.SetBool("Working",working);animator.SetFloat("Speed",navigator.Speed);}}
+    void RunPress(float dt)
+    {
+        if(Press==null||!Press.Complete)return;
+        pressClock=Mathf.Min(pressClock+dt,Mathf.Clamp(game.RespawnSeconds,1,60));
+        bool powered=Coal>=CoalPerSnowman&&game.AliveCount<game.PopulationLimit;
+        Press.SetPowered(powered);
+        if(!powered||pressClock<Mathf.Clamp(game.RespawnSeconds,1,60))return;
+        if(game.TryProduce()){Coal-=CoalPerSnowman;SnowmenMade++;pressClock=0;Press.Stamp();}
+    }
+    public void DrawStatus(Rect area)
+    {
+        statusScroll=GUI.BeginScrollView(area,statusScroll,new Rect(0,0,area.width-20,306));
+        DrawStatusContent(new Rect(0,0,area.width-20,306));GUI.EndScrollView();
+    }
+    void DrawStatusContent(Rect area)
+    {
+        var style=new GUIStyle(GUI.skin.label){wordWrap=true};
+        GUI.Label(new Rect(area.x,area.y,area.width,42),"DARK ELF — "+Activity,style);
+        GUI.Label(new Rect(area.x,area.y+46,area.width,22),$"Wood {Wood}   Stone {Stone}   Coal {Coal}");
+        GUI.Label(new Rect(area.x,area.y+72,area.width,42),$"Trees cut: {TreesCut}    Snowmen pressed: {SnowmenMade}\nWork progress: {Mathf.RoundToInt(Progress*100)}%",style);
+        GUI.Label(new Rect(area.x,area.y+120,area.width,82),"Stone mine: 30 wood\nCoal mine: 40 wood\nPress: 40 stone + 20 coal\nEach snowman burns 2 coal",style);
+        if(GUI.Button(new Rect(area.x,area.y+210,area.width,28),"Find Dark Elf on camera")&&Camera.main!=null)Camera.main.GetComponent<NorthPoleRtsCamera>()?.LookAtWorld(transform.position);
+        GUI.Label(new Rect(area.x,area.y+248,area.width,50),"He runs at 12 m/s and evades Santa. Enemy pause also pauses his work and the press.",style);
+    }
+    void OnGUI()
+    {
+        if(Camera.main==null)return;
+        var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*2.3f);
+        if(p.z>0&&p.x>0&&p.x<Screen.width&&p.y>0&&p.y<Screen.height)GUI.Box(new Rect(p.x-90,Screen.height-p.y,180,22),Evading?"Dark Elf — escaping":"Dark Elf");
+    }
+    void OnDestroy(){if(Instance==this)Instance=null;}
+}

@@ -2,7 +2,7 @@
 
 ## Starting the game
 
-Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. Only Santa and the Dark Elf are present at the start; snowmen appear only after the Dark Elf completes and fuels his press. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
 
 ## Controls
 
@@ -26,11 +26,11 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
 | Left-click construction buttons | Order construction or choose an igloo to upgrade. |
-| F2 / Settings button | Show or hide Snowmen and General settings. |
+| F2 / Settings button | Show or hide Snowmen, Dark Elf and General settings. |
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
+Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab pauses snowmen, the Dark Elf and his press; Santa, tree growth and allied outpost construction continue. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Camera and minimap
 
@@ -38,7 +38,7 @@ Santa scenes use a high, angled **orthographic RTS camera**. It starts following
 
 **Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. Q/E rotate around the current focus. Walking remains relative to the camera's facing direction.
 
-The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **red** marks live snowmen and **blue** marks enemy spawn points. Completed bases have a cyan centre. The white outline shows the current camera footprint. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
+The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **purple** marks the Dark Elf, **red** marks live snowmen and **blue** marks the completed snowman press. Completed bases have a cyan centre. The white outline shows the current camera footprint. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
 
 Press **M** or click **Hide minimap / Show minimap** to toggle the map. The Follow Santa and zoom controls remain visible even when the map is hidden. The older snowman-only exploration scene retains its original close follow camera.
 ## Building an outpost
@@ -59,30 +59,54 @@ Completed buildings are solid. Enter igloos through their arched tunnels and the
 
 The snowfield is 440 × 440 units, eight times the original width and depth. Gentle hills and dips surround the level starting and construction area. Invisible boundaries mark the outer edge. Use the forest clearings to move around trees.
 
-Enemy snowmen now use the supplied textured model (green winter hat, red scarf and gold star buttons). By default, up to fourteen enemy snowmen emerge from four ice-blue spawn beacons at world X/Z coordinates `(-32, -32)`, `(32, -32)`, `(-32, 32)` and `(32, 32)`. They move slowly, mixing wandering with pursuit of Santa. Each has a different, stable tracking tendency. Trees, buildings and other enemies block their movement; local steering helps them go around obstacles, but it is not full pathfinding through complex forts.
+At startup there is one Santa and one **Dark Elf** (the imported armoured Evil Dwarf character). There are no initial snowmen or free-standing spawn beacons. Santa's optional outpost builders appear only when you order an igloo.
+
+The Dark Elf is an autonomous antagonist: he runs at **12 m/s**, versus Santa's **3.5 m/s walk / 6 m/s sprint**. He flees when Santa is within 10 units, seeks at least 16 units of separation, and then returns to his interrupted job. He is protected from weapon damage in this prototype; Santa cannot kill him with bazookas or cannons. His running and axe-working animations use his supplied skeleton.
 
 When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each nose hit removes 2 health, with at most one damaging hit per second so crowds drain health slowly. Santa has a green-to-red health bar above his head, matching the snowmen; there is no corner health panel. The bar animates down as damage is taken; there is no passive health drain. At zero, he respawns at his original starting point with full health and three seconds of protection. This leaves construction intact.
 
-Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the selected population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. Wood can now be gathered from trees; scripted wave progression is not implemented.
+Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies are replaced only by another fuel-paid press cycle, up to the selected population limit. There is no automatic free respawn. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. Snowmen use the supplied textured model with a green winter hat, red scarf and gold star buttons. They wander or pursue Santa with individual tracking tendencies. Trees and buildings block them; their local steering is not general pathfinding through complex forts.
+
+## The Dark Elf's economy and snowman press
+
+The Dark Elf has his **own wood, stone and coal balances**, all starting at zero. They are separate from Santa's currency panel. Open **F2 > Dark Elf** to see his current task, resources, trees cut, work progress and total snowmen made. **Find Dark Elf on camera** pans the camera to him; Home returns to Santa.
+
+He follows this sequence automatically:
+
+| Step | Cost | Work and output |
+| --- | --- | --- |
+| Cut trees | None | Seven actual trees, **2.5 seconds each**, award **10 wood each**: **70 wood** total. |
+| Build the stone mine | **30 wood** | **8 seconds** of building work, plus travel. |
+| Mine stone | Completed stone mine | **10 stone every 5 seconds** of work at the mine; collect **40 stone**. |
+| Build the coal mine | **40 wood** | **8 seconds** of building work, after stone mining, plus travel. |
+| Mine coal | Completed coal mine | **5 coal every 5 seconds** of work; collect **20 coal**. |
+| Build the snowman press | **40 stone + 20 coal** | **12 seconds** of building work, plus travel. |
+| Manufacture snowmen | **2 coal per snowman** | Default **12-second press cycle**. The Dark Elf returns to the coal mine to keep supplying fuel. |
+
+The stone mine is at world X/Z **(25, 8)**, the coal mine at **(25, -24)** and the press at **(25, -8)**. The footprints reserve small clearings; those removed trees do not count as harvested wood. All resource work requires the Dark Elf to travel to the tree or mine. His jobs retain progress while he escapes Santa. No player orders are required.
+
+The press is a whimsical stone-and-brass machine with a snow hopper, snowman mould, moving ram, flywheel, coal firebox, boiler and steaming chimney. It starts manufacturing only after construction is complete and operating coal has been mined. The **20 coal construction cost is separate from operating fuel**. A successful output consumes 2 coal; an empty coal balance, a full/zero population cap, paused enemies or a blocked output prevents production. Blocked output does not burn fuel. Raising the population cap does not create snowmen for free. Defeated slots become eligible for a new paid cycle after the selected press-cycle delay.
+
+A* routes guide the Dark Elf around trees and solid structures; the world still uses physical collision. This is a prototype with one mine of each type and one press, no building damage, and no win condition yet. The entire enemy economy and production chain reset when Play ends.
 
 ## Settings
 
-Press **F2** or click **Settings / Hide settings** at the upper right. Choose **Snowmen** or **General**. The world keeps running while settings are open.
+Press **F2** or click **Settings / Hide settings** at the upper right. Choose **Snowmen**, **Dark Elf** or **General**. The world keeps running while settings are open.
 
-In **Snowmen**, the population slider and **Pause snowmen / Resume snowmen** button stay at the top. Pause stops enemy movement, attacks, new spawns and airborne carrot noses. Santa, tree growth, construction and allied cannons keep running; paused enemies can still be damaged. Spawning resumes when unpaused, including any expired respawn delays. The other four sliders scroll below if your Game view is short:
+In **Snowmen**, the population slider and **Pause snowmen / Resume snowmen** button stay at the top. Pause stops snowman movement, attacks and airborne carrot noses, as well as Dark Elf movement, harvesting, mining, building and press production. Santa, tree growth, construction and allied cannons keep running; paused enemies can still be damaged. Paid production resumes when unpaused; there are no free timed spawns. The other four sliders scroll below if your Game view is short:
 | Setting | Default | Range and effect |
 | --- | --- | --- |
 | 1. Move speed | 1.1 m/s | 0–3 m/s. Zero stops horizontal movement; snowmen can still fire. |
 | 2. Track Santa | 70% | 0–100%. Zero means wandering; 100% means pursuit. In between, every snowman gets its own tracking weight around the selected value. |
 | 3. Nose firing range | 10 m | 2–25 m. Snowmen need both proximity and a clear line of sight. |
-| 4. Respawn delay | 12 seconds | 1–60 seconds after defeat. Lower values bring defeated enemies back sooner. |
-| 5. Maximum snowmen | 14 | 0–500 active enemies. Zero disables enemies. Raising the limit fills spare places gradually; lowering it immediately removes excess enemies. |
+| 4. Press cycle | 12 seconds | 1–60 seconds per fuel-paid output; also the minimum eligibility delay for a defeated slot. |
+| 5. Maximum snowmen | 14 | 0–500 active enemies. Zero removes snowmen and prevents production. Raising the limit allows future fuel-paid outputs; lowering it immediately removes excess snowmen. |
 
-Changes apply immediately to existing enemies and subsequent spawns. The active/limit counter shows current population; occupied spawn areas may take longer to fill. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores the five snowman slider values; it does not change the pause state or General settings. Settings reset when you leave Play mode; they are not saved between sessions.
+Changes apply immediately to existing enemies and subsequent spawns. The active/limit counter shows current population; blocked outputs wait for room. Changing the press cycle affects subsequent paid production and slot eligibility. **Reset defaults** restores the five snowman slider values; it does not change the pause state or General settings. Settings reset when you leave Play mode; they are not saved between sessions.
 
 ## Wood and currencies
 
-The currency panel above settings shows **Wood**, **Stone** and **Coal**. All start at zero. Wood is currently the only collectible currency; stone and coal are displayed for later additions.
+The currency panel above settings shows **Wood**, **Stone** and **Coal**. All Santa balances start at zero. Santa can collect wood; the Dark Elf alone uses his separate stone/coal mines. Santa's stone and coal remain zero in this prototype.
 
 Walk close to a pine (within 4.5 units of its trunk), stop moving and **hold R for 2.5 seconds**. The nearby-tree prompt shows chopping progress. Releasing R, moving or leaving reach interrupts the chop. You cannot harvest through walls or other intervening obstacles. Holding R prevents bazooka fire.
 
@@ -90,7 +114,7 @@ A completed chop awards **10 wood** immediately, plays a falling animation, and 
 
 In **Settings > General**, use **Tree regrowth delay** (5–300 seconds, default 60). The delay is measured from the completed chop, and changes also affect trees waiting to regrow. Once the delay expires, the tree grows back over two seconds. Regrowth waits if a character occupies the tree's space; collision returns when the fully grown tree is clear. You can harvest it again afterwards. Trees removed to make construction or spawn clearings stay removed.
 
-Wood balances survive Santa respawning. Resource balances, felled trees and settings reset on leaving Play mode. Buildings are still free in this prototype; resource costs have not been assigned yet.
+Wood balances survive Santa respawning. Resource balances, felled trees and settings reset on leaving Play mode. Santa's igloos, walls and cannons are still free. The Dark Elf pays the mine and press costs listed above from his own balances.
 ## Sound and music
 
 Each projectile has a separate launch and impact sound: the bazooka has a bassy whoosh and low impact, igloo cannons a short thump and icy crack, and carrot noses a higher pew and light hit/pop. Impact sounds play on collision with targets or scenery; a projectile expiring in flight makes no impact sound. A gentle original winter-themed music loop plays in Santa scenes.

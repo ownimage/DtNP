@@ -33,13 +33,17 @@ public sealed class HarvestableTree : MonoBehaviour
     }
     public bool Fell(SantaResources inventory,Vector3 cutter)
     {
-        if(!CanHarvest||inventory==null)return false;
+        if(inventory==null||!Fell(cutter))return false;
+        inventory.AddWood(WoodYield);return true;
+    }
+    public bool Fell(Vector3 cutter)
+    {
+        if(!CanHarvest)return false;
         State=TreeState.Falling;enabled=true;cutAt=animationAt=Time.time;
         Vector3 away=Vector3.ProjectOnPlane(transform.position-cutter,Vector3.up).normalized;
         if(away.sqrMagnitude<.1f)away=Vector3.forward;
         fallen=Quaternion.AngleAxis(80,transform.parent!=null?transform.parent.InverseTransformDirection(Vector3.Cross(Vector3.up,away)):Vector3.Cross(Vector3.up,away))*upright;
         foreach(var collider in colliders)collider.enabled=false;
-        inventory.AddWood(WoodYield);
         if(stump==null)
         {
             stump=GameObject.CreatePrimitive(PrimitiveType.Cylinder);stump.name="Harvested tree stump";
