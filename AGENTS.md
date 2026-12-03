@@ -1,6 +1,6 @@
 # Defend the North Pole — project handoff
 
-Updated: 2026-12-02. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Test results below are from the earlier implementation runs, not a fresh gameplay test on this date.
+Updated: 2026-12-03. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Test results below are from the earlier implementation runs, not a fresh gameplay test on this date.
 
 ## Project intent and working agreement
 
@@ -12,6 +12,22 @@ Updated: 2026-12-02. This records the work completed in the original development
 - The user supplied a Santa character sheet and imported the animation packs through their Unity account.
 - Prefer completing concrete changes and verification without repeated confirmation for already-authorised work. Respect actual filesystem permissions; this repository is outside the original chat's default writable workspace.
 - Do not treat this handoff as permission to publish, communicate externally, or make unrelated changes.
+
+## Documentation maintenance (required)
+
+- Keep this file current as part of every change affecting behaviour, controls, assets, dependencies, verification steps or known limitations. Update the relevant existing sections, remove superseded claims, and update the date; do not merely append conflicting history.
+- Keep root `Instructions.md` current in the same change whenever player controls, UI labels, scene startup, construction prerequisites/times/limits or other player-visible behaviour changes. It is the complete player guide; check actual scripts and gameplay rather than copying old handoff claims.
+- Keep `Assets/BaseBuilding/How to play.txt` consistent with the construction guide when those rules change.
+- Clearly distinguish fresh verification from historical results and untested changes. Document limitations honestly; do not report planned features or source-only edits as verified gameplay.
+
+## Expanded landscape (2026-12-03)
+
+- `Assets/Scripts/NorthPoleLandscape.cs` creates a 440 x 440 unit mesh snowfield at scene load, eight times the original 55-unit width and depth (64 times its area). It replaces the runtime ground and original boundaries without overwriting scene assets.
+- A level central area of radius 32 keeps existing Santa/target spawns, all three forts, doors and elf routes at their original elevations. A smooth 40-unit transition leads into broad low hills and dips, with at most 4.5 units of elevation above/below zero.
+- The new field has a matching MeshCollider, expanded perimeter colliders and deterministic outer pines reusing the existing art. Character movement/input and base-site coordinates stay unchanged.
+- This environment appears on entering Play in scenes containing the original `Snowfield`; edit-time scenes retain the original field. Restart Play to recreate it after code changes. Do not rerun the older scene generators to install it.
+- Include terrain size, maximum triangle slope, ground raycasts, boundary blocking and CharacterController traversal when verifying landscape changes. Keep the construction area level unless building placement and elf travel are updated together.
+- Fresh verification on 2026-12-03: Unity 6000.6.8f1 compiled and ran `SantaExploration` in `C:\Users\Keith\Documents\Codex\2026-12-03\wor\work\DtNP-verify`. `LandscapeChecks` passed: 440 x 440 bounds, 48,841 vertices, maximum triangle slope 8.38 degrees, elevations -4.47 to +4.39, 680 added pines, ground-raycast coverage, all three fort footprints flat, 14 spawned targets, four 30-unit CharacterController ground traversals and four perimeter blocking checks. Source hashes matched the deployed script. The traversal checks isolated ground movement from tree collisions. This was a headless run; visual appearance and the full construction chain were not retested. The scratch Editor also reported the previously recorded Unity Search indexing exception; the checks still completed with exit code 0.
 
 ## Unity setup
 
