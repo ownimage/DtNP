@@ -6,7 +6,7 @@ Updated: 2026-12-03. This records the work completed in the original development
 
 - Project: **Defend the North Pole** (DtNP), at `P:\git\DtNP`.
 - Intended game: a Christmas-themed, Command & Conquer style game about Santa defending the North Pole.
-- Current implementation: a third-person, walkable combat and base-building prototype. Full RTS controls and systems have not been implemented.
+- Current implementation: a walkable combat and base-building prototype with a high orthographic RTS camera and interactive world minimap. Full RTS unit-selection/order systems have not been implemented.
 - Art direction: stylised cartoon / low poly. Santa was refined after feedback that the first mesh was too crude.
 - Keep the snowman character and original scenes available for later use.
 - The user supplied a Santa character sheet and imported the animation packs through their Unity account.
@@ -61,8 +61,12 @@ After script or runtime-spawning changes, stop and restart Play mode to recreate
 | WASD / arrow keys | Camera-relative movement; Santa's body and head face movement. |
 | Left Shift | Run. |
 | Space | Jump/hop. |
-| Q / E | Orbit the follow camera. |
-| Mouse wheel | Camera zoom. |
+| Q / E | Rotate the overhead RTS camera. |
+| Mouse wheel / camera slider / + and - buttons | Orthographic view zoom, without changing lens FOV. |
+| Middle mouse drag | Pan the camera independently of Santa. |
+| Home / Follow Santa button | Recenter on Santa and resume following. |
+| Minimap click | Inspect another world location with the camera. |
+| M / map visibility button | Show/hide minimap; camera controls stay visible. |
 | Left mouse button | Aim and fire the bazooka. |
 | Right mouse button | Aim without firing. |
 | F near an amber base flag | Select that base site. |
@@ -72,6 +76,17 @@ After script or runtime-spawning changes, stop and restart Play mode to recreate
 
 Movement has priority over mouse-controlled body rotation. When stationary, aiming can rotate Santa into his shoulder-firing stance. Moving without aiming keeps his head facing travel. Clicking the construction panel must not fire the bazooka. F was chosen for building interaction to avoid the existing E camera control.
 
+## RTS camera and world minimap (2026-12-03)
+
+- `NorthPoleCombat` configures `NorthPoleRtsCamera` on the main camera in Santa scenes and disables the legacy `SnowmanFollowCamera` component. Scene assets, original camera references and the legacy snowman scene remain intact.
+- Orthographic projection uses a 55-degree pitch, 45-degree initial yaw, camera distance 72, and orthographic size 24 by default (clamped 10-80). Zoom changes view size, not perspective FOV. Do not restore the old foliage linecast that pulls the camera close; this is intended to stay above the battlefield. Far clip is 600; fog start/end are 130/420 for the RTS view.
+- Follow uses terrain height so jumping does not bob the camera. Q/E rotate; mouse wheel over the world zooms. Middle-drag and minimap clicks switch to a bounded free camera focus. Home or the visible Follow Santa button recentres and resumes tracking; camera controls remain visible when M hides the minimap.
+- `NorthPoleMinimap` displays the full 440 x 440 field, north (+Z) up. Santa is green, base sites gold (cyan core when built), snowmen red and enemy spawn points blue. A white polygon marks the camera footprint. Enemy references refresh every 0.15 seconds; positions are drawn live. All enemies are shown, without fog of war. Terrain tint is a generated height overview, not a second expensive scene-render camera.
+- The minimap sits under the upper-left controls, above the construction panel at normal Game-view heights. Follow and zoom controls sit beside it. Minimap/camera widgets join the shared pointer guard so clicks do not fire the bazooka and UI scrolling does not zoom the world.
+- Orthographic aiming rays use the camera far clip rather than the old 80-unit camera ray limit, which is too short near the edge of a zoomed-out overhead view. Rocket damage, speed and lifetime are unchanged.
+- Fresh verification on 2026-12-03: `RtsChecks` passed in both Santa scenes in the isolated Unity 6000.6.8f1 copy (exit code 0). Checks covered orthographic startup/55-degree pitch/high position, disabled legacy follow, zoom bounds 10-80, full-world north-up coordinate mapping, three bases/fourteen enemy markers, aiming beyond the old 80-unit camera ray limit, rotated camera-relative movement, pan/free-focus bounds, return to Santa, and marker removal/return on death/respawn.
+- Used the computer-use skill to inspect the rendered game and confirm that the upper-left minimap is visible, clicking a distant point pans the camera, the Follow Santa button returns the view to Santa, and the zoom slider provides wider and narrower orthographic views. The button and slider sit beside the map and remain available if it is hidden. The known Unity Search indexing exception appeared independently of the passing runtime checks.
+- Verification helpers remain outside the source project, under `C:\Users\Keith\Documents\Codex\2026-12-03\wor\work\DtNP-verify`; resync before reusing. Source scripts were hash-compared when installed. No scene assets, build settings or prefab GUIDs were regenerated.
 ## Trees and environment
 
 - Created a reusable snow-covered pine prefab: `Assets/Prefabs/SnowPine.prefab`.
@@ -93,7 +108,7 @@ Movement has priority over mouse-controlled body rotation. When stationary, aimi
 ## Snowman and combat targets
 
 - `Assets/Prefabs/SnowmanPlayer.prefab` preserves the original cartoon snowman: rounded snow body/head, coal eyes/buttons/smile, carrot nose, twig arms, scarf and top hat.
-- `SnowmanPlayer.cs` implements its original movement; `SnowmanFollowCamera.cs` is also reused by Santa.
+- `SnowmanPlayer.cs` implements its original movement. `SnowmanFollowCamera.cs` remains for the legacy snowman scene; Santa scenes disable it at runtime in favour of `NorthPoleRtsCamera`.
 - `NorthPoleCombat` starts `SnowmanEnemyGame` in Santa scenes. It owns up to 500 enemy slots (default active limit fourteen) and four ice-blue spawn beacons at X/Z (+/-32, +/-32). Empty slots spawn safely and defeated enemies return after the live respawn delay.
 - Enemy clones retain `SnowmanTarget` health and an enabled CharacterController, with `SnowmanPlayer` input disabled. The original snowman prefab and exploration scene remain available.
 - World-positioned health bars are drawn above targets.
@@ -209,7 +224,9 @@ All paths below are relative to `Assets/Scripts`.
 | `BazookaVisual.cs` | Single runtime weapon geometry, grips, muzzle and owned resource cleanup. |
 | `SnowRocket.cs` | Projectile movement, impacts, splash and obstruction-aware damage. |
 | `SnowmanPlayer.cs` | Preserved snowman player controls. |
-| `SnowmanFollowCamera.cs` | Follow/orbit/zoom and camera collision. |
+| `SnowmanFollowCamera.cs` | Preserved legacy snowman follow/orbit/zoom and camera collision. |
+| `NorthPoleRtsCamera.cs` | Santa overhead orthographic camera, follow/recenter, pan, rotation and zoom. |
+| `NorthPoleMinimap.cs` | Full-world overview, live markers, camera footprint and click-to-inspect controls. |
 | `SnowmanTarget.cs` | Target health, health bars and defeat. |
 | `NorthPoleCombat.cs` | Enemy encounter startup, tree collision improvements and Santa weapon setup. |
 | `SnowmanEnemyGame.cs` | Four spawn points, capped enemy slots, respawn timers and live settings panel. |

@@ -44,6 +44,6 @@ public class SantaPlayer : MonoBehaviour
 
     void OnGUI()
     {
-        GUI.Box(new Rect(16, 16, 450, 58), "DEFEND THE NORTH POLE — Father Christmas\nWASD / Arrows: walk   Shift: run   Space: jump   Q / E: orbit");
+        GUI.Box(new Rect(16, 16, 560, 58), "DEFEND THE NORTH POLE — RTS VIEW\nWASD: move  •  Shift: run  •  Q / E: rotate  •  Wheel: zoom\nMiddle drag: pan  •  Home: follow Santa  •  M: minimap");
     }
 }

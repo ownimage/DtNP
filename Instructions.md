@@ -14,8 +14,13 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | D / Right arrow | Walk right relative to the camera. |
 | Left Shift + movement | Run. |
 | Space | Jump while grounded (hop as the snowman). |
-| Q / E | Orbit the camera left / right. |
-| Mouse wheel | Zoom the follow camera in / out. |
+| Q / E | Rotate the overhead RTS camera left / right. |
+| Mouse wheel over the world | Zoom the orthographic camera in / out. |
+| Middle mouse drag | Pan to inspect another area. |
+| Home / Follow Santa button | Recenter the camera and resume following Santa. |
+| Minimap click | Move the camera to that part of the world. |
+| + / - buttons or camera slider | Narrow / widen the view without lens distortion. |
+| M / Show or Hide minimap button | Toggle the minimap; camera controls remain available. |
 | Move mouse | Position the aiming cursor. |
 | Hold left mouse button | Aim and repeatedly fire the bazooka. |
 | Hold right mouse button | Aim without firing. |
@@ -25,8 +30,17 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction panel or snowman settings do not fire the bazooka. Scrolling over either panel does not zoom the camera. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
+Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
+## Camera and minimap
+
+Santa scenes use a high, angled **orthographic RTS camera**. It starts following Santa from above and afar. Zoom changes the visible area rather than widening a perspective lens, so it has no wide-angle distortion. Use the mouse wheel over the world, or the **+ / - buttons and zoom slider** beside the minimap. The default size is 24, adjustable from 10 (closer) to 80 (wider).
+
+**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. Q/E rotate around the current focus. Walking remains relative to the camera's facing direction.
+
+The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **red** marks live snowmen and **blue** marks enemy spawn points. Completed bases have a cyan centre. The white outline shows the current camera footprint. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
+
+Press **M** or click **Hide minimap / Show minimap** to toggle the map. The Follow Santa and zoom controls remain visible even when the map is hidden. The older snowman-only exploration scene retains its original close follow camera.
 ## Building an outpost
 
 1. Find an amber flag: Holly Clearing is south of the start at `(0, -14)`, Aurora Ridge northwest at `(-14, 13)`, and Frostpine Camp northeast at `(14, 13)` (world X/Z coordinates). The construction panel lists distances before you select a site.

@@ -30,8 +30,9 @@ public class SantaBazooka : MonoBehaviour
         bool aiming = Input.GetMouseButton(0) || Input.GetMouseButton(1);
         if (!aiming) { if (pose != null) pose.ClearAimPoint(); return; }
         var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        Vector3 aim = ray.GetPoint(Range);
-        int count = Physics.RaycastNonAlloc(ray, aimHits, Range, ~(1 << 2), QueryTriggerInteraction.Ignore);
+        float rayRange = Camera.main.orthographic ? Camera.main.farClipPlane : Range;
+        Vector3 aim = ray.GetPoint(rayRange);
+        int count = Physics.RaycastNonAlloc(ray, aimHits, rayRange, ~(1 << 2), QueryTriggerInteraction.Ignore);
         float nearest = float.PositiveInfinity;
         for (int i = 0; i < count; i++)
         {
