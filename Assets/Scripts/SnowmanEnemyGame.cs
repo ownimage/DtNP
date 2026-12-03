@@ -4,6 +4,23 @@ using UnityEngine;
 // Owns the encounter, settings and a fixed set of respawning enemy slots.
 public sealed class SnowmanEnemyGame : MonoBehaviour
 {
+    public const int MaximumPopulation=500;
+    int populationLimit=14,spawnCursor;
+    public int PopulationLimit
+    {
+        get => populationLimit;
+        set
+        {
+            int limit=Mathf.Clamp(value,0,MaximumPopulation);
+            if(limit==populationLimit)return;
+            populationLimit=limit;
+            for(int i=limit;i<slots.Count;i++)
+            {
+                var enemy=slots[i].enemy;slots[i].enemy=null;slots[i].diedAt=-1000;slots[i].nextAttempt=0;
+                if(enemy!=null){enemy.gameObject.SetActive(false);Destroy(enemy.gameObject);}
+            }
+        }
+    }
     public static SnowmanEnemyGame Instance { get; private set; }
     public float MoveSpeed { get; set; } = 1.1f;
     public float Tracking { get; set; } = .7f;
@@ -17,12 +34,16 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     readonly List<Slot> slots = new List<Slot>();
     GameObject template;
     Material markerMaterial;
-    Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,338,310);
+    MeshCollider groundCollider;
+    Vector2 settingsScroll;
+    Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,Mathf.Min(338,Screen.width-32),Mathf.Max(120,Mathf.Min(390,Screen.height-128)));
     Rect Toggle => new Rect(Mathf.Max(16,Screen.width-354),78,338,28);
 
     public void Initialize(SantaPlayer player, SnowmanPlayer source)
     {
         Instance=this; Player=player;
+        var landscape=FindAnyObjectByType<NorthPoleLandscape>();
+        if(landscape!=null)groundCollider=landscape.GetComponent<MeshCollider>();
         if(player.GetComponent<SantaHealth>()==null)player.gameObject.AddComponent<SantaHealth>();
         // Clone the preserved scene template without ever enabling its player input.
         template=Instantiate(source.gameObject,transform);
@@ -50,14 +71,14 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
             var collider=beacon.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
         }
         Physics.SyncTransforms();
-        for(int i=0;i<14;i++)slots.Add(new Slot());
-        for(int i=0;i<slots.Count;i++)TrySpawn(i);
+        for(int i=0;i<MaximumPopulation;i++)slots.Add(new Slot());
+        for(int i=0;i<PopulationLimit;i++)TrySpawn(i);
     }
 
     public static Vector3 Ground(Vector3 point)
     {
-        var landscape=FindAnyObjectByType<NorthPoleLandscape>();
-        if(landscape!=null&&landscape.GetComponent<MeshCollider>().Raycast(new Ray(new Vector3(point.x,30,point.z),Vector3.down),out var hit,60))
+        var ground=Instance!=null?Instance.groundCollider:null;
+        if(ground!=null&&ground.Raycast(new Ray(new Vector3(point.x,30,point.z),Vector3.down),out var hit,60))
             point.y=hit.point.y;
         else point.y=0;
         return point;
@@ -65,13 +86,14 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
 
     public bool TrySpawn(int index)
     {
+        if(index<0||index>=PopulationLimit||index>=slots.Count)return false;
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
         var origin=SpawnPoints[index%SpawnPoints.Length].position;
-        for(int attempt=0;attempt<16;attempt++)
+        for(int attempt=0;attempt<32;attempt++)
         {
             float angle=(index*97+slot.generation*43+attempt*137.5f)*Mathf.Deg2Rad;
-            float radius=1.1f+(attempt%3)*.8f;
+            float radius=1.1f+(attempt%8)*3f;
             Vector3 point=Ground(origin+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*radius)+Vector3.up*.08f;
             if(Vector3.Distance(point,Player.transform.position)<8)continue;
             if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))continue;
@@ -81,7 +103,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
             var controller=model.GetComponent<CharacterController>();controller.minMoveDistance=0;controller.enabled=true;
             if(model.GetComponent<SnowmanTarget>()==null)model.AddComponent<SnowmanTarget>();
             slot.enemy=model.AddComponent<SnowmanEnemy>();
-            slot.enemy.Initialize(this,index,((index*5)%14+.5f)/14f);
+            slot.enemy.Initialize(this,index,((index*307)%MaximumPopulation+.5f)/MaximumPopulation);
             slot.generation++;model.SetActive(true);return true;
         }
         return false; // Retry later rather than spawn inside an actor/building/tree.
@@ -96,8 +118,15 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     {
         if(Input.GetKeyDown(KeyCode.F2))ShowSettings=!ShowSettings;
         if(Player==null)return;
-        for(int i=0;i<slots.Count;i++)
-            if(slots[i].enemy==null&&Time.time>=slots[i].nextAttempt&&Time.time-slots[i].diedAt>=Mathf.Clamp(RespawnSeconds,1,60))TrySpawn(i);
+        // Spread creation and retry work over frames when raising the limit.
+        int attempts=0;
+        for(int scanned=0;scanned<PopulationLimit&&attempts<4;scanned++)
+        {
+            int i=spawnCursor++%PopulationLimit;
+            if(slots[i].enemy!=null||Time.time<slots[i].nextAttempt||Time.time-slots[i].diedAt<Mathf.Clamp(RespawnSeconds,1,60))continue;
+            attempts++;TrySpawn(i);
+        }
+        if(spawnCursor>1000000)spawnCursor=0;
     }
     public static bool PointerOverPanel()
     {
@@ -110,18 +139,26 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(GUI.Button(Toggle,ShowSettings?"Hide snowman settings  [F2]":"Snowman settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;
         GUI.Box(Panel,GUIContent.none);
-        GUILayout.BeginArea(new Rect(Panel.x+14,Panel.y+10,Panel.width-28,Panel.height-20));
-        GUILayout.Label("SNOWMAN SETTINGS  •  "+AliveCount+" / 14 active");
-        GUILayout.Label("1. Move speed: "+MoveSpeed.ToString("F1")+" m/s");MoveSpeed=GUILayout.HorizontalSlider(MoveSpeed,0,3);
-        GUILayout.Space(6);
-        GUILayout.Label("2. Track Santa: "+Mathf.RoundToInt(Tracking*100)+"%");Tracking=GUILayout.HorizontalSlider(Tracking,0,1);
-        GUILayout.Label("0 = wander   •   100 = chase\nEach snowman has its own tracking tendency.");
-        GUILayout.Space(6);
-        GUILayout.Label("3. Nose firing range: "+FireRange.ToString("F0")+" m");FireRange=GUILayout.HorizontalSlider(FireRange,2,25);
-        GUILayout.Space(6);
-        GUILayout.Label("4. Respawn delay: "+RespawnSeconds.ToString("F0")+" seconds");RespawnSeconds=GUILayout.HorizontalSlider(RespawnSeconds,1,60);
-        if(GUILayout.Button("Reset defaults")){MoveSpeed=1.1f;Tracking=.7f;FireRange=10;RespawnSeconds=12;}
-        GUILayout.EndArea();
+        Rect panel=Panel;
+        float x=panel.x+12,width=panel.width-24;
+        GUI.Label(new Rect(x,panel.y+8,width,22),"SNOWMAN SETTINGS  •  "+AliveCount+" / "+PopulationLimit+" active");
+        // Pin population above the scrolling controls: always visible, regardless of skin metrics.
+        GUI.Label(new Rect(x,panel.y+32,width,20),"Maximum snowmen: "+PopulationLimit+" / "+MaximumPopulation);
+        PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(x,panel.y+56,width,18),PopulationLimit,0,MaximumPopulation));
+        Rect viewport=new Rect(x,panel.y+82,width,panel.height-92);
+        float contentWidth=width-20;
+        settingsScroll=GUI.BeginScrollView(viewport,settingsScroll,new Rect(0,0,contentWidth,296));
+        GUI.Label(new Rect(0,0,contentWidth,20),"1. Move speed: "+MoveSpeed.ToString("F1")+" m/s");
+        MoveSpeed=GUI.HorizontalSlider(new Rect(0,24,contentWidth,18),MoveSpeed,0,3);
+        GUI.Label(new Rect(0,52,contentWidth,20),"2. Track Santa: "+Mathf.RoundToInt(Tracking*100)+"%");
+        Tracking=GUI.HorizontalSlider(new Rect(0,76,contentWidth,18),Tracking,0,1);
+        GUI.Label(new Rect(0,98,contentWidth,38),"0 = wander   •   100 = chase\nEach snowman has its own tendency.");
+        GUI.Label(new Rect(0,144,contentWidth,20),"3. Nose firing range: "+FireRange.ToString("F0")+" m");
+        FireRange=GUI.HorizontalSlider(new Rect(0,168,contentWidth,18),FireRange,2,25);
+        GUI.Label(new Rect(0,196,contentWidth,20),"4. Respawn delay: "+RespawnSeconds.ToString("F0")+" seconds");
+        RespawnSeconds=GUI.HorizontalSlider(new Rect(0,220,contentWidth,18),RespawnSeconds,1,60);
+        if(GUI.Button(new Rect(0,260,contentWidth,28),"Reset defaults")){MoveSpeed=1.1f;Tracking=.7f;FireRange=10;RespawnSeconds=12;PopulationLimit=14;}
+        GUI.EndScrollView();
     }
     void OnDestroy(){if(Instance==this)Instance=null;if(markerMaterial!=null)Destroy(markerMaterial);}
 }

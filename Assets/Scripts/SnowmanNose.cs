@@ -18,7 +18,7 @@ public sealed class SnowmanNose : MonoBehaviour
             if((owner!=null&&hits[i].transform.IsChildOf(owner))||hits[i].transform.IsChildOf(transform)||hits[i].distance>=nearest)continue;
             nearest=hits[i].distance;hit=hits[i].collider;
         }
-        if(hit!=null){var health=hit.GetComponentInParent<SantaHealth>();if(health!=null)health.Damage(10);Destroy(gameObject);enabled=false;return;}
+        if(hit!=null){var health=hit.GetComponentInParent<SantaHealth>();if(health!=null)health.Damage(2);Destroy(gameObject);enabled=false;return;}
         transform.position+=direction*distance;life+=deltaTime;if(life>=4)Destroy(gameObject);
     }
     void Update(){Advance(Time.deltaTime);}

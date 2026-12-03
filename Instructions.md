@@ -44,15 +44,15 @@ Completed buildings are solid. Enter igloos through their arched tunnels and the
 
 The snowfield is 440 × 440 units, eight times the original width and depth. Gentle hills and dips surround the level starting and construction area. Invisible boundaries mark the outer edge. Use the forest clearings to move around trees.
 
-Up to fourteen enemy snowmen emerge from four ice-blue spawn beacons at world X/Z coordinates `(-32, -32)`, `(32, -32)`, `(-32, 32)` and `(32, 32)`. They move slowly, mixing wandering with pursuit of Santa. Each has a different, stable tracking tendency. Trees, buildings and other enemies block their movement; local steering helps them go around obstacles, but it is not full pathfinding through complex forts.
+By default, up to fourteen enemy snowmen emerge from four ice-blue spawn beacons at world X/Z coordinates `(-32, -32)`, `(32, -32)`, `(-32, 32)` and `(32, 32)`. They move slowly, mixing wandering with pursuit of Santa. Each has a different, stable tracking tendency. Trees, buildings and other enemies block their movement; local steering helps them go around obstacles, but it is not full pathfinding through complex forts.
 
-When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each hit removes 10 health. Santa has 100 health, shown at the top right; at zero he returns to his starting point with full health. This leaves construction intact.
+When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each nose hit removes 2 health, with at most one damaging hit per second so crowds drain health slowly. Santa has a green-to-red health bar above his head, matching the snowmen; there is no corner health panel. The bar animates down as damage is taken; there is no passive health drain. At zero, he respawns at his original starting point with full health and three seconds of protection. This leaves construction intact.
 
-Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the fourteen-enemy limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. There is no resource gathering or scripted wave progression yet.
+Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the selected population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. There is no resource gathering or scripted wave progression yet.
 
 ## Snowman settings
 
-The settings panel opens at the upper right. Press **F2** or click **Hide snowman settings / Snowman settings** to toggle it. The game keeps running while it is open. Drag these four sliders:
+The settings panel opens at the upper right. Press **F2** or click **Hide snowman settings / Snowman settings** to toggle it. The game keeps running while it is open. The **Maximum snowmen** slider is pinned at the top so it stays visible. The other four sliders are below it; scroll inside the panel if your Game view is short:
 
 | Setting | Default | Range and effect |
 | --- | --- | --- |
@@ -60,8 +60,9 @@ The settings panel opens at the upper right. Press **F2** or click **Hide snowma
 | 2. Track Santa | 70% | 0–100%. Zero means wandering; 100% means pursuit. In between, every snowman gets its own tracking weight around the selected value. |
 | 3. Nose firing range | 10 m | 2–25 m. Snowmen need both proximity and a clear line of sight. |
 | 4. Respawn delay | 12 seconds | 1–60 seconds after defeat. Lower values bring defeated enemies back sooner. |
+| 5. Maximum snowmen | 14 | 0–500 active enemies. Zero disables enemies. Raising the limit fills spare places gradually; lowering it immediately removes excess enemies. |
 
-Changes apply immediately to existing enemies and subsequent spawns. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores the four values. Settings reset when you leave Play mode; they are not saved between sessions.
+Changes apply immediately to existing enemies and subsequent spawns. The active/limit counter shows current population; occupied spawn areas may take longer to fill. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores all five values. Settings reset when you leave Play mode; they are not saved between sessions.
 
 ## Keeping this guide current
 

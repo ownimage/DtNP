@@ -10,8 +10,9 @@ public sealed class SnowmanEnemy : MonoBehaviour
     public int Slot { get; private set; }
     CharacterController controller;
     Transform nose;
-    Vector3 wander;
-    float nextWander,nextShot,restoreNose,verticalVelocity;
+    Vector3 wander,chosen;
+    bool aiming;
+    float nextWander,nextShot,restoreNose,verticalVelocity,nextThink;
     readonly RaycastHit[] hits=new RaycastHit[32];
     static readonly float[] SteeringAngles={0f,40f,-40f,80f,-80f,120f,-120f,180f};
     public void Initialize(SnowmanEnemyGame game,int slot,float personality)
@@ -19,6 +20,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
         Game=game;Slot=slot;Personality=personality;controller=GetComponent<CharacterController>();
         foreach(var part in GetComponentsInChildren<Transform>(true))if(part.name=="Carrot nose"){nose=part;break;}
         nextShot=Time.time+1+personality*2;
+        nextThink=Time.time+personality*.2f;
         ChooseWander();
     }
     void ChooseWander()
@@ -56,9 +58,13 @@ public sealed class SnowmanEnemy : MonoBehaviour
         if(nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();
         Vector3 toward=Vector3.ProjectOnPlane(Game.Player.transform.position-transform.position,Vector3.up);
+        if(Time.time>=nextThink)
+        {
+        nextThink=Time.time+.2f;
         Vector3 desired=Vector3.Lerp(wander,toward.normalized,TrackingWeight).normalized;
         // Local steering respects trees and completed buildings without walking through them.
-        Vector3 chosen=Vector3.zero;float best=float.NegativeInfinity;
+        chosen=Vector3.zero;float best=float.NegativeInfinity;
+        if(Game.MoveSpeed>0)
         foreach(float angle in SteeringAngles)
         {
             Vector3 direction=Quaternion.Euler(0,angle,0)*desired;
@@ -68,8 +74,10 @@ public sealed class SnowmanEnemy : MonoBehaviour
             float score=Vector3.Dot(direction,desired)+.15f*Vector3.Dot(direction,transform.forward);
             if(score>best){best=score;chosen=direction;}
         }
+        aiming=CanFire();
+        }
         if(toward.magnitude<2.2f)chosen=Vector3.zero;
-        var facing=CanFire()?toward:chosen;
+        var facing=aiming?toward:chosen;
         if(facing.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(facing),120*Time.deltaTime);
         if(controller.isGrounded&&verticalVelocity<0)verticalVelocity=-2;
         verticalVelocity+=Physics.gravity.y*Time.deltaTime;
