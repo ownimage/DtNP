@@ -23,7 +23,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
     public DarkElfStructure CoalMine { get; private set; }
     public DarkElfStructure Press { get; private set; }
     public readonly List<string> History=new List<string>();
-    public static readonly Vector3 StoneSite=new Vector3(25,0,8),CoalSite=new Vector3(25,0,-24),PressSite=new Vector3(25,0,-8);
+    public static readonly Vector3 StoneSite=new Vector3(25,0,8),CoalSite=new Vector3(25,0,-24),PressSite=new Vector3(0,0,28);
+    public const float PressClearingRadius=14,PressExitHalfWidth=6;
     public string Activity => Evading?"Running away from Santa":CurrentTask==Task.GatherWood?"Cutting trees for 70 wood":CurrentTask==Task.BuildStoneMine?"Building stone mine":CurrentTask==Task.MineStone?"Mining 40 stone":CurrentTask==Task.BuildCoalMine?"Building coal mine":CurrentTask==Task.MineCoal?"Mining 20 coal":(CurrentTask==Task.BuildPress?"Building snowman press":"Mining coal to fuel the press");
     SnowmanEnemyGame game;
     CharacterController body;
@@ -47,15 +48,28 @@ public sealed class DarkElfIndustry : MonoBehaviour
     public void Initialize(SnowmanEnemyGame encounter)
     {
         game=encounter;
-        // Reserve the three building footprints; these permanently removed pines
-        // are separate from the seven real trees the elf must harvest for wood.
+        ClearBuildingTrees();
+        foreach(var actor in FindObjectsByType<CharacterController>())if(actor!=body)Physics.IgnoreCollision(body,actor);
+        History.Add("Started: wood 0, stone 0, coal 0");
+    }
+    static void ClearBuildingTrees()
+    {
+        // Include mature foliage and branch-collider extents, not just trunks.
+        // Keep the factory apron and its southbound lane permanently tree-free.
         foreach(var trunk in FindObjectsByType<CapsuleCollider>())
         {
             if(!trunk.name.Contains("Pine"))continue;
-            if(new[]{StoneSite,CoalSite,PressSite}.Any(p=>Vector3.ProjectOnPlane(trunk.transform.position-p,Vector3.up).magnitude<5))trunk.gameObject.SetActive(false);
+            var bounds=new Bounds(trunk.transform.position,Vector3.zero);
+            foreach(var part in trunk.GetComponentsInChildren<Renderer>())bounds.Encapsulate(part.bounds);
+            foreach(var part in trunk.GetComponentsInChildren<Collider>())if(part.enabled)bounds.Encapsulate(part.bounds);
+            float nearX=Mathf.Clamp(PressSite.x,bounds.min.x,bounds.max.x);
+            float nearZ=Mathf.Clamp(PressSite.z,bounds.min.z,bounds.max.z);
+            bool apron=new Vector2(nearX-PressSite.x,nearZ-PressSite.z).sqrMagnitude<=PressClearingRadius*PressClearingRadius;
+            bool lane=bounds.max.x>=PressSite.x-PressExitHalfWidth&&bounds.min.x<=PressSite.x+PressExitHalfWidth&&bounds.max.z>=-5&&bounds.min.z<=PressSite.z;
+            bool mine=new[]{StoneSite,CoalSite}.Any(p=>Vector3.ProjectOnPlane(trunk.transform.position-p,Vector3.up).magnitude<5);
+            if(apron||lane||mine)trunk.gameObject.SetActive(false);
         }
-        foreach(var actor in FindObjectsByType<CharacterController>())if(actor!=body)Physics.IgnoreCollision(body,actor);
-        History.Add("Started: wood 0, stone 0, coal 0");
+        Physics.SyncTransforms();
     }
     void Update(){Tick(Time.deltaTime);}
     public void Tick(float dt)
@@ -90,7 +104,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
             case Task.MineCoal:
                 if(Mine(CoalMine,dt)){Coal+=5;History.Add("Mined 5 coal");if(Coal>=PressCoal)CurrentTask=Task.BuildPress;}break;
             case Task.BuildPress:
-                if(Press==null&&Stone>=PressStone&&Coal>=PressCoal){Stone-=PressStone;Coal-=PressCoal;Press=DarkElfStructure.Create(DarkElfStructure.Kind.SnowmanPress,PressSite);History.Add("Spent 40 stone and 20 coal on press");}
+                if(Press==null&&Stone>=PressStone&&Coal>=PressCoal){ClearBuildingTrees();Stone-=PressStone;Coal-=PressCoal;Press=DarkElfStructure.Create(DarkElfStructure.Kind.SnowmanPress,PressSite);History.Add("Spent 40 stone and 20 coal on press");}
                 if(Build(Press,BuildPressSeconds,dt)){game.RegisterPress(Press.Output);CurrentTask=Task.FuelPress;History.Add("Coal-powered snowman press complete");}break;
             case Task.FuelPress:
                 if(Mine(CoalMine,dt))Coal+=5;break;

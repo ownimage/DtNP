@@ -20,7 +20,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         }
     }
     public Rect Map => new Rect(Panel.x+10,Panel.y+28,Panel.width-20,Panel.width-20);
-    public Rect Controls => new Rect(Visible?Panel.xMax+8:16,112,164,120);
+    public Rect Controls => new Rect(Visible?Panel.xMax+8:16,112,164,154);
     public static bool PointerOverPanel()
     {
         if(Instance==null)return false;
@@ -78,11 +78,15 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
         float x=Controls.x+8,y=Controls.y+8,width=Controls.width-16;
         if(GUI.Button(new Rect(x,y,width,28),"Follow Santa  [Home]"))controller.Recenter();
-        GUI.Label(new Rect(x,y+30,width,20),controller.FollowingSanta?"Following Santa":"Free camera");
-        if(GUI.Button(new Rect(x,y+54,24,22),"+"))controller.SetZoom(controller.Zoom-4);
-        controller.SetZoom(GUI.HorizontalSlider(new Rect(x+30,y+58,width-60,18),controller.Zoom,NorthPoleRtsCamera.MinimumZoom,NorthPoleRtsCamera.MaximumZoom));
-        if(GUI.Button(new Rect(x+width-24,y+54,24,22),"-"))controller.SetZoom(controller.Zoom+4);
-        if(GUI.Button(new Rect(x,y+84,width,24),Visible?"Hide minimap  [M]":"Show minimap  [M]"))Visible=!Visible;
+        bool wasEnabled=GUI.enabled;
+        GUI.enabled=wasEnabled&&DarkElfIndustry.Instance!=null;
+        if(GUI.Button(new Rect(x,y+32,width,28),"Follow Evil Dwarf"))controller.FollowEvilDwarf();
+        GUI.enabled=wasEnabled;
+        GUI.Label(new Rect(x,y+62,width,20),controller.FollowingSanta?"Following Santa":controller.FollowingEvilDwarf?"Following Evil Dwarf":"Free camera");
+        if(GUI.Button(new Rect(x,y+86,24,22),"+"))controller.SetZoom(controller.Zoom-4);
+        controller.SetZoom(GUI.HorizontalSlider(new Rect(x+30,y+90,width-60,18),controller.Zoom,NorthPoleRtsCamera.MinimumZoom,NorthPoleRtsCamera.MaximumZoom));
+        if(GUI.Button(new Rect(x+width-24,y+86,24,22),"-"))controller.SetZoom(controller.Zoom+4);
+        if(GUI.Button(new Rect(x,y+116,width,24),Visible?"Hide minimap  [M]":"Show minimap  [M]"))Visible=!Visible;
         if(!Visible)return;
         Fill(Panel,new Color(.035f,.075f,.11f,.95f));
         GUI.Label(new Rect(Panel.x+10,Panel.y+4,Panel.width-20,22),"NORTH POLE     N ↑");

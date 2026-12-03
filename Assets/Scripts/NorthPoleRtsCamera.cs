@@ -5,7 +5,9 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
 {
     public const float MinimumZoom=10, MaximumZoom=80;
     public Transform Target { get; private set; }
-    public bool FollowingSanta { get; private set; } = true;
+    public bool FollowingSanta => followedTarget!=null&&followedTarget==Target;
+    public bool FollowingEvilDwarf => followedTarget!=null&&followedTarget!=Target;
+    Transform followedTarget;
     public Vector3 Focus { get; private set; }
     public float Yaw { get; private set; } = 45;
     public float Zoom { get; private set; } = 24;
@@ -31,8 +33,14 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         point.x=Mathf.Clamp(point.x,-half,half);point.z=Mathf.Clamp(point.z,-half,half);
         return SnowmanEnemyGame.Ground(point)+Vector3.up*1.2f;
     }
-    public void Recenter(){FollowingSanta=true;if(Target!=null)desiredFocus=GroundFocus(Target.position);}
-    public void LookAtWorld(Vector3 point){FollowingSanta=false;desiredFocus=GroundFocus(point);}
+    public void Recenter(){followedTarget=Target;if(Target!=null)desiredFocus=GroundFocus(Target.position);}
+    public bool FollowEvilDwarf()
+    {
+        var dwarf=DarkElfIndustry.Instance;
+        if(dwarf==null)return false;
+        followedTarget=dwarf.transform;desiredFocus=GroundFocus(followedTarget.position);return true;
+    }
+    public void LookAtWorld(Vector3 point){followedTarget=null;desiredFocus=GroundFocus(point);}
     public void SetZoom(float size){Zoom=Mathf.Clamp(size,MinimumZoom,MaximumZoom);}
     public void Rotate(float degrees){Yaw=Mathf.Repeat(Yaw+degrees,360);}
     public void PanByScreenDelta(Vector2 delta)
@@ -61,7 +69,7 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         if(dragging&&Input.GetMouseButton(2)&&!overUi)PanByScreenDelta(mouse-lastMouse);
         if(Input.GetMouseButtonUp(2))dragging=false;
         lastMouse=mouse;
-        if(FollowingSanta)desiredFocus=GroundFocus(Target.position);
+        if(followedTarget!=null)desiredFocus=GroundFocus(followedTarget.position);
         Focus=Vector3.Lerp(Focus,desiredFocus,1-Mathf.Exp(-8*Time.deltaTime));
         ApplyPose();
     }

@@ -80,14 +80,20 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
         var origin=SpawnPoints[index%SpawnPoints.Length].position;
-        for(int attempt=0;attempt<32;attempt++)
+        for(int attempt=0;attempt<30;attempt++)
         {
-            float angle=(index*97+slot.generation*43+attempt*137.5f)*Mathf.Deg2Rad;
-            float radius=1.1f+(attempt%8)*3f;
-            Vector3 point=Ground(origin+new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*radius)+Vector3.up*.08f;
+            // Five columns and six rows on the cleared south-facing apron.
+            // Never search a wide ring that can put a snowman behind trees.
+            int cell=(index*13+slot.generation*11+attempt*7)%30;
+            Vector3 forward=SpawnPoints[index%SpawnPoints.Length].forward;
+            Vector3 right=SpawnPoints[index%SpawnPoints.Length].right;
+            Vector3 point=Ground(origin+right*((cell%5-2)*1.8f)-forward*(1.5f+(cell/5)*1.8f))+Vector3.up*.08f;
             if(Vector3.Distance(point,Player.transform.position)<8)continue;
             if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))continue;
-            var model=Instantiate(template,point,Quaternion.identity,transform);
+            // A clear standing position alone is insufficient: reserve room
+            // for the first steps out of the machine as well.
+            if(Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-forward,3,~(1<<2),QueryTriggerInteraction.Ignore))continue;
+            var model=Instantiate(template,point,Quaternion.LookRotation(-forward),transform);
             model.name="Enemy snowman "+(index+1);
             foreach(Transform part in model.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
             var controller=model.GetComponent<CharacterController>();controller.minMoveDistance=0;controller.enabled=true;

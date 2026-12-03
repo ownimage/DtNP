@@ -18,6 +18,7 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Mouse wheel over the world | Zoom the orthographic camera in / out. |
 | Middle mouse drag | Pan to inspect another area. |
 | Home / Follow Santa button | Recenter the camera and resume following Santa. |
+| Follow Evil Dwarf button | Continuously follow the Dark Elf (Evil Dwarf) as he moves and works. |
 | Minimap click | Move the camera to that part of the world. |
 | + / - buttons or camera slider | Narrow / widen the view without lens distortion. |
 | M / Show or Hide minimap button | Toggle the minimap; camera controls remain available. |
@@ -36,11 +37,11 @@ Santa faces his travel direction while moving. When stationary, aiming turns him
 
 Santa scenes use a high, angled **orthographic RTS camera**. It starts following Santa from above and afar. Zoom changes the visible area rather than widening a perspective lens, so it has no wide-angle distortion. Use the mouse wheel over the world, or the **+ / - buttons and zoom slider** beside the minimap. The default size is 24, adjustable from 10 (closer) to 80 (wider).
 
-**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. Q/E rotate around the current focus. Walking remains relative to the camera's facing direction.
+**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. The **Follow Evil Dwarf** button directly below Follow Santa continuously tracks the Dark Elf as he moves and works. The status label shows who is being followed. Panning or clicking the map leaves either follow mode; Home always returns to Santa. The dwarf button is disabled if he is unavailable. Q/E rotate around the current focus. Walking remains relative to the camera's facing direction.
 
 The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **purple** marks the Dark Elf, **red** marks live snowmen and **blue** marks the completed snowman press. Completed bases have a cyan centre. The white outline shows the current camera footprint. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
 
-Press **M** or click **Hide minimap / Show minimap** to toggle the map. The Follow Santa and zoom controls remain visible even when the map is hidden. The older snowman-only exploration scene retains its original close follow camera.
+Press **M** or click **Hide minimap / Show minimap** to toggle the map. Both follow buttons and the zoom controls remain visible even when the map is hidden. The older snowman-only exploration scene retains its original close follow camera.
 ## Building an outpost
 
 1. Find an amber flag: Holly Clearing is south of the start at `(0, -14)`, Aurora Ridge northwest at `(-14, 13)`, and Frostpine Camp northeast at `(14, 13)` (world X/Z coordinates). The construction panel lists distances before you select a site.
@@ -83,9 +84,9 @@ He follows this sequence automatically:
 | Build the snowman press | **40 stone + 20 coal** | **12 seconds** of building work, plus travel. |
 | Manufacture snowmen | **2 coal per snowman** | Default **12-second press cycle**. The Dark Elf returns to the coal mine to keep supplying fuel. |
 
-The stone mine is at world X/Z **(25, 8)**, the coal mine at **(25, -24)** and the press at **(25, -8)**. The footprints reserve small clearings; those removed trees do not count as harvested wood. All resource work requires the Dark Elf to travel to the tree or mine. His jobs retain progress while he escapes Santa. No player orders are required.
+The stone mine is at world X/Z **(25, 8)**, the coal mine at **(25, -24)** and the press at **(0, 28)**. The mines reserve small clearings. The press occupies a separate northern clearing with a **14-unit tree-free radius** and a **12-unit-wide southbound exit lane** extending to world Z = -5. Trees whose mature branches overlap either area are permanently removed, without awarding harvested wood. All resource work requires the Dark Elf to travel to the tree or mine. His jobs retain progress while he escapes Santa. No player orders are required.
 
-The press is a whimsical stone-and-brass machine with a snow hopper, snowman mould, moving ram, flywheel, coal firebox, boiler and steaming chimney. It starts manufacturing only after construction is complete and operating coal has been mined. The **20 coal construction cost is separate from operating fuel**. A successful output consumes 2 coal; an empty coal balance, a full/zero population cap, paused enemies or a blocked output prevents production. Blocked output does not burn fuel. Raising the population cap does not create snowmen for free. Defeated slots become eligible for a new paid cycle after the selected press-cycle delay.
+The press is a whimsical stone-and-brass machine with a snow hopper, snowman mould, moving ram, flywheel, coal firebox, boiler and steaming chimney. It starts manufacturing only after construction is complete and operating coal has been mined. The **20 coal construction cost is separate from operating fuel**. A successful output consumes 2 coal; an empty coal balance, a full/zero population cap, paused enemies or a blocked output prevents production. New snowmen appear only on the cleared apron south of the press, facing outwards. Each position must have room for the snowman plus its first three units of forward travel. A crowded or blocked apron waits for space instead of placing snowmen among distant trees. Blocked output does not burn fuel. Raising the population cap does not create snowmen for free. Defeated slots become eligible for a new paid cycle after the selected press-cycle delay.
 
 A* routes guide the Dark Elf around trees and solid structures; the world still uses physical collision. This is a prototype with one mine of each type and one press, no building damage, and no win condition yet. The entire enemy economy and production chain reset when Play ends.
 
