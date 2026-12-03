@@ -40,7 +40,7 @@ public sealed class DarkElfStructure : MonoBehaviour
         snow=Material("Packed snow",new Color(.88f,.96f,1));coal=Material("Coal and mine darkness",new Color(.025f,.032f,.04f));fire=Material("Boiler glow",new Color(1,.3f,.04f));
         fire.EnableKeyword("_EMISSION");fire.SetColor("_EmissionColor",new Color(2,.35f,.02f));
         if(Type==Kind.SnowmanPress)MakePress();else MakeMine();
-        Output=new GameObject("Snowman output").transform;Output.SetParent(transform,false);Output.localPosition=new Vector3(0,0,-5.2f);
+        Output=new GameObject("Snowman output").transform;Output.SetParent(transform,false);Output.localPosition=new Vector3(0,0,Type==Kind.SnowmanPress?-3.1f:-5.2f);
         reveal=gameObject.AddComponent<ConstructionReveal>();reveal.Begin();
     }
     void MakeMine()
@@ -76,6 +76,7 @@ public sealed class DarkElfStructure : MonoBehaviour
         ram=new GameObject("Moving snowman stamp").transform;ram.SetParent(transform,false);ram.localPosition=new Vector3(0,3.6f,.35f);
         Piece("Brass ram shaft",PrimitiveType.Cylinder,new Vector3(0,.5f,0),new Vector3(.36f,.9f,.36f),brass,false,ram);
         Piece("Iron stamp plate",PrimitiveType.Cube,Vector3.zero,new Vector3(3,.3f,1.6f),metal,false,ram);
+        Piece("Snowman outlet chute",PrimitiveType.Cube,new Vector3(0,.1f,-2.05f),new Vector3(1.8f,.12f,2.8f),metal,false);
         Piece("Lower mould tray",PrimitiveType.Cube,new Vector3(0,.65f,.25f),new Vector3(3.4f,.4f,2.2f),metal);
         for(int i=0;i<3;i++)Piece("Snowman mould ball",PrimitiveType.Sphere,new Vector3(0,1.2f+i*.65f,.1f),Vector3.one*(1.1f-i*.2f),snow,false);
         Piece("Snow hopper",PrimitiveType.Cube,new Vector3(0,5.1f,1),new Vector3(2.8f,.8f,2.1f),timber);

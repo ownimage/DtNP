@@ -79,30 +79,22 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(!producing||SpawnPoints.Length==0||EnemiesPaused||index<0||index>=PopulationLimit||index>=slots.Count)return false;
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
-        var origin=SpawnPoints[index%SpawnPoints.Length].position;
-        for(int attempt=0;attempt<30;attempt++)
-        {
-            // Five columns and six rows on the cleared south-facing apron.
-            // Never search a wide ring that can put a snowman behind trees.
-            int cell=(index*13+slot.generation*11+attempt*7)%30;
-            Vector3 forward=SpawnPoints[index%SpawnPoints.Length].forward;
-            Vector3 right=SpawnPoints[index%SpawnPoints.Length].right;
-            Vector3 point=Ground(origin+right*((cell%5-2)*1.8f)-forward*(1.5f+(cell/5)*1.8f))+Vector3.up*.08f;
-            if(Vector3.Distance(point,Player.transform.position)<8)continue;
-            if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))continue;
-            // A clear standing position alone is insufficient: reserve room
-            // for the first steps out of the machine as well.
-            if(Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-forward,3,~(1<<2),QueryTriggerInteraction.Ignore))continue;
-            var model=Instantiate(template,point,Quaternion.LookRotation(-forward),transform);
-            model.name="Enemy snowman "+(index+1);
-            foreach(Transform part in model.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
-            var controller=model.GetComponent<CharacterController>();controller.minMoveDistance=0;controller.enabled=true;
-            if(model.GetComponent<SnowmanTarget>()==null)model.AddComponent<SnowmanTarget>();
-            slot.enemy=model.AddComponent<SnowmanEnemy>();
-            slot.enemy.Initialize(this,index,((index*307)%MaximumPopulation+.5f)/MaximumPopulation);
-            slot.generation++;model.SetActive(true);return true;
-        }
-        return false; // Retry later rather than spawn inside an actor/building/tree.
+        var outlet=SpawnPoints[index%SpawnPoints.Length];
+        Vector3 forward=outlet.forward;
+        // Every snowman emerges from the machine's one physical outlet.
+        // If it is occupied, wait rather than moving the birth position.
+        Vector3 point=Ground(outlet.position)+Vector3.up*.08f;
+        if(Vector3.Distance(point,Player.transform.position)<8)return false;
+        if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))return false;
+        if(Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-forward,3,~(1<<2),QueryTriggerInteraction.Ignore))return false;
+        var model=Instantiate(template,point,Quaternion.LookRotation(-forward),transform);
+        model.name="Enemy snowman "+(index+1);
+        foreach(Transform part in model.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
+        var controller=model.GetComponent<CharacterController>();controller.minMoveDistance=0;controller.enabled=true;
+        if(model.GetComponent<SnowmanTarget>()==null)model.AddComponent<SnowmanTarget>();
+        slot.enemy=model.AddComponent<SnowmanEnemy>();
+        slot.enemy.Initialize(this,index,((index*307)%MaximumPopulation+.5f)/MaximumPopulation);
+        slot.generation++;model.SetActive(true);return true;
     }
 
     public void EnemyRemoved(int index, SnowmanEnemy enemy)
