@@ -1,0 +1,25 @@
+{
+  "source": "Snowman-Textured.glb",
+  "vertices": 20273,
+  "triangles": 28654,
+  "material": {
+    "pbrMetallicRoughness": {
+      "baseColorTexture": {
+        "index": 0
+      },
+      "baseColorFactor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughnessFactor": 1.0,
+      "metallicFactor": 1.0,
+      "metallicRoughnessTexture": {
+        "index": 1
+      }
+    },
+    "alphaMode": "OPAQUE",
+    "doubleSided": false
+  }
+}

@@ -49,8 +49,10 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         var landscape=FindAnyObjectByType<NorthPoleLandscape>();
         if(landscape!=null)groundCollider=landscape.GetComponent<MeshCollider>();
         if(player.GetComponent<SantaHealth>()==null)player.gameObject.AddComponent<SantaHealth>();
-        // Clone the preserved scene template without ever enabling its player input.
-        template=Instantiate(source.gameObject,transform);
+        // Use the imported appearance; keep the preserved scene model as a fallback.
+        var replacement=Resources.Load<GameObject>("Enemies/TexturedSnowman");
+        if(replacement==null)Debug.LogWarning("Textured snowman prefab missing; using preserved original snowman.");
+        template=Instantiate(replacement!=null?replacement:source.gameObject,transform);
         template.name="Enemy template (inactive)";template.SetActive(false);
         template.GetComponent<SnowmanPlayer>().enabled=false;
         SpawnPoints=new Transform[4];
