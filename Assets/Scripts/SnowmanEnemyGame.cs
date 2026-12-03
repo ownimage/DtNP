@@ -152,12 +152,20 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(SettingsTab==1)
         {
             float generalWidth=width-20;
-            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,generalWidth,222));
+            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,generalWidth,332));
             GUI.Label(new Rect(0,10,generalWidth,20),"Tree regrowth delay: "+TreeRegrowthSeconds.ToString("F0")+" seconds");
             TreeRegrowthSeconds=GUI.HorizontalSlider(new Rect(0,36,generalWidth,18),TreeRegrowthSeconds,5,300);
             var copy=new GUIStyle(GUI.skin.label){wordWrap=true};
             GUI.Label(new Rect(0,66,generalWidth,90),"Chopped trees grow back over 2 seconds after this delay. Occupied ground waits for room. Each harvested tree gives 10 wood.",copy);
             if(GUI.Button(new Rect(0,174,generalWidth,28),"Reset regrowth to 60 seconds"))TreeRegrowthSeconds=60;
+            var sound=NorthPoleAudio.Instance;
+            if(sound!=null)
+            {
+                GUI.Label(new Rect(0,216,generalWidth,20),"Music volume: "+Mathf.RoundToInt(sound.MusicVolume*100)+"%");
+                sound.MusicVolume=GUI.HorizontalSlider(new Rect(0,240,generalWidth,18),sound.MusicVolume,0,1);
+                GUI.Label(new Rect(0,270,generalWidth,20),"Sound effects: "+Mathf.RoundToInt(sound.EffectsVolume*100)+"%");
+                sound.EffectsVolume=GUI.HorizontalSlider(new Rect(0,294,generalWidth,18),sound.EffectsVolume,0,1);
+            }
             GUI.EndScrollView();
             return;
         }

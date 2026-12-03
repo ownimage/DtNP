@@ -162,13 +162,23 @@ Imported animations live under `Assets/Kevin Iglesias/Human Animations`. Preserv
 - `BazookaVisual` creates the single hollow-barrel weapon, brass bands, receiver, grips and shoulder rest. It is separate from the character mesh.
 - `SantaWeaponPose` applies a stable upper-body firing pose after the Animator, while retaining animated hips/legs and body bob.
 - A two-bone arm solver keeps the right hand on the trigger grip and the left hand on the angled fore-end support. Santa's short cartoon arms require an angled stance and the offset support grip.
-- The tube is mounted above the shoulder with face/arm clearance. Do not revert to the old weapon position at the middle of the upper arm.
+- The tube is mounted above the shoulder with face/arm clearance. The vertical shoulder offset is now 0.33 units (raised 0.045 units to retain head clearance during steep downward moving poses). Do not revert to the old weapon position at the middle of the upper arm.
 - `StanceYaw` is 48 degrees. Requested aim is constrained to reachable hand positions.
-- Execution order matters: `SantaWeaponPose` runs at 200; `SantaBazooka` at 250. Shots spawn in LateUpdate after the shoulder/hand pose is applied.
+- Execution order matters: `SantaWeaponPose` runs at 200; `SantaBazooka` at 250. Bazooka aiming now resolves in LateUpdate after the RTS camera and Animator, turns the stationary body, reapplies the shoulder/hand pose and samples the current muzzle at emission. A requested shot waits until the body is within four degrees of its intended facing (travel direction when moving, angled firing stance when idle). A short click is queued for at most 0.4 seconds; held fire continues requesting shots. UI, chopping and invalid input cancel pending shots. Cooldown starts only on emission. Preserve the single-bazooka and movement-facing priorities.
 - When not aiming, clear the aim point so mouse position does not continuously turn Santa.
 - `SnowRocket` is now a separate script. It travels at 22 units/second, sphere-casts for collision, has a four-second lifetime and a 1.6-unit splash radius. Damage is deduplicated per snowman and checked for intervening obstacles.
 - Weapon visuals/projectiles exclude layer 2 where appropriate. Keep this consistent with raycast masks and camera collision checks.
 
+## Weapon sounds and background music (2026-12-03)
+
+- `NorthPoleCombat` creates `NorthPoleAudio` in Santa scenes. It loads original generated WAV assets from `Assets/Resources/NorthPoleAudio`: Bazooka (0.65-second bass/air whoosh), Cannon (0.46-second thump/metallic transient), Carrot (0.24-second high pew), BazookaHit (0.8-second low impact), CannonHit (0.45-second icy crack/thump), CarrotHit (0.16-second tick/pop), and WinterPatrol (40-second original stereo bell/pad/bass loop).
+- Successful bazooka, cannon and carrot emissions each invoke their distinct launch clip. Each type has its own separate collision/impact clip. SnowRocket retains the bazooka/cannon type through Launch, and Explode emits its matching impact once; SnowmanNose emits the carrot impact on any solid hit. Timeout/despawn is silent. Do not play firing sounds for blocked/cooldown/rejected shots. Music loops on a separate 2D source; the existing main-camera AudioListener is reused.
+- Effects use a 16-source pool, screen-relative stereo pan and horizontal distance from the RTS focus, so the elevated camera does not make shots inaudible through 3D distance rolloff. Carrot audio is rate-limited to one onset per 0.07 seconds for large crowds; it cannot steal an occupied bazooka/cannon voice. Aggregate voice gain is bounded to preserve mix headroom.
+- General settings add exactly two audio sliders: Music volume (default 18%) and Sound effects (default 70%), independently adjustable to zero. The single effects slider controls all six weapon launch/impact sounds; no per-weapon audio sliders are added. The existing tree-regrowth control stays in General. Values reset each Play session. Enemy pause does not pause background music.
+- WAVs are original synthesis with no downloaded recordings. `Tools/Audio/generate_audio.py` recreates them using only Python's standard library; run it from the project or pass an output directory. Keep audio `.meta` GUIDs stable when regenerating clips. `Assets/Resources/NorthPoleAudio/Synthesis.json` records durations, waveform RMS and hashes.
+- Fresh checks on 2026-12-03: `AimAudioChecks` passed in both Santa scenes for 180-degree queued-click turns, no early old-direction shot, actual projectile travel along the new muzzle, moving-turn gating, hand contact, distinct non-silent sound clips and real bazooka/cannon/carrot firing hooks, looping music configuration, one listener, mute/volume setters and bounded carrot voice bursts. Further checks covered idle/walk/run/jump, eight headings and low/level/high aim (96 poses) with hand-contact and head/arm barrel-core clearance.
+- Used the computer-use skill to inspect the General volume controls in the actual verification Editor. Runtime logging confirmed the music AudioSource playing with loop enabled. This establishes playback state and signal data; physical speaker output was not assessed. The known Unity Search indexing exception recurred separately from passing gameplay checks. Helpers/logs remain in the current scratch verification copy and its parent.
+- Impact extension verification: `ImpactAudioChecks` passed actual bazooka, cannon and carrot collisions, exactly one matching impact cue per projectile type, silent expiry, six unique non-silent launch/hit clips and independent music/effects controls. The final 96-pose aiming/barrel-clearance suite passed in both Santa scenes after raising the mount; all runs exited with code 0. Music playback state and audio sliders were also checked in the rendered verification Editor; physical speaker output was not assessed.
 ## Base-building gameplay
 
 `BaseBuildingGame` starts automatically in scenes containing Santa and loads `Resources/NorthPoleBaseKit`. The asset must exist at `Assets/Resources/NorthPoleBaseKit.asset` with its prefab/material references intact.
@@ -222,7 +232,8 @@ All paths below are relative to `Assets/Scripts`.
 | `SantaBazooka.cs` | Mouse aim/fire, movement-facing priority, construction-panel input guard, projectile spawning. |
 | `SantaWeaponPose.cs` | Shoulder placement, stable upper body, arm solving, head direction and reach constraints. |
 | `BazookaVisual.cs` | Single runtime weapon geometry, grips, muzzle and owned resource cleanup. |
-| `SnowRocket.cs` | Projectile movement, impacts, splash and obstruction-aware damage. |
+| NorthPoleAudio.cs | Distinct firing effects, looping music, bounded voices and volume controls. |
+| SnowRocket.cs | Projectile movement, impacts, splash and obstruction-aware damage. |
 | `SnowmanPlayer.cs` | Preserved snowman player controls. |
 | `SnowmanFollowCamera.cs` | Preserved legacy snowman follow/orbit/zoom and camera collision. |
 | `NorthPoleRtsCamera.cs` | Santa overhead orthographic camera, follow/recenter, pan, rotation and zoom. |

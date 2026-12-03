@@ -7,6 +7,7 @@ public class SantaPlayer : MonoBehaviour
     Animator animator;
     float verticalVelocity;
     public bool IsMoving { get; private set; }
+    public Vector3 MovementDirection { get; private set; }
 
     void Awake()
     {
@@ -28,6 +29,7 @@ public class SantaPlayer : MonoBehaviour
         Vector3 right = Vector3.ProjectOnPlane(camera.right, Vector3.up).normalized;
         Vector3 direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1);
         IsMoving = direction.sqrMagnitude > .01f;
+        MovementDirection = direction;
         if (IsMoving)
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(direction), 720 * deltaTime);

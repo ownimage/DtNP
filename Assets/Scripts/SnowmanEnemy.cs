@@ -49,6 +49,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
         var shot=Instantiate(nose.gameObject,nose.position,Quaternion.FromToRotation(Vector3.up,(aim-nose.position).normalized));
         shot.name="Flying carrot nose";shot.transform.localScale=nose.lossyScale;
         shot.SetActive(true);shot.AddComponent<SnowmanNose>().Launch((aim-nose.position).normalized,transform);
+        NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,nose.position);
         nose.gameObject.SetActive(false);restoreNose=Time.time+.65f;
         nextShot=Time.time+2.8f;ShotsFired++;return true;
     }

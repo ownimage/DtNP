@@ -36,7 +36,8 @@ public sealed class FortCannon : MonoBehaviour
             shot.transform.position=muzzle.position;shot.transform.localScale=Vector3.one*.24f;
             var c=shot.GetComponent<Collider>();c.enabled=false;Destroy(c);
             shot.GetComponent<Renderer>().sharedMaterial=projectileMaterial;
-            shot.AddComponent<SnowRocket>().Launch((aim-muzzle.position).normalized,transform);
+            shot.AddComponent<SnowRocket>().Launch((aim-muzzle.position).normalized,transform,NorthPoleAudio.Shot.Cannon);
+            NorthPoleAudio.Play(NorthPoleAudio.Shot.Cannon,muzzle.position);
         }
     }
 }

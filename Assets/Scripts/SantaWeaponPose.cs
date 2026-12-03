@@ -44,7 +44,7 @@ public sealed class SantaWeaponPose : MonoBehaviour
         if (chest != null) chest.rotation = transform.rotation;
         if (neck != null) neck.rotation = transform.rotation;
         // The tube's underside sits on top of the shoulder, rather than at the arm's centre.
-        weapon.position = rightUpper.position + transform.up * .285f
+        weapon.position = rightUpper.position + transform.up * .33f
             + transform.right * .025f + transform.forward * .29f;
         Vector3 direction = hasAim ? aimPoint - weapon.position
             : transform.TransformDirection(Quaternion.Euler(0, -StanceYaw, 0) * Vector3.forward);

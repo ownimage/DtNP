@@ -30,7 +30,7 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
+Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Camera and minimap
 
@@ -91,6 +91,11 @@ A completed chop awards **10 wood** immediately, plays a falling animation, and 
 In **Settings > General**, use **Tree regrowth delay** (5–300 seconds, default 60). The delay is measured from the completed chop, and changes also affect trees waiting to regrow. Once the delay expires, the tree grows back over two seconds. Regrowth waits if a character occupies the tree's space; collision returns when the fully grown tree is clear. You can harvest it again afterwards. Trees removed to make construction or spawn clearings stay removed.
 
 Wood balances survive Santa respawning. Resource balances, felled trees and settings reset on leaving Play mode. Buildings are still free in this prototype; resource costs have not been assigned yet.
+## Sound and music
+
+Each projectile has a separate launch and impact sound: the bazooka has a bassy whoosh and low impact, igloo cannons a short thump and icy crack, and carrot noses a higher pew and light hit/pop. Impact sounds play on collision with targets or scenery; a projectile expiring in flight makes no impact sound. A gentle original winter-themed music loop plays in Santa scenes.
+
+Open **F2 > General** for the two shared audio sliders: **Music volume** and **Sound effects**. The effects slider controls every weapon launch and impact sound together; the music slider controls background music independently. Set either slider to zero to mute it. Music keeps playing while snowmen are paused. Volumes reset when Play ends.
 ## Keeping this guide current
 
 Update this file whenever controls, UI labels, construction rules/times, scene startup or player-visible behaviour changes. Check the actual scripts and current gameplay; do not document planned features as available.

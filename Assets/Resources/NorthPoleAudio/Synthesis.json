@@ -1,0 +1,44 @@
+{
+  "Bazooka": {
+    "seconds": 0.65,
+    "peak": 0.86,
+    "rms": 0.13193752281785592,
+    "sha256": "34095a33d2584aac8b34313fc552b49d8ea054561265269a1d19107062be0985"
+  },
+  "Cannon": {
+    "seconds": 0.46,
+    "peak": 0.86,
+    "rms": 0.12357414077558762,
+    "sha256": "eeb9ec5a09d47d28b834b3876966ae3a522172d8b583975b7e6513ae0d2d1fea"
+  },
+  "Carrot": {
+    "seconds": 0.24,
+    "peak": 0.86,
+    "rms": 0.18477849426410556,
+    "sha256": "c7706f929027366989ca8cea1c04f6a3cc1445b078777162b8b979b5dd949f1a"
+  },
+  "BazookaHit": {
+    "seconds": 0.8,
+    "peak": 0.86,
+    "rms": 0.10427477934304134,
+    "sha256": "7f45ac0db628a5d8f5fc1e61b75b107cc87be29dba7a7b50398e581a2a6686f6"
+  },
+  "CannonHit": {
+    "seconds": 0.45,
+    "peak": 0.86,
+    "rms": 0.09102159631966485,
+    "sha256": "a322a881a9e5f9c64d232c64b50879d0fed066658364ab97231decc7a52378ff"
+  },
+  "CarrotHit": {
+    "seconds": 0.16,
+    "peak": 0.86,
+    "rms": 0.09766973848940358,
+    "sha256": "f06cff9cadd7dd13420ddf946608f3ce0812def21ade3d287e3d268c16596e6f"
+  },
+  "WinterPatrol": {
+    "seconds": 40.0,
+    "peak": 0.86,
+    "rms": 0.1717755274033484,
+    "sha256": "5d6b6e715a9da8178bcf83d821a7b97a211d2e4f3f465e73d56a4ccb00e74cd1"
+  }
+}
