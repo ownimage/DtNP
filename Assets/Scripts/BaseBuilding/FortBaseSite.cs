@@ -1,0 +1,139 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class FortBaseSite : MonoBehaviour
+{
+    public const float Radius=5.6f;
+    public string siteName;
+    public NorthPoleBaseKit kit;
+    public ElfBuilder Worker { get; private set; }
+    public bool Busy { get; private set; }
+    public bool HasWalls { get; private set; }
+    public float Progress { get; private set; }
+    public string JobName { get; private set; }="Ready to build";
+    public int IglooCount => igloos.Count;
+    public int CannonCount { get; private set; }
+    public readonly List<GameObject> igloos=new List<GameObject>();
+    readonly HashSet<int> upgraded=new HashSet<int>();
+    readonly List<GameObject> wallSections=new List<GameObject>();
+    public bool HasCannon(int index) => upgraded.Contains(index);
+    public bool CanInteract => BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.Player!=null
+        &&Vector3.Distance(BaseBuildingGame.Instance.Player.transform.position,transform.position)<10;
+
+    Vector3 Slot(int index) => transform.position+Quaternion.Euler(0,index*90,0)*Vector3.forward*Radius;
+    Quaternion SlotRotation(int index) => Quaternion.Euler(0,index*90+180,0);
+    public bool BuildIgloo()
+    {
+        if(!CanInteract||Busy||IglooCount>=4||(IglooCount>0&&!HasWalls))return false;
+        int index=IglooCount;Vector3 location=Slot(index);
+        BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
+            ()=>
+            {
+                if(HasWalls)RemoveWallsAt(index);
+                return Instantiate(kit.igloo,location,SlotRotation(index),transform);
+            },8,model=>
+            {
+                igloos.Add(model);MoveSantaClear(location,2.3f);
+            });
+        return true;
+    }
+    public bool UpgradeCannon(int index)
+    {
+        if(!CanInteract||Busy||index<0||index>=IglooCount||upgraded.Contains(index))return false;
+        var igloo=igloos[index];Vector3 point=igloo.transform.position;
+        BeginJob("Installing cannon on igloo "+(index+1),point+(transform.position-point).normalized*3.8f,point,
+            ()=>Instantiate(kit.cannon,point+Vector3.up*3.02f,igloo.transform.rotation,igloo.transform),6,
+            model=>{model.GetComponent<FortCannon>().Activate();upgraded.Add(index);CannonCount++;});
+        return true;
+    }
+    public bool BuildWalls()
+    {
+        if(!CanInteract||Busy||IglooCount==0||HasWalls)return false;
+        BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*4.75f,transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*Radius,
+            ()=>
+            {
+                var ring=new GameObject("Circular snow fort");ring.transform.SetParent(transform,false);
+                for(int i=0;i<48;i++)
+                {
+                    float angle=i*7.5f;
+                    if(Mathf.Abs(Mathf.DeltaAngle(angle,0))<22||Mathf.Abs(Mathf.DeltaAngle(angle,135))<15)continue;
+                    var wall=Instantiate(kit.wall,transform.position+Quaternion.Euler(0,angle,0)*Vector3.forward*Radius,
+                        Quaternion.Euler(0,angle,0),ring.transform);wall.name="Wall "+angle;wallSections.Add(wall);
+                }
+                return ring;
+            },12,model=>
+            {
+                HasWalls=true;
+                var player=BaseBuildingGame.Instance.Player;
+                Vector3 delta=Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
+                if(Mathf.Abs(delta.magnitude-Radius)<.8f)TeleportSanta(transform.position+delta.normalized*(Radius-1.1f)+Vector3.up*.1f);
+            },true);
+        return true;
+    }
+    void RemoveWallsAt(int slot)
+    {
+        foreach(var wall in wallSections)
+        {
+            if(wall==null)continue;
+            Vector3 d=wall.transform.position-transform.position;
+            float angle=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg;
+            if(Mathf.Abs(Mathf.DeltaAngle(angle,slot*90))<22){wall.SetActive(false);Destroy(wall);}
+        }
+    }
+    void EnsureWorker()
+    {
+        if(Worker!=null)return;
+        var elf=Instantiate(kit.elf,transform.position+new Vector3(1.5f,.1f,0),Quaternion.identity,transform);
+        elf.name=siteName+" — Elf builder";Worker=elf.GetComponent<ElfBuilder>();
+        // Allied units must not block a construction route when Santa stands on the site marker.
+        Physics.IgnoreCollision(elf.GetComponent<CharacterController>(),BaseBuildingGame.Instance.Player.GetComponent<CharacterController>(),true);
+    }
+    void BeginJob(string label,Vector3 workPoint,Vector3 face,Func<GameObject> create,float duration,Action<GameObject> finish,bool walkPerimeter=false)
+    {
+        Busy=true;Progress=0;JobName=label;EnsureWorker();
+        var model=create();model.name=label;var reveal=model.AddComponent<ConstructionReveal>();reveal.Begin();
+        Worker.GoTo(transform.position+Vector3.up*.05f,face);StartCoroutine(Construct(reveal,duration,finish,workPoint,face,walkPerimeter));
+    }
+    IEnumerator Construct(ConstructionReveal reveal,float duration,Action<GameObject> finish,Vector3 workPoint,Vector3 face,bool walkPerimeter)
+    {
+        // Construction time begins when the elf reaches the site, so the animation matches the work.
+        while(!Worker.Arrived)yield return null;
+        Worker.GoTo(workPoint+Vector3.up*.05f,face);
+        while(!Worker.Arrived)yield return null;
+        Worker.SetWorking(true);
+        float elapsed=0;int section=0;
+        while(elapsed<duration)
+        {
+            elapsed+=Time.deltaTime;Progress=Mathf.Clamp01(elapsed/duration);reveal.Reveal(Progress);yield return null;
+            if(walkPerimeter&&section<3&&Progress>=(section+1)*.25f)
+            {
+                section++;float angle=new[]{30f,100f,200f,280f}[section];
+                Vector3 radial=Quaternion.Euler(0,angle,0)*Vector3.forward;
+                Worker.GoTo(transform.position+radial*4.75f+Vector3.up*.05f,transform.position+radial*Radius);
+                while(!Worker.Arrived)yield return null;
+                Worker.SetWorking(true);
+            }
+        }
+        reveal.Reveal(1);Worker.SetWorking(false);finish(reveal.gameObject);Busy=false;Progress=1;JobName="Construction complete";
+    }
+    void MoveSantaClear(Vector3 center,float radius)
+    {
+        if(Vector3.ProjectOnPlane(BaseBuildingGame.Instance.Player.transform.position-center,Vector3.up).magnitude<radius)
+            TeleportSanta(transform.position+Vector3.up*.1f);
+    }
+    void TeleportSanta(Vector3 point)
+    {
+        var player=BaseBuildingGame.Instance.Player;var controller=player.GetComponent<CharacterController>();
+        controller.enabled=false;player.transform.position=point;controller.enabled=true;
+    }
+    void OnGUI()
+    {
+        if(Camera.main==null)return;Vector3 p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*.6f);
+        if(p.z<0||Vector3.Distance(Camera.main.transform.position,transform.position)>45)return;
+        var style=new GUIStyle(GUI.skin.box){fontSize=14,alignment=TextAnchor.MiddleCenter};
+        GUI.Box(new Rect(p.x-105,Screen.height-p.y,210,26),siteName+"  "+IglooCount+" / 4",style);
+        if(Busy)GUI.Box(new Rect(p.x-105,Screen.height-p.y+27,210,25),JobName+"  "+Mathf.RoundToInt(Progress*100)+"%");
+    }
+}

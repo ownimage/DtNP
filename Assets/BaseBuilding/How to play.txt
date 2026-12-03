@@ -1,0 +1,19 @@
+Defend the North Pole — Base-building prototype
+
+Walk toward an amber flag and press F to select that base site.
+Use the construction panel at the bottom left of the Game view.
+
+1. Build the first igloo. An elf arrives, walks to the job and hammers while the ice-block courses appear.
+2. Install a roof cannon on an igloo. Completed cannons automatically target nearby snowmen.
+3. Build circular fort walls. The elf works around the perimeter. A permanent entrance remains between the south and east igloos.
+4. Add the remaining corner igloos, up to four at each site. Each igloo can have its own cannon; use the numbered buttons to choose which one to upgrade.
+
+There are three sites: Holly Clearing, Aurora Ridge, and Frostpine Camp. Each has its own elf and construction progress. Return near a site to give it orders, or press F near another flag to change the selected site.
+
+Construction times are working time: 8 seconds per igloo, 12 seconds for walls, and 6 seconds per cannon, plus the elf's travel time. The elf uses the imported Human Crafting hammering start, loop and stop animations on a Humanoid rig.
+
+Santa's movement, camera and bazooka controls are retained. Clicking the construction panel does not fire the bazooka. Igloo entrances and the fort gate are walkable.
+
+For this prototype, builds are free, one construction job runs at each site at a time, and construction resets when Play mode ends.
+
+Works in the existing SantaExploration scene. NorthPoleBaseBuilding is also included as a separate starter scene.

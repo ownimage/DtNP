@@ -26,6 +26,7 @@ public class SantaBazooka : MonoBehaviour
     {
         shotRequested = false;
         if (Camera.main == null || Time.timeScale == 0 || muzzle == null) return;
+        if (BaseBuildingGame.PointerOverPanel()) { if (pose != null) pose.ClearAimPoint(); return; }
         bool aiming = Input.GetMouseButton(0) || Input.GetMouseButton(1);
         if (!aiming) { if (pose != null) pose.ClearAimPoint(); return; }
         var ray = Camera.main.ScreenPointToRay(Input.mousePosition);
@@ -72,3 +73,4 @@ public class SantaBazooka : MonoBehaviour
         GUI.Label(new Rect(20, 78, 650, 24), "Left mouse: fire • Right mouse: aim • Movement controls facing while walking");
     }
 }
+

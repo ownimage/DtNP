@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6f5e954d0673864c84c5ee1fb05c885, type: 3}
+  m_Name: NorthPoleBaseKit
+  m_EditorClassIdentifier: Assembly-CSharp::NorthPoleBaseKit
+  elf: {fileID: 1152679579252305500, guid: 54799f2b84ad5f440b0f899f6c159430, type: 3}
+  igloo: {fileID: 647783520413223516, guid: c7744fe216ef5bc429c731787ce13e00, type: 3}
+  wall: {fileID: 8787461870593809147, guid: 0832701349447064fa6ba40615d1f2e6, type: 3}
+  cannon: {fileID: 3900146088440559178, guid: 44d2bd33cf126914bb99f015b8861449, type: 3}
+  marker: {fileID: 2100000, guid: 5555b3e3374ddd345aa947df043707d5, type: 2}
+  foundation: {fileID: 2100000, guid: 3346c381bbe7e25429a615ce485c09c9, type: 2}
+  projectile: {fileID: 2100000, guid: ad74716c54a350548975485128b98c83, type: 2}
