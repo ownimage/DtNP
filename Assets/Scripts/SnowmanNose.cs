@@ -1,0 +1,25 @@
+using UnityEngine;
+
+// Carrots fly straight: Santa can dodge, and solid scenery stops them.
+public sealed class SnowmanNose : MonoBehaviour
+{
+    Transform owner;
+    Vector3 direction;
+    float life;
+    readonly RaycastHit[] hits=new RaycastHit[32];
+    public void Launch(Vector3 heading,Transform source){direction=heading.normalized;owner=source;}
+    public void Advance(float deltaTime)
+    {
+        float distance=12*deltaTime;
+        int count=Physics.SphereCastNonAlloc(transform.position,.1f,direction,hits,distance,~0,QueryTriggerInteraction.Ignore);
+        float nearest=float.PositiveInfinity;Collider hit=null;
+        for(int i=0;i<count;i++)
+        {
+            if((owner!=null&&hits[i].transform.IsChildOf(owner))||hits[i].transform.IsChildOf(transform)||hits[i].distance>=nearest)continue;
+            nearest=hits[i].distance;hit=hits[i].collider;
+        }
+        if(hit!=null){var health=hit.GetComponentInParent<SantaHealth>();if(health!=null)health.Damage(10);Destroy(gameObject);enabled=false;return;}
+        transform.position+=direction*distance;life+=deltaTime;if(life>=4)Destroy(gameObject);
+    }
+    void Update(){Advance(Time.deltaTime);}
+}

@@ -1,6 +1,6 @@
 # Defend the North Pole — project handoff
 
-Updated: 2026-12-03. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Test results below are from the earlier implementation runs, not a fresh gameplay test on this date.
+Updated: 2026-12-03. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Historical implementation results are identified below; newer verification results are recorded in their dated feature sections.
 
 ## Project intent and working agreement
 
@@ -66,6 +66,7 @@ After script or runtime-spawning changes, stop and restart Play mode to recreate
 | Left mouse button | Aim and fire the bazooka. |
 | Right mouse button | Aim without firing. |
 | F near an amber base flag | Select that base site. |
+| F2 / settings button | Show or hide live snowman settings. |
 | Construction panel | Order igloos, walls and cannon upgrades; numbered buttons select an igloo to upgrade. |
 
 Movement has priority over mouse-controlled body rotation. When stationary, aiming can rotate Santa into his shoulder-firing stance. Moving without aiming keeps his head facing travel. Clicking the construction panel must not fire the bazooka. F was chosen for building interaction to avoid the existing E camera control.
@@ -82,12 +83,19 @@ Movement has priority over mouse-controlled body rotation. When stationary, aimi
 
 - `Assets/Prefabs/SnowmanPlayer.prefab` preserves the original cartoon snowman: rounded snow body/head, coal eyes/buttons/smile, carrot nose, twig arms, scarf and top hat.
 - `SnowmanPlayer.cs` implements its original movement; `SnowmanFollowCamera.cs` is also reused by Santa.
-- `NorthPoleCombat` creates **14 snowman targets** when a Santa scene starts.
-- Target clones have player movement disabled, a physical capsule collider and `SnowmanTarget` health logic.
+- `NorthPoleCombat` starts `SnowmanEnemyGame` in Santa scenes. It owns fourteen enemy slots and four ice-blue spawn beacons at X/Z (+/-32, +/-32). Empty slots spawn safely and defeated enemies return after the live respawn delay.
+- Enemy clones retain `SnowmanTarget` health and an enabled CharacterController, with `SnowmanPlayer` input disabled. The original snowman prefab and exploration scene remain available.
 - World-positioned health bars are drawn above targets.
 - Default health is 100. Rockets deal 40 damage, so three successful direct hits defeat a target.
-- Targets are currently stationary practice enemies, not an attacking enemy AI or wave system.
+- `SnowmanEnemy` mixes pursuit and wandering using a distinct stable personality for each slot, applies gravity, steers locally around solid obstacles and stops short of Santa. It is not a NavMesh or general pathfinding system; complex/concave obstacles may hold enemies up.
+- `SnowmanEnemyGame` exposes a live four-slider panel: movement 0–3 m/s (default 1.1), tracking 0–100% (default 70), nose attack range 2–25 m (default 10), respawn delay 1–60 seconds (default 12). F2 or its button toggles the panel. Settings reset each Play session, and apply to existing enemies/waiting respawns. The cap is fourteen; no timed wave progression is implemented.
+- Each enemy has a distinct tracking tendency around the setting; zero is pure wandering and one is full pursuit for everyone. Avoid assignments that accidentally give several slots the same personality.
+- Spawn pockets clear nearby pines and retry occupied/blocked positions; never spawn within eight units of Santa. Each defeated slot waits its delay, independently of the others. Preserve the inactive template and its disabled input component.
+- `SnowmanNose` fires a straight carrot at 12 m/s, with a four-second lifetime. Attacks require configured range and line of sight, use a 2.8-second cooldown and restore the visible nose after 0.65 seconds. Nose raycasts/spherecasts include layer 2 so they can hit Santa; ignore the owner, respect intervening scenery and damage Santa once for 10 health.
+- `SantaHealth` displays 100 health and hit feedback. At zero, Santa immediately returns to the scene starting position with full health; existing construction remains. There is no game-over screen or save system.
+- Settings and construction controls block bazooka input, and mouse-wheel zoom is suppressed while pointing at either panel.
 
+- Fresh enemy verification on 2026-12-03: the isolated Unity 6000.6.8f1 `EnemyChecks` run passed fourteen enemies/four spawn points, fourteen distinct tracking weights and both tracking endpoints, live movement-speed and attack-range changes, pursuit, line-of-sight and projectile cover, cooldown, single-hit damage and nose regrowth, delayed capped respawning, Santa knockout recovery and three-hit enemy health damage. Movement was checked with a fixed 60 Hz simulation and isolated from trees; obstacle steering through arbitrary forests/forts and full construction were not replayed. A separate run confirmed fourteen enemies initialize in `NorthPoleBaseBuilding` too (exit code 0). Automated screenshot capture was unavailable in the scratch batch Editor, so panel appearance has not been visually inspected. The known Unity Search indexing exception also appeared independently of the passing gameplay checks. Helpers/logs are in `C:\Users\Keith\Documents\Codex\2026-12-03\wor\work\DtNP-verify` and its parent. Re-sync current files before reusing this scratch copy.
 ## Santa model, rig and animation history
 
 - Built a simplified 3D Santa inspired by the supplied character sheet, rather than an exact sculpted reproduction.
@@ -180,7 +188,11 @@ All paths below are relative to `Assets/Scripts`.
 | `SnowmanPlayer.cs` | Preserved snowman player controls. |
 | `SnowmanFollowCamera.cs` | Follow/orbit/zoom and camera collision. |
 | `SnowmanTarget.cs` | Target health, health bars and defeat. |
-| `NorthPoleCombat.cs` | Runtime targets, tree collision improvements and Santa weapon setup. |
+| `NorthPoleCombat.cs` | Enemy encounter startup, tree collision improvements and Santa weapon setup. |
+| `SnowmanEnemyGame.cs` | Four spawn points, capped enemy slots, respawn timers and live settings panel. |
+| `SnowmanEnemy.cs` | Individual pursuit/wandering, local obstacle steering and nose attacks. |
+| `SnowmanNose.cs` | Straight carrot projectiles, obstruction checks and damage to Santa. |
+| `SantaHealth.cs` | Player health, hit feedback and return to start on knockout. |
 | `BaseBuilding/BaseBuildingGame.cs` | Runtime building startup, site markers/clearings, selection and construction UI. |
 | `BaseBuilding/FortBaseSite.cs` | Site prerequisites/state, jobs, wall layout, corner igloos and upgrades. |
 | `BaseBuilding/ElfBuilder.cs` | Worker travel, facing, crafting state and hammer visibility. |

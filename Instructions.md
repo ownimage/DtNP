@@ -21,8 +21,10 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
 | Left-click construction buttons | Order construction or choose an igloo to upgrade. |
+| F2 / Snowman settings button | Show or hide enemy settings. |
+| Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Construction-panel clicks do not fire the bazooka. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. There are currently no pause, inventory, save/load, manual cannon-fire or RTS unit-order controls.
+Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction panel or snowman settings do not fire the bazooka. Scrolling over either panel does not zoom the camera. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. There are currently no pause, inventory, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Building an outpost
 
@@ -42,7 +44,24 @@ Completed buildings are solid. Enter igloos through their arched tunnels and the
 
 The snowfield is 440 × 440 units, eight times the original width and depth. Gentle hills and dips surround the level starting and construction area. Invisible boundaries mark the outer edge. Use the forest clearings to move around trees.
 
-Fourteen stationary snowman practice targets spawn near the starting area. Aim with the mouse; three direct rocket hits defeat a full-health target. Rockets can also damage nearby targets, but obstacles block splash damage. Roof cannons automatically engage visible targets within 22 units. There are no attacking waves or resource gathering yet.
+Up to fourteen enemy snowmen emerge from four ice-blue spawn beacons at world X/Z coordinates `(-32, -32)`, `(32, -32)`, `(-32, 32)` and `(32, 32)`. They move slowly, mixing wandering with pursuit of Santa. Each has a different, stable tracking tendency. Trees, buildings and other enemies block their movement; local steering helps them go around obstacles, but it is not full pathfinding through complex forts.
+
+When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each hit removes 10 health. Santa has 100 health, shown at the top right; at zero he returns to his starting point with full health. This leaves construction intact.
+
+Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the fourteen-enemy limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. There is no resource gathering or scripted wave progression yet.
+
+## Snowman settings
+
+The settings panel opens at the upper right. Press **F2** or click **Hide snowman settings / Snowman settings** to toggle it. The game keeps running while it is open. Drag these four sliders:
+
+| Setting | Default | Range and effect |
+| --- | --- | --- |
+| 1. Move speed | 1.1 m/s | 0–3 m/s. Zero stops horizontal movement; snowmen can still fire. |
+| 2. Track Santa | 70% | 0–100%. Zero means wandering; 100% means pursuit. In between, every snowman gets its own tracking weight around the selected value. |
+| 3. Nose firing range | 10 m | 2–25 m. Snowmen need both proximity and a clear line of sight. |
+| 4. Respawn delay | 12 seconds | 1–60 seconds after defeat. Lower values bring defeated enemies back sooner. |
+
+Changes apply immediately to existing enemies and subsequent spawns. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores the four values. Settings reset when you leave Play mode; they are not saved between sessions.
 
 ## Keeping this guide current
 
