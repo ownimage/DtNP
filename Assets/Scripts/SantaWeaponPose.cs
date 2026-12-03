@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class SantaWeaponPose : MonoBehaviour
 {
     public const float StanceYaw = 48f;
+    SantaImportedVisual supplied;
+    public float StanceAngle => supplied != null ? supplied.StanceAngle : StanceYaw;
     Transform weapon, rightUpper, rightLower, rightHand, leftUpper, leftLower, leftHand, spine, chest, neck, head;
     Vector3 aimPoint;
     bool hasAim;
@@ -17,6 +19,7 @@ public sealed class SantaWeaponPose : MonoBehaviour
     public void Initialize(Transform weaponRoot)
     {
         weapon = weaponRoot;
+        supplied = GetComponent<SantaImportedVisual>();
         var animator = GetComponentInChildren<Animator>();
         if (animator == null || !animator.isHuman) return;
         rightUpper = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
@@ -37,6 +40,11 @@ public sealed class SantaWeaponPose : MonoBehaviour
 
     public void ApplyPose()
     {
+        if (supplied != null) {
+            supplied.ApplyAim(weapon,hasAim,aimPoint);
+            SupportPalm=supplied.SupportPalm;TriggerPalm=supplied.TriggerPalm;
+            SupportError=TriggerError=0;return;
+        }
         if (weapon == null || rightUpper == null || leftHand == null) return;
         // Override the borrowed locomotion's forward lean with a stable upper-body aiming stance.
         // The animated hips and legs still provide the walk/run cycle and body bob.

@@ -1,0 +1,9 @@
+{
+  "source": "santa.glb",
+  "sha256": "755eb595825553e6ab0576b399c2c6b528d64176fedb6672dbcfbac4e32b94ac",
+  "vertices": 24646,
+  "triangles": 29493,
+  "joints": 25,
+  "animations": 0,
+  "notes": "Original GLB, geometry, rig data and source pose archived unchanged. Playable conversion preserves source upper pose/boots and supplies closed animated lower clothing; see Readme.txt."
+}

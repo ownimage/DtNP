@@ -186,25 +186,30 @@ Movement has priority over mouse-controlled body rotation. When stationary, aimi
 
 Important Santa assets under `Assets/Characters/Santa`:
 
-- `FatherChristmas.prefab` â€” main character prefab.
-- `SantaHumanoidAvatar.asset` â€” validated Humanoid avatar.
-- `SantaHumanMotions.controller` â€” imported locomotion/jump controller.
-- `Refined/SantaRefinedMesh.asset` and refined materials â€” current character appearance.
+- `FatherChristmas.prefab` — main character prefab.
+- `Imported/SantaImportedAvatar.asset` — current Humanoid avatar for the supplied GLB. The original avatar is preserved as history.
+- `SantaHumanMotions.controller` — imported locomotion/jump controller.
+- `Imported/SantaImportedMesh.asset`, `SantaLowerClothing.asset` and materials — current appearance. The refined mesh/materials are preserved as the previous appearance.
 - Original meshes, authored clips/controller, and completion-marker text files remain as development history. Their existence does not mean they are the currently used assets.
 
 Imported animations live under `Assets/Kevin Iglesias/Human Animations`. Preserve their `.meta` files and references. Do not delete or regenerate the imported packs as a routine cleanup.
 
+## Supplied Santa mesh replacement (2026-12-03)
+
+- The playable `FatherChristmas.prefab` uses the supplied `Downloads/santa.glb`, preserved byte-for-byte under `Assets/Characters/Santa/Imported/Source` with source textures, rig data, source-pose evaluation and a SHA-256/count manifest. The supplied GLB contains 24,646 vertices / 29,493 triangles. Its upper body, launcher and boots retain their source geometry/UVs. The playable source mesh renders 27,147 triangles; a 600-vertex / 960-triangle skinned lower-clothing mesh replaces incomplete trousers/cuffs exposed by locomotion (28,107 rendered triangles combined). No glTF package, scene or build-settings change is required. Previous meshes, materials, avatar and animations remain available.
+- The source has no animation clips. Its left hand is fused to the coat and its automatic arm weights pull nearby clothing/head vertices when independently reposed. The playable conversion deliberately preserves the complete upper-body firing pose, including the modeled launcher and left hand on hip. Closed replacement trousers/cuffs use smooth hip/knee transitions on a valid Humanoid rig; the retained boots follow the foot bones; the existing idle/walk/run/jump controller drives the legs with root motion off. This is not a separately animated-arm conversion.
+- `SantaImportedVisual` owns the supplied visual's aiming and calibrated barrel/muzzle data. Aiming turns/leans the entire visual together, preserving the fused source pose and avoiding a deformation seam at the coat hem. The collider and movement root stay upright. The source barrel is angled relative to the body, so stationary facing uses this prefab's calibrated stance (about -12.6 degrees) rather than the legacy 48-degree stance. Moving still has priority over root facing.
+- `BazookaVisual.Create` detects `SantaImportedVisual` and creates only one weapon/muzzle root; the visible launcher is already in the character mesh. It does not add a second procedural tube. Legacy Santa prefabs continue to use the original generated bazooka and two-arm IK path. `SantaWeaponPose.StanceAngle` supplies the appropriate stance to `SantaBazooka`.
+- The combined visual is normalized to 2.24 units high in its source pose, with rest feet at Y=0 and the source hips centered horizontally. The CharacterController, prefab root/Animator/renderer IDs, existing controller references, input, projectile damage/speed/lifetime and audio are retained. URP/Lit uses original base color and repacked metallic/smoothness.
+- Regeneration for this exact source: `python Tools/Art/extract_santa.py <santa.glb> Assets/Characters/Santa/Imported/Source`, then Tools > Defend the North Pole > Import Supplied Santa Mesh. The explicit native importer preserves generated asset GUIDs. Barrel calibration is specific to this file; inspect renders and recalibrate if changing the source asset. No Blender or new Unity package is needed at runtime or for this final import path. Generated lower clothing/material assets are maintained by the same importer.
+- Fresh preparation verification on 2026-12-03: Unity 6000.6.8f1 compiled the isolated project. The asset checks passed valid Humanoid, internal bones/bind matrices, 2.24-unit grounded source mesh, source textures and real animation deformation. Santa scene checks exercised queued-turn firing, actual rocket trajectory, movement priority, 96 locomotion/facing/elevation poses, rigid preservation of the supplied upper pose, one visible launcher, modeled-barrel/muzzle alignment and weapon/audio hooks. Neutral and idle/walk/run/jump renders were inspected. This does not establish arbitrary independent-arm animation or a rendered frame-rate benchmark. The known Unity Search indexing exception recurred separately from the passing checks. See the packaged per-scene reports for exact run results.
+- Deployed on 2026-12-03 after user authorization: 42 prepared files were copied into `P:\git\DtNP` with preflight conflict checks, external backups and SHA-256 verification. The current game (including the concurrent Dark Elf changes) was then synchronized into the unique isolated Santa copy for integration checks, without rerunning the art generator. `CurrentSantaChecks` passed in both Santa scenes: current one-Dark-Elf/zero-snowmen startup, valid deployed Humanoid/source textures, one modeled launcher, queued-turn and moving fire with actual rocket trajectory, 96 locomotion/heading/elevation poses per scene, preserved upper pose, modeled barrel alignment and generated lower-clothing deformation. Maximum checked lower-body triangle edge was 0.1721 units. The existing Unity Search indexing exception appeared independently of passing checks. This was headless gameplay plus direct Unity renders; the full Dark Elf production chain and standalone executable were not rebuilt/retested. Restart Play to load the replacement. Helpers/logs remain in the unique preparation copy; deployment reports/backups are in this chat's outputs. The supplied upper pose is preserved by design; general arm animation would require further manual remeshing/rigging.
+
 ## Bazooka attachment, aiming and damage
 
-- `BazookaVisual` creates the single hollow-barrel weapon, brass bands, receiver, grips and shoulder rest. It is separate from the character mesh.
-- `SantaWeaponPose` applies a stable upper-body firing pose after the Animator, while retaining animated hips/legs and body bob.
-- A two-bone arm solver keeps the right hand on the trigger grip and the left hand on the angled fore-end support. Santa's short cartoon arms require an angled stance and the offset support grip.
-- The tube is mounted above the shoulder with face/arm clearance. The vertical shoulder offset is now 0.33 units (raised 0.045 units to retain head clearance during steep downward moving poses). Do not revert to the old weapon position at the middle of the upper arm.
-- `StanceYaw` is 48 degrees. Requested aim is constrained to reachable hand positions.
-- Execution order matters: `SantaWeaponPose` runs at 200; `SantaBazooka` at 250. Bazooka aiming now resolves in LateUpdate after the RTS camera and Animator, turns the stationary body, reapplies the shoulder/hand pose and samples the current muzzle at emission. A requested shot waits until the body is within four degrees of its intended facing (travel direction when moving, angled firing stance when idle). A short click is queued for at most 0.4 seconds; held fire continues requesting shots. UI, chopping and invalid input cancel pending shots. Cooldown starts only on emission. Preserve the single-bazooka and movement-facing priorities.
-- When not aiming, clear the aim point so mouse position does not continuously turn Santa.
-- `SnowRocket` is now a separate script. It travels at 22 units/second, sphere-casts for collision, has a four-second lifetime and a 1.6-unit splash radius. Damage is deduplicated per snowman and checked for intervening obstacles.
-- Weapon visuals/projectiles exclude layer 2 where appropriate. Keep this consistent with raycast masks and camera collision checks.
+- Current supplied Santa behavior is described above. The historical generated Santa remains available and uses the procedural hollow barrel, brass bands, receiver, grips and shoulder rest. Its `SantaWeaponPose` path maintains the original 48-degree stance, shoulder offset 0.33, support palm (-0.34, -0.205, 0.50) and trigger palm (0, -0.30, 0.12), with two-bone arm solving and head direction. Those are legacy-fit coordinates, not the supplied model's barrel calibration.
+- Execution order remains `SantaWeaponPose` at 200, `SantaBazooka` at 250. Bazooka aiming resolves in LateUpdate after camera/Animator updates, turns a stationary body, reapplies the visual pose and samples the current muzzle on emission. Shots wait until the movement/body facing is within four degrees of the intended stance. A short click queues for at most 0.4 seconds; held fire keeps requesting shots. UI, harvesting and invalid input cancel pending shots; cooldown starts on emission.
+- `SnowRocket` travels at 22 units/second, sphere-casts, has a four-second lifetime and a 1.6-unit splash radius. Damage is deduplicated per snowman and checked for cover. Weapon objects/projectiles retain their existing layer/raycast rules. When not aiming, mouse position does not continuously turn Santa.
 
 ## Weapon sounds and background music (2026-12-03)
 
@@ -267,7 +272,8 @@ All paths below are relative to `Assets/Scripts`.
 | --- | --- |
 | `SantaPlayer.cs` | Movement, facing, running, jumping, locomotion parameters; exposes `IsMoving` and a testable `Move` method. |
 | `SantaBazooka.cs` | Mouse aim/fire, movement-facing priority, construction-panel input guard, projectile spawning. |
-| `SantaWeaponPose.cs` | Shoulder placement, stable upper body, arm solving, head direction and reach constraints. |
+| `SantaWeaponPose.cs` | Supplied-visual aiming dispatch and preserved legacy shoulder/arm IK. |
+| `SantaImportedVisual.cs` | Intact supplied pose, visual aiming and modeled-launcher muzzle calibration. |
 | `BazookaVisual.cs` | Single runtime weapon geometry, grips, muzzle and owned resource cleanup. |
 | NorthPoleAudio.cs | Distinct firing effects, looping music, bounded voices and volume controls. |
 | SnowRocket.cs | Projectile movement, impacts, splash and obstruction-aware damage. |
@@ -303,7 +309,7 @@ All paths below are relative to `Assets/Scripts`.
 - `SantaSetup.cs` â€” original Santa creation; decorative launcher generation was removed.
 - `UpgradeRendering.cs` â€” URP assignment and material conversion.
 - `SantaHumanAnimations.cs` â€” Humanoid conversion and imported animation hookup.
-- `SantaRefinement.cs` â€” current refined mesh generation and preview rendering.
+- `SantaRefinement.cs` â€” previous procedural mesh generation and preview rendering.
 - `DarkElfIndustryAssets.cs` â€” explicit generation of source-rig generic idle/run/build clips, Animator/Avatar and the derived Dark Elf Resources prefab; preserves generated GUIDs.
 - `BaseBuildingAssets.cs` â€” igloo, wall, cannon, elf, crafting controller, resource kit and starter scene generation.
 

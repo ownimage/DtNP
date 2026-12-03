@@ -81,6 +81,8 @@ public sealed class BazookaVisual : MonoBehaviour
 
     public static Transform Create(Transform player)
     {
+        var supplied = player.GetComponent<SantaImportedVisual>();
+        if (supplied != null) return supplied.CreateWeapon();
         var root = new GameObject("Bazooka");
         root.layer = 2;
         root.transform.SetParent(player, false);

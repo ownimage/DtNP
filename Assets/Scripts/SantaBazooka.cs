@@ -48,7 +48,7 @@ public class SantaBazooka : MonoBehaviour
         aimPoint=point;hasAim=true;
         Vector3 flat=Vector3.ProjectOnPlane(aimPoint-transform.position,Vector3.up);
         if((player==null||!player.IsMoving)&&flat.sqrMagnitude>1)
-            transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(flat)*Quaternion.Euler(0,SantaWeaponPose.StanceYaw,0),720*deltaTime);
+            transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(flat)*Quaternion.Euler(0,(pose!=null?pose.StanceAngle:SantaWeaponPose.StanceYaw),0),720*deltaTime);
         if(pose!=null){pose.SetAimPoint(aimPoint,player==null||!player.IsMoving);pose.ApplyPose();}
     }
     public bool TryFire()
@@ -60,7 +60,7 @@ public class SantaBazooka : MonoBehaviour
         else
         {
             var flat=Vector3.ProjectOnPlane(aimPoint-transform.position,Vector3.up);
-            facing=flat.sqrMagnitude>1?Quaternion.Euler(0,SantaWeaponPose.StanceYaw,0)*flat:transform.forward;
+            facing=flat.sqrMagnitude>1?Quaternion.Euler(0,(pose!=null?pose.StanceAngle:SantaWeaponPose.StanceYaw),0)*flat:transform.forward;
         }
         if(facing.sqrMagnitude>.01f&&Vector3.Angle(transform.forward,facing)>4)return false;
         // Never emit from a muzzle pose left over from before this turn.
