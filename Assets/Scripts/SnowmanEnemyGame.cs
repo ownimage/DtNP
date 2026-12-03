@@ -27,6 +27,10 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     public float FireRange { get; set; } = 10f;
     public float RespawnSeconds { get; set; } = 12f;
     public bool ShowSettings { get; set; } = true;
+    public bool EnemiesPaused { get; set; }
+    public int SettingsTab { get; set; }
+    float treeRegrowthSeconds=60;
+    public float TreeRegrowthSeconds { get => treeRegrowthSeconds; set => treeRegrowthSeconds=Mathf.Clamp(value,5,300); }
     public SantaPlayer Player { get; private set; }
     public Transform[] SpawnPoints { get; private set; }
     public int AliveCount { get { int n=0; foreach(var slot in slots) if(slot.enemy!=null)n++; return n; } }
@@ -36,7 +40,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     Material markerMaterial;
     MeshCollider groundCollider;
     Vector2 settingsScroll;
-    Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,Mathf.Min(338,Screen.width-32),Mathf.Max(120,Mathf.Min(390,Screen.height-128)));
+    Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,Mathf.Min(338,Screen.width-32),Mathf.Max(190,Mathf.Min(450,Screen.height-128)));
     Rect Toggle => new Rect(Mathf.Max(16,Screen.width-354),78,338,28);
 
     public void Initialize(SantaPlayer player, SnowmanPlayer source)
@@ -86,7 +90,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
 
     public bool TrySpawn(int index)
     {
-        if(index<0||index>=PopulationLimit||index>=slots.Count)return false;
+        if(EnemiesPaused||index<0||index>=PopulationLimit||index>=slots.Count)return false;
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
         var origin=SpawnPoints[index%SpawnPoints.Length].position;
@@ -117,7 +121,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     void Update()
     {
         if(Input.GetKeyDown(KeyCode.F2))ShowSettings=!ShowSettings;
-        if(Player==null)return;
+        if(Player==null||EnemiesPaused)return;
         // Spread creation and retry work over frames when raising the limit.
         int attempts=0;
         for(int scanned=0;scanned<PopulationLimit&&attempts<4;scanned++)
@@ -132,20 +136,35 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     {
         if(Instance==null)return false;
         Vector2 p=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
-        return Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
+        return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
     }
     void OnGUI()
     {
-        if(GUI.Button(Toggle,ShowSettings?"Hide snowman settings  [F2]":"Snowman settings  [F2]"))ShowSettings=!ShowSettings;
+        if(GUI.Button(Toggle,ShowSettings?"Hide settings  [F2]":"Settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;
         GUI.Box(Panel,GUIContent.none);
         Rect panel=Panel;
         float x=panel.x+12,width=panel.width-24;
-        GUI.Label(new Rect(x,panel.y+8,width,22),"SNOWMAN SETTINGS  •  "+AliveCount+" / "+PopulationLimit+" active");
+        GUI.Label(new Rect(x,panel.y+8,width,22),"GAME SETTINGS");
+        if(GUI.Toggle(new Rect(x,panel.y+32,width/2-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
+        if(GUI.Toggle(new Rect(x+width/2+3,panel.y+32,width/2-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
+        if(SettingsTab==1)
+        {
+            float generalWidth=width-20;
+            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,generalWidth,222));
+            GUI.Label(new Rect(0,10,generalWidth,20),"Tree regrowth delay: "+TreeRegrowthSeconds.ToString("F0")+" seconds");
+            TreeRegrowthSeconds=GUI.HorizontalSlider(new Rect(0,36,generalWidth,18),TreeRegrowthSeconds,5,300);
+            var copy=new GUIStyle(GUI.skin.label){wordWrap=true};
+            GUI.Label(new Rect(0,66,generalWidth,90),"Chopped trees grow back over 2 seconds after this delay. Occupied ground waits for room. Each harvested tree gives 10 wood.",copy);
+            if(GUI.Button(new Rect(0,174,generalWidth,28),"Reset regrowth to 60 seconds"))TreeRegrowthSeconds=60;
+            GUI.EndScrollView();
+            return;
+        }
         // Pin population above the scrolling controls: always visible, regardless of skin metrics.
-        GUI.Label(new Rect(x,panel.y+32,width,20),"Maximum snowmen: "+PopulationLimit+" / "+MaximumPopulation);
-        PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(x,panel.y+56,width,18),PopulationLimit,0,MaximumPopulation));
-        Rect viewport=new Rect(x,panel.y+82,width,panel.height-92);
+        GUI.Label(new Rect(x,panel.y+66,width,20),"Maximum snowmen: "+PopulationLimit+" / "+MaximumPopulation+"  •  "+AliveCount+" active");
+        PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(x,panel.y+90,width,18),PopulationLimit,0,MaximumPopulation));
+        if(GUI.Button(new Rect(x,panel.y+114,width,28),EnemiesPaused?"Resume snowmen":"Pause snowmen"))EnemiesPaused=!EnemiesPaused;
+        Rect viewport=new Rect(x,panel.y+152,width,Mathf.Max(20,panel.height-164));
         float contentWidth=width-20;
         settingsScroll=GUI.BeginScrollView(viewport,settingsScroll,new Rect(0,0,contentWidth,296));
         GUI.Label(new Rect(0,0,contentWidth,20),"1. Move speed: "+MoveSpeed.ToString("F1")+" m/s");

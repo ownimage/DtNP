@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Keep the root active so timers run; animate and hide the existing art only.
+public sealed class HarvestableTree : MonoBehaviour
+{
+    public const int WoodYield=10;
+    public const float GrowDuration=2;
+    public enum TreeState { Standing, Falling, Waiting, Growing }
+    public TreeState State { get; private set; }
+    public bool CanHarvest => State==TreeState.Standing&&gameObject.activeInHierarchy;
+    public static readonly List<HarvestableTree> Trees=new List<HarvestableTree>();
+    Renderer[] visuals;
+    bool[] visible;
+    Collider[] colliders;
+    bool[] solid;
+    Quaternion upright,fallen;
+    Vector3 fullScale;
+    Bounds clearance;
+    GameObject stump;
+    float cutAt,animationAt;
+    readonly Collider[] occupants=new Collider[64];
+
+    void Awake()
+    {
+        fullScale=transform.localScale;upright=transform.localRotation;
+        visuals=GetComponentsInChildren<Renderer>();visible=new bool[visuals.Length];
+        for(int i=0;i<visuals.Length;i++)visible[i]=visuals[i].enabled;
+        colliders=GetComponentsInChildren<Collider>();solid=new bool[colliders.Length];
+        clearance=new Bounds(transform.position+Vector3.up,Vector3.zero);
+        for(int i=0;i<colliders.Length;i++){solid[i]=colliders[i].enabled;if(solid[i])clearance.Encapsulate(colliders[i].bounds);}
+        Trees.Add(this);enabled=false;
+    }
+    public bool Fell(SantaResources inventory,Vector3 cutter)
+    {
+        if(!CanHarvest||inventory==null)return false;
+        State=TreeState.Falling;enabled=true;cutAt=animationAt=Time.time;
+        Vector3 away=Vector3.ProjectOnPlane(transform.position-cutter,Vector3.up).normalized;
+        if(away.sqrMagnitude<.1f)away=Vector3.forward;
+        fallen=Quaternion.AngleAxis(80,transform.parent!=null?transform.parent.InverseTransformDirection(Vector3.Cross(Vector3.up,away)):Vector3.Cross(Vector3.up,away))*upright;
+        foreach(var collider in colliders)collider.enabled=false;
+        inventory.AddWood(WoodYield);
+        if(stump==null)
+        {
+            stump=GameObject.CreatePrimitive(PrimitiveType.Cylinder);stump.name="Harvested tree stump";
+            stump.transform.position=transform.position+Vector3.up*.16f;stump.transform.localScale=new Vector3(.45f,.16f,.45f);
+            stump.transform.SetParent(transform.parent,true);
+            foreach(var renderer in visuals)if(renderer.name=="Trunk"){stump.GetComponent<Renderer>().sharedMaterial=renderer.sharedMaterial;break;}
+            var c=stump.GetComponent<Collider>();c.enabled=false;Destroy(c);
+        }
+        stump.SetActive(true);return true;
+    }
+    bool HasOccupant()
+    {
+        int count=Physics.OverlapBoxNonAlloc(clearance.center,clearance.extents+Vector3.one*.2f,occupants,Quaternion.identity,~0,QueryTriggerInteraction.Ignore);
+        for(int i=0;i<count;i++)if(occupants[i] is CharacterController)return true;
+        return false;
+    }
+    void SetVisuals(bool show){for(int i=0;i<visuals.Length;i++)visuals[i].enabled=show&&visible[i];}
+    void Update()
+    {
+        if(State==TreeState.Falling)
+        {
+            float t=Mathf.Clamp01((Time.time-animationAt)/.65f);
+            transform.localRotation=Quaternion.Slerp(upright,fallen,t*t);
+            if(t<1)return;
+            SetVisuals(false);transform.localRotation=upright;State=TreeState.Waiting;
+        }
+        if(State==TreeState.Waiting)
+        {
+            float delay=SnowmanEnemyGame.Instance!=null?SnowmanEnemyGame.Instance.TreeRegrowthSeconds:60;
+            if(Time.time-cutAt<delay||HasOccupant())return;
+            animationAt=Time.time;State=TreeState.Growing;SetVisuals(true);transform.localScale=fullScale*.03f;
+        }
+        if(State==TreeState.Growing)
+        {
+            float t=Mathf.Clamp01((Time.time-animationAt)/GrowDuration);
+            transform.localScale=fullScale*Mathf.Lerp(.03f,1,Mathf.SmoothStep(0,1,t));
+            if(t<1||HasOccupant())return;
+            for(int i=0;i<colliders.Length;i++)colliders[i].enabled=solid[i];
+            stump.SetActive(false);State=TreeState.Standing;enabled=false;
+        }
+    }
+    void OnDisable(){if(stump!=null)stump.SetActive(false);}
+    void OnDestroy(){Trees.Remove(this);if(stump!=null)Destroy(stump);}
+}

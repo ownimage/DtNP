@@ -21,10 +21,11 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
 | Left-click construction buttons | Order construction or choose an igloo to upgrade. |
-| F2 / Snowman settings button | Show or hide enemy settings. |
+| F2 / Settings button | Show or hide Snowmen and General settings. |
+| Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction panel or snowman settings do not fire the bazooka. Scrolling over either panel does not zoom the camera. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. There are currently no pause, inventory, save/load, manual cannon-fire or RTS unit-order controls.
+Santa faces his travel direction while moving. When stationary, aiming turns him into a firing stance. Clicks on the construction panel or snowman settings do not fire the bazooka. Scrolling over either panel does not zoom the camera. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab can pause enemies; this does not pause Santa or construction. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Building an outpost
 
@@ -48,12 +49,13 @@ By default, up to fourteen enemy snowmen emerge from four ice-blue spawn beacons
 
 When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each nose hit removes 2 health, with at most one damaging hit per second so crowds drain health slowly. Santa has a green-to-red health bar above his head, matching the snowmen; there is no corner health panel. The bar animates down as damage is taken; there is no passive health drain. At zero, he respawns at his original starting point with full health and three seconds of protection. This leaves construction intact.
 
-Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the selected population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. There is no resource gathering or scripted wave progression yet.
+Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated enemies respawn at the beacons after the configured delay, up to the selected population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. Wood can now be gathered from trees; scripted wave progression is not implemented.
 
-## Snowman settings
+## Settings
 
-The settings panel opens at the upper right. Press **F2** or click **Hide snowman settings / Snowman settings** to toggle it. The game keeps running while it is open. The **Maximum snowmen** slider is pinned at the top so it stays visible. The other four sliders are below it; scroll inside the panel if your Game view is short:
+Press **F2** or click **Settings / Hide settings** at the upper right. Choose **Snowmen** or **General**. The world keeps running while settings are open.
 
+In **Snowmen**, the population slider and **Pause snowmen / Resume snowmen** button stay at the top. Pause stops enemy movement, attacks, new spawns and airborne carrot noses. Santa, tree growth, construction and allied cannons keep running; paused enemies can still be damaged. Spawning resumes when unpaused, including any expired respawn delays. The other four sliders scroll below if your Game view is short:
 | Setting | Default | Range and effect |
 | --- | --- | --- |
 | 1. Move speed | 1.1 m/s | 0–3 m/s. Zero stops horizontal movement; snowmen can still fire. |
@@ -62,8 +64,19 @@ The settings panel opens at the upper right. Press **F2** or click **Hide snowma
 | 4. Respawn delay | 12 seconds | 1–60 seconds after defeat. Lower values bring defeated enemies back sooner. |
 | 5. Maximum snowmen | 14 | 0–500 active enemies. Zero disables enemies. Raising the limit fills spare places gradually; lowering it immediately removes excess enemies. |
 
-Changes apply immediately to existing enemies and subsequent spawns. The active/limit counter shows current population; occupied spawn areas may take longer to fill. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores all five values. Settings reset when you leave Play mode; they are not saved between sessions.
+Changes apply immediately to existing enemies and subsequent spawns. The active/limit counter shows current population; occupied spawn areas may take longer to fill. Changing the respawn delay also affects enemies already waiting to return. **Reset defaults** restores the five snowman slider values; it does not change the pause state or General settings. Settings reset when you leave Play mode; they are not saved between sessions.
 
+## Wood and currencies
+
+The currency panel above settings shows **Wood**, **Stone** and **Coal**. All start at zero. Wood is currently the only collectible currency; stone and coal are displayed for later additions.
+
+Walk close to a pine (within 4.5 units of its trunk), stop moving and **hold R for 2.5 seconds**. The nearby-tree prompt shows chopping progress. Releasing R, moving or leaving reach interrupts the chop. You cannot harvest through walls or other intervening obstacles. Holding R prevents bazooka fire.
+
+A completed chop awards **10 wood** immediately, plays a falling animation, and leaves a small stump. A felled tree no longer blocks movement. It can only award wood once per harvest cycle.
+
+In **Settings > General**, use **Tree regrowth delay** (5–300 seconds, default 60). The delay is measured from the completed chop, and changes also affect trees waiting to regrow. Once the delay expires, the tree grows back over two seconds. Regrowth waits if a character occupies the tree's space; collision returns when the fully grown tree is clear. You can harvest it again afterwards. Trees removed to make construction or spawn clearings stay removed.
+
+Wood balances survive Santa respawning. Resource balances, felled trees and settings reset on leaving Play mode. Buildings are still free in this prototype; resource costs have not been assigned yet.
 ## Keeping this guide current
 
 Update this file whenever controls, UI labels, construction rules/times, scene startup or player-visible behaviour changes. Check the actual scripts and current gameplay; do not document planned features as available.

@@ -30,7 +30,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
     }
     public bool CanFire()
     {
-        if(Game==null||Game.Player==null||nose==null)return false;
+        if(Game==null||Game.Player==null||Game.EnemiesPaused||nose==null)return false;
         Vector3 delta=Game.Player.transform.position+Vector3.up*1.2f-nose.position;
         if(delta.magnitude>Mathf.Clamp(Game.FireRange,2,25))return false;
         int count=Physics.RaycastNonAlloc(nose.position,delta.normalized,hits,delta.magnitude+.2f,~0,QueryTriggerInteraction.Ignore);
@@ -54,7 +54,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
     }
     void Update()
     {
-        if(Game==null||Game.Player==null)return;
+        if(Game==null||Game.Player==null||Game.EnemiesPaused)return;
         if(nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();
         Vector3 toward=Vector3.ProjectOnPlane(Game.Player.transform.position-transform.position,Vector3.up);

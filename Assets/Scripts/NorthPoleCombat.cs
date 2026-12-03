@@ -9,6 +9,8 @@ public static class NorthPoleCombat {
  // Locate the existing branch meshes as well: initial mesh assets can have no name.
  foreach(var collider in Object.FindObjectsByType<CapsuleCollider>())if(collider.gameObject.name.Contains("Pine"))ImproveTree(collider.gameObject);
  santa.gameObject.AddComponent<SantaBazooka>().muzzle=BazookaVisual.Create(santa.transform);
+ if(santa.GetComponent<SantaResources>()==null)santa.gameObject.AddComponent<SantaResources>();
+ if(santa.GetComponent<SantaHarvesting>()==null)santa.gameObject.AddComponent<SantaHarvesting>();
  var all=Resources.FindObjectsOfTypeAll<SnowmanPlayer>();SnowmanPlayer template=null;foreach(var snowman in all)if(snowman.gameObject.scene.IsValid()){template=snowman;break;}if(template==null){Debug.LogError("Snowman template missing from scene");return;}
  var encounter=new GameObject("Snowman enemy encounter").AddComponent<SnowmanEnemyGame>();encounter.Initialize(santa,template);
  Debug.Log("Combat ready: "+encounter.AliveCount+" roaming snowmen at four spawn points");

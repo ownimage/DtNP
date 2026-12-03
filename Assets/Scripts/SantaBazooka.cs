@@ -26,7 +26,7 @@ public class SantaBazooka : MonoBehaviour
     {
         shotRequested = false;
         if (Camera.main == null || Time.timeScale == 0 || muzzle == null) return;
-        if (BaseBuildingGame.PointerOverPanel() || SnowmanEnemyGame.PointerOverPanel()) { if (pose != null) pose.ClearAimPoint(); return; }
+        if (Input.GetKey(KeyCode.R) || BaseBuildingGame.PointerOverPanel() || SnowmanEnemyGame.PointerOverPanel()) { if (pose != null) pose.ClearAimPoint(); return; }
         bool aiming = Input.GetMouseButton(0) || Input.GetMouseButton(1);
         if (!aiming) { if (pose != null) pose.ClearAimPoint(); return; }
         var ray = Camera.main.ScreenPointToRay(Input.mousePosition);

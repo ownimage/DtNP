@@ -66,7 +66,8 @@ After script or runtime-spawning changes, stop and restart Play mode to recreate
 | Left mouse button | Aim and fire the bazooka. |
 | Right mouse button | Aim without firing. |
 | F near an amber base flag | Select that base site. |
-| F2 / settings button | Show or hide live snowman settings. |
+| F2 / settings button | Show or hide Snowmen and General settings. |
+| Hold R near a pine | Chop for 2.5 seconds while stationary to gather 10 wood. |
 | Construction panel | Order igloos, walls and cannon upgrades; numbered buttons select an igloo to upgrade. |
 
 Movement has priority over mouse-controlled body rotation. When stationary, aiming can rotate Santa into his shoulder-firing stance. Moving without aiming keeps his head facing travel. Clicking the construction panel must not fire the bazooka. F was chosen for building interaction to avoid the existing E camera control.
@@ -79,6 +80,16 @@ Movement has priority over mouse-controlled body rotation. When stationary, aimi
 - Collision was expanded after Santa could walk through branches: `NorthPoleCombat.ImproveTree` adds three stepped foliage box colliders in addition to the trunk capsule.
 - Base building disables whole nearby pine objects, including their branch colliders, to provide construction clearings.
 
+## Tree harvesting and currencies (2026-12-03)
+
+- `NorthPoleCombat` adds `SantaResources` and `SantaHarvesting` to Santa. Harvesting registers only active pine roots in Start, after base/spawn clearings have disabled their trees. Do not reactivate cleared trees for harvesting or regrowth.
+- Stand still, grounded, within 4.5 units of a reachable trunk and hold R for 2.5 seconds. Moving, releasing R or leaving reach interrupts progress. Chopping checks intervening collisions and suppresses bazooka input. Completion awards 10 wood once per tree cycle.
+- `HarvestableTree` preserves original art, scale, rotation and collider state. It disables collision immediately, animates falling for 0.65 seconds, hides foliage and leaves a non-blocking stump. It keeps its root active for regrowth updates; disabling the entire root is reserved for permanent clearings.
+- General settings expose a live 5–300 second regrowth delay (default 60), measured from felling. After the delay, scale growth takes two seconds. Character occupancy postpones growth/collider restoration so the tree does not trap characters. Only the original enabled colliders return. The tree can then be harvested again.
+- The currency HUD shows wood, stone and coal. All start at zero; only wood can currently be collected. `TrySpend` validates balances and amounts for future costs; construction remains free. Balances survive Santa's respawn, but reset when Play ends, as do felled-tree states and settings.
+- Fresh validation on 2026-12-03: `ResourceChecks` passed in both `SantaExploration` and `NorthPoleBaseBuilding` using Unity 6000.6.8f1 in the separate verification copy. Checks covered active-tree registration, proximity-aware harvesting, one award per cycle, spending validation, falling/hiding and collider removal, live regrowth delay, growth scale animation, occupancy protection, restored collision and repeat harvesting, wood retained through Santa respawn, stone/coal remaining zero, and snowman movement/firing/projectile pause/resume. Construction/spawn clearings were checked for exclusion. These exercised the harvesting API; the full R-hold duration was not manually played.
+- `EnemyChecks` regression also passed (exit code 0). Resource runs exited with code 0; the known Unity Search indexing exception recurred separately from gameplay checks. Helpers/reports are in the current scratch verification project and logs in its parent.
+- Used the computer-use skill on the rendered verification Editor to confirm the currency HUD and chopping prompt, stump and regrown tree, Snowmen/General tab switching, the live regrowth slider, and the pause/resume button state and resumed enemy movement. No generated assets or scene GUIDs were replaced.
 ## Snowman and combat targets
 
 - `Assets/Prefabs/SnowmanPlayer.prefab` preserves the original cartoon snowman: rounded snow body/head, coal eyes/buttons/smile, carrot nose, twig arms, scarf and top hat.
@@ -88,13 +99,14 @@ Movement has priority over mouse-controlled body rotation. When stationary, aimi
 - World-positioned health bars are drawn above targets.
 - Default health is 100. Rockets deal 40 damage, so three successful direct hits defeat a target.
 - `SnowmanEnemy` mixes pursuit and wandering using a distinct stable personality for each slot, applies gravity, steers locally around solid obstacles and stops short of Santa. It is not a NavMesh or general pathfinding system; complex/concave obstacles may hold enemies up.
-- `SnowmanEnemyGame` exposes a live five-slider panel: movement 0–3 m/s (default 1.1), tracking 0–100% (default 70), nose attack range 2–25 m (default 10), respawn delay 1–60 seconds (default 12). F2 or its button toggles the panel. Settings reset each Play session, and apply to existing enemies/waiting respawns. The population slider is pinned at the top of the panel and the other four settings use explicit rectangles in a scrollable area that adapts to Game-view height, preventing skin-dependent GUILayout clipping. The population slider sets the maximum active population from zero to 500 (default fourteen). Reducing it retires excess enemies immediately; increasing it fills slots gradually. Zero disables enemies. Creation attempts are capped at four per frame, and occupied positions retry later. No timed wave progression is implemented.
+- `SnowmanEnemyGame` exposes a tabbed settings panel. The Snowmen tab contains a pause/resume button and five sliders: movement 0–3 m/s (default 1.1), tracking 0–100% (default 70), nose attack range 2–25 m (default 10), respawn delay 1–60 seconds (default 12). F2 or its button toggles the panel. Settings reset each Play session, and apply to existing enemies/waiting respawns. Population and pause controls are pinned below the tabs, and the other four settings use explicit rectangles in a scrollable area that adapts to Game-view height, preventing skin-dependent GUILayout clipping. The population slider sets the maximum active population from zero to 500 (default fourteen). Reducing it retires excess enemies immediately; increasing it fills slots gradually. Zero disables enemies. Creation attempts are capped at four per frame, and occupied positions retry later. No timed wave progression is implemented.
 - Enemy personalities use a permutation across all 500 slots so they remain distinct at the largest population. Each enemy has a distinct tracking tendency around the setting; zero is pure wandering and one is full pursuit for everyone. Avoid assignments that accidentally give several slots the same personality.
 - Steering and facing decisions run at staggered 0.2-second intervals; controller motion still runs each frame. Ground sampling reuses the landscape collider. Expanded spawn searches cover up to 22 units around the four beacons to accommodate larger crowds; solid terrain/buildings/trees and other enemies are still checked.
 - Spawn pockets clear nearby pines and retry occupied/blocked positions; never spawn within eight units of Santa. Each defeated slot waits its delay, independently of the others. Preserve the inactive template and its disabled input component.
 - `SnowmanNose` fires a straight carrot at 12 m/s, with a four-second lifetime. Attacks require configured range and line of sight, use a 2.8-second cooldown and restore the visible nose after 0.65 seconds. Nose raycasts/spherecasts include layer 2 so they can hit Santa; ignore the owner, respect intervening scenery and damage Santa once for 2 health.
 - `SantaHealth` projects a 64 x 9 pixel green-to-red animated health bar above Santa at root + 2.8 units, matching `SnowmanTarget`. It has no corner health panel. Health remains 100 maximum, with hit feedback. Nose damage is at most two health per second, with one second of protection after each accepted hit. The bar eases toward actual health at eight units per second; health does not drain passively. At zero, Santa immediately returns to the scene starting position with full health and three seconds of protection; existing construction remains. There is no game-over screen or save system.
-- Settings and construction controls block bazooka input, and mouse-wheel zoom is suppressed while pointing at either panel.
+- Snowmen pause stops enemy movement, firing, spawning and airborne carrot projectiles. It leaves Santa, tree growth, construction, cannons and damage to enemies running. Respawn/cooldown wall-clock deadlines may expire while paused and are processed on resume.
+- Settings, currency and construction controls block bazooka input, and mouse-wheel zoom is suppressed while pointing at either panel.
 
 - Fresh enemy verification on 2026-12-03: the isolated Unity 6000.6.8f1 `EnemyChecks` run passed fourteen enemies/four spawn points, fourteen distinct tracking weights and both tracking endpoints, live movement-speed and attack-range changes, pursuit, line-of-sight and projectile cover, cooldown, single-hit damage and nose regrowth, delayed capped respawning, Santa knockout recovery and three-hit enemy health damage. Movement was checked with a fixed 60 Hz simulation and isolated from trees; obstacle steering through arbitrary forests/forts and full construction were not replayed. A separate run confirmed fourteen enemies initialize in `NorthPoleBaseBuilding` too (exit code 0). Automated screenshot capture was unavailable in the scratch batch Editor, so panel appearance has not been visually inspected. The known Unity Search indexing exception also appeared independently of the passing gameplay checks. Helpers/logs are in `C:\Users\Keith\Documents\Codex\2026-12-03\wor\work\DtNP-verify` and its parent. Re-sync current files before reusing this scratch copy.
 ## Santa health and population verification (2026-12-03)
@@ -172,7 +184,7 @@ Three predefined sites:
 - Existing snowman targets are moved out of construction plots at runtime.
 - Roof cannons automatically acquire nearby snowmen, turn/elevate, check line of sight and launch damaging snowballs. Current search range is 22 units and firing interval is 2.4 seconds.
 
-Prototype limits: construction is free; there is no economy, resource gathering, save/load, building damage, build cancellation, production queue or full RTS unit-order system. Construction state resets on leaving Play mode. Worker travel uses direct routes through the designed clearings, not a general NavMesh/pathfinding system.
+Prototype limits: construction is free and currency costs are not assigned yet. Wood gathering and wood/stone/coal balances are implemented. There is no save/load, building damage, build cancellation, production queue or full RTS unit-order system. Construction state resets on leaving Play mode. Worker travel uses direct routes through the designed clearings, not a general NavMesh/pathfinding system.
 
 ## Elf and crafting animation assets
 
@@ -203,7 +215,10 @@ All paths below are relative to `Assets/Scripts`.
 | `SnowmanEnemyGame.cs` | Four spawn points, capped enemy slots, respawn timers and live settings panel. |
 | `SnowmanEnemy.cs` | Individual pursuit/wandering, local obstacle steering and nose attacks. |
 | `SnowmanNose.cs` | Straight carrot projectiles, obstruction checks and damage to Santa. |
-| `SantaHealth.cs` | Player health, hit feedback and return to start on knockout. |
+| SantaResources.cs | Session wood/stone/coal balances, wood credit, spending validation and currency HUD. |
+| SantaHarvesting.cs | Nearby-tree targeting, R-held chop progress, reach and obstacle checks. |
+| HarvestableTree.cs | Falling, stump, regrowth timing/animation and collider safety. |
+| SantaHealth.cs | Player health, hit feedback and return to start on knockout. |
 | `BaseBuilding/BaseBuildingGame.cs` | Runtime building startup, site markers/clearings, selection and construction UI. |
 | `BaseBuilding/FortBaseSite.cs` | Site prerequisites/state, jobs, wall layout, corner igloos and upgrades. |
 | `BaseBuilding/ElfBuilder.cs` | Worker travel, facing, crafting state and hammer visibility. |
@@ -256,6 +271,7 @@ Verification helpers were kept outside the main project; do not assume a committ
 - Do not fix mesh updates with `EditorUtility.CopySerialized` alone. It left stale native mesh buffers during refinement. Explicitly clear/copy vertices, normals, UVs, weights, bind poses and each submesh's triangles while preserving the mesh asset GUID.
 - Headless URP previews initially showed incorrect shared material colours. Warm-up render passes and synchronous shader compilation were used for reliable previews; inspect the final rendered image rather than trusting a file's existence.
 - An intermittent `UnityEditor.Search.SearchDatabase` indexing exception appeared in the scratch Editor logs. Gameplay checks still passed. It was not identified as a game-code error or fixed in the main project; distinguish it from compiler/runtime errors before changing game code.
+- You can use the `computer-use:computer-use` skill to inspect and interact with the actual running game in Unity. Read its SKILL.md and required computer-use documentation first, then select the exact verification window through the supported APIs. Prefer a separate, current verification copy. Visually check bars, settings tabs/sliders/buttons and gameplay rather than relying only on headless tests; interact with controls to confirm they work. The installed skill is `C:\Users\Keith\.codex\plugins\cache\openai-bundled\computer-use\26.1120.50957\skills\computer-use\SKILL.md` (discover the current available version if this path changes).
 - Run checks appropriate to the feature. For character/weapon changes, verify movement-facing, hand contact and barrel clearance through locomotion and aim extremes. For construction changes, play the full prerequisite chain and physically traverse doors/gates.
 - Do not claim that a warning/error is fixed based only on edited source, or that tests were run today when citing the historical reports above.
 - Update this file when behaviour, controls, assets, dependencies or known limitations change.

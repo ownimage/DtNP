@@ -10,6 +10,7 @@ public sealed class SnowmanNose : MonoBehaviour
     public void Launch(Vector3 heading,Transform source){direction=heading.normalized;owner=source;}
     public void Advance(float deltaTime)
     {
+        if(SnowmanEnemyGame.Instance!=null&&SnowmanEnemyGame.Instance.EnemiesPaused)return;
         float distance=12*deltaTime;
         int count=Physics.SphereCastNonAlloc(transform.position,.1f,direction,hits,distance,~0,QueryTriggerInteraction.Ignore);
         float nearest=float.PositiveInfinity;Collider hit=null;
