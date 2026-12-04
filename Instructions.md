@@ -102,7 +102,7 @@ He follows this sequence automatically:
 | Build the snowman press | **40 stone + 20 coal** | **12 seconds** of building work, plus travel. |
 | Manufacture snowmen | **2 coal per snowman** | Default **12-second press cycle**. The Dark Elf returns to the coal mine to keep supplying fuel. |
 
-The stone mine uses the supplied textured mesh. During its eight seconds of building work, it rises from below the snow and turns into place with swirling dust; it becomes solid at completion. The coal mine keeps its current appearance for now. Santa and the Dark Elf are a little taller than the snowmen.
+The stone mine uses the supplied textured mesh. During its eight seconds of building work, it rises from below the snow and turns into place with swirling dust; it becomes solid at completion. The coal mine also uses its supplied textured mesh and the same rise, turn and swirling-dust construction animation. Both foundations sit slightly into the snow, with the coal entrance facing the worker's approach. Santa and the Dark Elf are a little taller than the snowmen. Santa's trousers and cuffs cover his animated legs continuously, and his boots stay grounded while walking, running and aiming.
 
 The stone mine is at world X/Z **(25, 8)**, the coal mine at **(25, -24)** and the press at **(0, 28)**. The mines reserve small clearings. The press occupies a separate northern clearing with a **14-unit tree-free radius** and a **12-unit-wide southbound exit lane** extending to world Z = -5. Trees whose mature branches overlap either area are permanently removed, without awarding harvested wood. All resource work requires the Dark Elf to travel to the tree or mine. His jobs retain progress while he escapes Santa. No player orders are required.
 

@@ -137,37 +137,105 @@ public static class SantaImportedMesh
         finally { PrefabUtility.UnloadPrefabContents(root); }
     }
 
-    static void BuildLowerClothing(Transform parent,Transform[] bones,Dictionary<HumanBodyBones,Transform> map) {
+    [MenuItem("Tools/Defend the North Pole/Repair Santa Lower Clothing")]
+    public static void RepairLowerClothing()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Stop Play first.");
+        var root=PrefabUtility.LoadPrefabContents(PrefabPath);
+        try
+        {
+            var animator=root.GetComponentInChildren<Animator>();
+            var source=animator.GetComponentsInChildren<SkinnedMeshRenderer>().First(r=>r.name!="Retargeted lower clothing");
+            var map=new Dictionary<HumanBodyBones,Transform>();
+            foreach(var id in new[]{HumanBodyBones.Hips,HumanBodyBones.LeftUpperLeg,HumanBodyBones.RightUpperLeg,HumanBodyBones.LeftLowerLeg,HumanBodyBones.RightLowerLeg,HumanBodyBones.LeftFoot,HumanBodyBones.RightFoot})
+                map[id]=animator.GetBoneTransform(id);
+            BuildLowerClothing(animator.transform,source.bones,map);
+            PrefabUtility.SaveAsPrefabAsset(root,PrefabPath);AssetDatabase.SaveAssets();
+            Debug.Log("SANTA_LOWER_REPAIR_COMPLETE: closed trousers/cuffs fitted to the actual boot collars, foot-weighted ankle overlap; source mesh/avatar/controller preserved.");
+        }
+        finally{PrefabUtility.UnloadPrefabContents(root);}
+    }
+
+    static void BuildLowerClothing(Transform parent,Transform[] bones,Dictionary<HumanBodyBones,Transform> map)
+    {
+        var source=parent.GetComponentsInChildren<SkinnedMeshRenderer>().First(r=>r.name!="Retargeted lower clothing");
+        var sourceMesh=source.sharedMesh;
+        var positions=sourceMesh.vertices;var weights=sourceMesh.boneWeights;
+        var used=sourceMesh.triangles.Distinct().ToArray();
         var v=new List<Vector3>();var uv=new List<Vector2>();var bw=new List<BoneWeight>();
-        var pants=new List<int>();var cuffs=new List<int>();int sides=24;
-        foreach(bool left in new[]{true,false}) {
+        var pants=new List<int>();var cuffs=new List<int>();const int sides=24;
+        foreach(bool left in new[]{true,false})
+        {
             var upper=map[left?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg];
             var lower=map[left?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg];
             var foot=map[left?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot];
             int hi=Array.IndexOf(bones,map[HumanBodyBones.Hips]),th=Array.IndexOf(bones,upper),sh=Array.IndexOf(bones,lower),ft=Array.IndexOf(bones,foot);
-            float x=upper.position.x,z=upper.position.z;
-            Action<float[],float[],bool> surface=(heights,radii,cuff)=> {
+            // Fit geometry in the source mesh's bind coordinates. The neutralized
+            // Humanoid joints are not the centres of the supplied boot surfaces.
+            var boot=used.Where(i=>weights[i].boneIndex0==ft&&weights[i].weight0>.999f).Select(i=>positions[i]).ToArray();
+            if(boot.Length==0)throw new InvalidDataException("Missing source boot");
+            float bootTop=boot.Max(p=>p.y);
+            var collar=boot.Where(p=>p.y>bootTop-.055f).ToArray();
+            var bounds=new Bounds(collar[0],Vector3.zero);foreach(var point in collar)bounds.Encapsulate(point);
+            float x=bounds.center.x,z=bounds.center.z;
+            float ankleRadius=Mathf.Max(.115f,Mathf.Max(bounds.extents.x,bounds.extents.z)+.012f);
+            Debug.Log($"SANTA_BOOT_FIT {(left?"left":"right")}: top={bootTop:F4}, center=({x:F4},{z:F4}), radius={ankleRadius:F4}");
+            float top=Mathf.Max(.92f,upper.position.y+.03f),bottom=bootTop-.04f;
+            Action<float[],float[],bool> surface=(heights,radii,cuff)=>
+            {
                 int start=v.Count;
-                for(int r=0;r<heights.Length;r++)for(int a=0;a<=sides;a++) {
+                for(int r=0;r<heights.Length;r++)for(int a=0;a<=sides;a++)
+                {
                     float angle=a*Mathf.PI*2/sides;
-                    float ripple=cuff?1+.035f*Mathf.Sin(angle*7+r):1;
-                    v.Add(new Vector3(x+Mathf.Cos(angle)*radii[r]*ripple,heights[r],z+Mathf.Sin(angle)*radii[r]*ripple));uv.Add(new Vector2(a/(float)sides,r/(float)(heights.Length-1)));
-                    if(cuff)bw.Add(new BoneWeight {boneIndex0=sh,weight0=1});
-                    else {float knee=Mathf.SmoothStep(0,1,Mathf.InverseLerp(lower.position.y+.13f,lower.position.y-.13f,heights[r]));float hip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(upper.position.y,upper.position.y+.14f,heights[r]));bw.Add(new BoneWeight {boneIndex0=hi,weight0=hip,boneIndex1=th,weight1=(1-hip)*(1-knee),boneIndex2=sh,weight2=(1-hip)*knee});}
+                    float ripple=cuff?1+.025f*Mathf.Sin(angle*7+r):1;
+                    float legT=cuff?1:Mathf.SmoothStep(0,1,Mathf.InverseLerp(top,bottom,heights[r]));
+                    float centerX=Mathf.Lerp(upper.position.x,x,legT);
+                    v.Add(new Vector3(centerX+Mathf.Cos(angle)*radii[r]*ripple,heights[r],z+Mathf.Sin(angle)*radii[r]*ripple));
+                    uv.Add(new Vector2(a/(float)sides,r/(float)(heights.Length-1)));
+                    if(cuff)bw.Add(new BoneWeight{boneIndex0=ft,weight0=1});
+                    else
+                    {
+                        float knee=Mathf.SmoothStep(0,1,Mathf.InverseLerp(lower.position.y+.13f,lower.position.y-.13f,heights[r]));
+                        float hip=Mathf.SmoothStep(0,1,Mathf.InverseLerp(upper.position.y-.04f,upper.position.y+.12f,heights[r]));
+                        float ankle=Mathf.SmoothStep(0,1,Mathf.InverseLerp(bootTop+.23f,bootTop+.10f,heights[r]));
+                        bw.Add(new BoneWeight{boneIndex0=hi,weight0=hip*(1-ankle),boneIndex1=th,weight1=(1-hip)*(1-knee)*(1-ankle),boneIndex2=sh,weight2=(1-hip)*knee*(1-ankle),boneIndex3=ft,weight3=ankle});
+                    }
                 }
                 var triangles=cuff?cuffs:pants;
-                for(int r=0;r<heights.Length-1;r++)for(int a=0;a<sides;a++) {
+                for(int r=0;r<heights.Length-1;r++)for(int a=0;a<sides;a++)
+                {
                     int q=start+r*(sides+1)+a;triangles.AddRange(new[]{q,q+1,q+sides+1,q+1,q+sides+2,q+sides+1});
                 }
+                // Close both ends, including the hidden portions under coat/boots.
+                for(int end=0;end<2;end++)
+                {
+                    int ring=start+(end==0?0:heights.Length-1)*(sides+1),center=v.Count;
+                    v.Add(new Vector3(!cuff&&end==0?upper.position.x:x,heights[end==0?0:heights.Length-1],z));uv.Add(new Vector2(.5f,.5f));bw.Add(bw[ring]);
+                    for(int a=0;a<sides;a++)if(end==0)triangles.AddRange(new[]{center,ring+a+1,ring+a});else triangles.AddRange(new[]{center,ring+a,ring+a+1});
+                }
             };
-            surface(new[]{.70f,.64f,.56f,.48f,.39f,.29f,.23f},new[]{.09f,.11f,.14f,.145f,.14f,.13f,.11f},false);
-            surface(new[]{.38f,.36f,.32f,.26f,.24f},new[]{.14f,.17f,.18f,.17f,.14f},true);
+            var heights=new float[13];var radii=new float[13];
+            for(int i=0;i<13;i++){float t=i/12f;heights[i]=Mathf.Lerp(top,bottom,t);radii[i]=Mathf.Lerp(.11f,ankleRadius*.94f,t)+Mathf.Sin(t*Mathf.PI)*.018f;}
+            surface(heights,radii,false);
+            surface(new[]{bootTop+.13f,bootTop+.11f,bootTop+.05f,bootTop-.025f},new[]{ankleRadius,ankleRadius*1.09f,ankleRadius*1.09f,ankleRadius},true);
         }
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Root+"/SantaLowerClothing.asset");if(mesh==null){mesh=new Mesh();AssetDatabase.CreateAsset(mesh,Root+"/SantaLowerClothing.asset");}
-        mesh.Clear();mesh.name="Santa lower clothing";mesh.vertices=v.ToArray();mesh.uv=uv.ToArray();mesh.boneWeights=bw.ToArray();mesh.bindposes=bones.Select(b=>b.worldToLocalMatrix).ToArray();mesh.subMeshCount=2;mesh.SetTriangles(pants,0);mesh.SetTriangles(cuffs,1);mesh.RecalculateNormals();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
+        mesh.Clear();mesh.name="Closed fitted Santa trousers and cuffs";mesh.vertices=v.ToArray();mesh.uv=uv.ToArray();mesh.boneWeights=bw.ToArray();
+        mesh.bindposes=bones.Select(b=>b.worldToLocalMatrix*parent.localToWorldMatrix).ToArray();mesh.subMeshCount=2;mesh.SetTriangles(pants,0);mesh.SetTriangles(cuffs,1);mesh.RecalculateNormals();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
         var materials=new Material[2];
-        for(int i=0;i<2;i++){string path=Root+(i==0?"/SantaTrousers.mat":"/SantaCuffs.mat");var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(m==null){m=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}m.color=i==0?new Color(.28f,.006f,.014f):new Color(.8f,.8f,.78f);m.SetFloat("_Smoothness",.22f);EditorUtility.SetDirty(m);materials[i]=m;}
-        var go=new GameObject("Retargeted lower clothing");go.transform.SetParent(parent,false);var renderer=go.AddComponent<SkinnedMeshRenderer>();renderer.sharedMesh=mesh;renderer.bones=bones;renderer.rootBone=map[HumanBodyBones.Hips];renderer.sharedMaterials=materials;renderer.localBounds=new Bounds(new Vector3(0,.55f,0),new Vector3(2,2,2));
+        for(int i=0;i<2;i++)
+        {
+            string path=Root+(i==0?"/SantaTrousers.mat":"/SantaCuffs.mat");var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+            if(m==null){m=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}
+            m.color=i==0?new Color(.28f,.006f,.014f):new Color(.8f,.8f,.78f);m.SetFloat("_Smoothness",.22f);
+            m.SetFloat("_Surface",0);m.SetFloat("_AlphaClip",0);m.SetFloat("_SrcBlend",1);m.SetFloat("_DstBlend",0);m.SetFloat("_ZWrite",1);
+            m.DisableKeyword("_SURFACE_TYPE_TRANSPARENT");m.DisableKeyword("_ALPHATEST_ON");m.renderQueue=-1;EditorUtility.SetDirty(m);materials[i]=m;
+        }
+        var existing=parent.Find("Retargeted lower clothing");var go=existing!=null?existing.gameObject:new GameObject("Retargeted lower clothing");
+        go.transform.SetParent(parent,false);go.transform.localPosition=Vector3.zero;go.transform.localRotation=Quaternion.identity;go.transform.localScale=Vector3.one;
+        var renderer=go.GetComponent<SkinnedMeshRenderer>();if(renderer==null)renderer=go.AddComponent<SkinnedMeshRenderer>();
+        renderer.sharedMesh=mesh;renderer.bones=bones;renderer.rootBone=map[HumanBodyBones.Hips];renderer.sharedMaterials=materials;
+        renderer.quality=SkinQuality.Bone4;renderer.localBounds=new Bounds(new Vector3(0,.55f,0),new Vector3(2,2,2));
     }
 
     static Dictionary<string,Vector3> sourcePositions;
@@ -253,10 +321,3 @@ public static class SantaImportedMesh
         EditorUtility.SetDirty(material); return material;
     }
 }
-
-
-
-
-
-
-

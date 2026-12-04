@@ -1,7 +1,7 @@
-"""Extract the supplied static Stone Mine GLB without a Unity glTF dependency.
+"""Extract the supplied static Stone/Coal Mine GLBs without a Unity glTF dependency.
 
 python Tools/Art/extract_stone_mine.py input.glb Assets/Buildings/StoneMine/Source
-Intentionally validates this source's single untransformed textured primitive.
+Optional third argument: CoalMine. Validates one untransformed textured primitive.
 """
 import hashlib
 import json
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 
-def extract(source, output):
+def extract(source, output, asset_name="StoneMine"):
     blob = source.read_bytes()
     assert struct.unpack_from('<III', blob) == (0x46546C67, 2, len(blob))
     chunks, at = {}, 12
@@ -41,7 +41,7 @@ def extract(source, output):
     assert all(0 <= i < len(positions) for i in indices)
     assert all(math.isfinite(x) for row in positions + normals + uv for x in row)
     output.mkdir(parents=True, exist_ok=True)
-    with (output / 'StoneMine.meshdata').open('wb') as f:
+    with (output / (asset_name + '.meshdata')).open('wb') as f:
         f.write(struct.pack('<3i', 0x4D494E45, len(positions), len(indices)))
         for p, n, t in zip(positions, normals, uv):
             f.write(struct.pack('<8f', -p[0], p[1], p[2], -n[0], n[1], n[2], t[0], 1-t[1]))
@@ -61,4 +61,4 @@ def extract(source, output):
 
 
 if __name__ == '__main__':
-    extract(Path(sys.argv[1]), Path(sys.argv[2]))
+    extract(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "StoneMine")

@@ -7,16 +7,22 @@ using UnityEngine.Rendering;
 // Explicit authoring tool; retains generated GUIDs and never regenerates scenes.
 public static class StoneMineImport
 {
+    public const float FoundationDepth = .12f;
     public const string Root = "Assets/Buildings/StoneMine";
     public const string PrefabPath = "Assets/Resources/Buildings/StoneMine.prefab";
     [MenuItem("Tools/Defend the North Pole/Import Stone Mine")]
     public static void Build()
     {
+        BuildMine(Root, "StoneMine", false);
+    }
+    public static void BuildMine(string assetRoot, string assetName, bool limitFootprint)
+    {
+        string prefabPath="Assets/Resources/Buildings/"+assetName+".prefab";
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
         Directory.CreateDirectory("Assets/Resources/Buildings"); AssetDatabase.Refresh();
-        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(Root + "/StoneMine.asset");
-        if (mesh == null) { mesh = new Mesh { name = "Supplied stone mine" }; AssetDatabase.CreateAsset(mesh, Root + "/StoneMine.asset"); }
-        using (var r = new BinaryReader(File.OpenRead(Root + "/Source/StoneMine.meshdata")))
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(assetRoot + "/" + assetName + ".asset");
+        if (mesh == null) { mesh = new Mesh { name = "Supplied " + assetName }; AssetDatabase.CreateAsset(mesh, assetRoot + "/" + assetName + ".asset"); }
+        using (var r = new BinaryReader(File.OpenRead(assetRoot + "/Source/" + assetName + ".meshdata")))
         {
             if (r.ReadInt32() != 0x4D494E45) throw new InvalidDataException("Invalid mine mesh data");
             int count = r.ReadInt32(), indexCount = r.ReadInt32();
@@ -28,18 +34,18 @@ public static class StoneMineImport
             mesh.RecalculateBounds(); mesh.RecalculateTangents(); EditorUtility.SetDirty(mesh);
         }
         var raw = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
-        if (!raw.LoadImage(File.ReadAllBytes(Root + "/Source/MetallicRoughness.png"))) throw new InvalidDataException("Missing mine texture");
+        if (!raw.LoadImage(File.ReadAllBytes(assetRoot + "/Source/MetallicRoughness.png"))) throw new InvalidDataException("Missing mine texture");
         var packed = new Texture2D(raw.width, raw.height, TextureFormat.RGBA32, true, true);
         var pixels = raw.GetPixels();
         for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(pixels[i].b, 0, 0, 1 - pixels[i].g);
         packed.SetPixels(pixels); packed.Apply();
-        string texturePath = Root + "/MetallicSmoothness.png";
+        string texturePath = assetRoot + "/MetallicSmoothness.png";
         File.WriteAllBytes(texturePath, packed.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(raw); UnityEngine.Object.DestroyImmediate(packed);
         AssetDatabase.Refresh(); var importer = (TextureImporter)AssetImporter.GetAtPath(texturePath); importer.sRGBTexture = false; importer.SaveAndReimport();
-        var material = AssetDatabase.LoadAssetAtPath<Material>(Root + "/StoneMine.mat");
-        if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, Root + "/StoneMine.mat"); }
+        var material = AssetDatabase.LoadAssetAtPath<Material>(assetRoot + "/" + assetName + ".mat");
+        if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, assetRoot + "/" + assetName + ".mat"); }
         material.shader = Shader.Find("Universal Render Pipeline/Lit"); material.color = Color.white;
-        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Source/BaseColor.png"));
+        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(assetRoot + "/Source/BaseColor.png"));
         material.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
         material.SetFloat("_Metallic", 1); material.SetFloat("_Smoothness", 1); material.EnableKeyword("_METALLICSPECGLOSSMAP"); EditorUtility.SetDirty(material);
         const string dustPath = "Assets/Resources/Buildings/ConstructionDust.mat";
@@ -49,17 +55,22 @@ public static class StoneMineImport
         dust.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); dust.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
         dust.SetFloat("_ZWrite", 0); dust.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); dust.renderQueue = 3000;
         EditorUtility.SetDirty(dust);
-        var root = new GameObject("Stone mine");
+        var root = new GameObject(assetName);
         try
         {
             var model = new GameObject("Supplied mesh"); model.transform.SetParent(root.transform, false);
             model.AddComponent<MeshFilter>().sharedMesh = mesh; model.AddComponent<MeshRenderer>().sharedMaterial = material;
             float scale = 4.2f / mesh.bounds.size.y;
+            if(limitFootprint)scale=Mathf.Min(scale,5f/Mathf.Max(mesh.bounds.size.x,mesh.bounds.size.z));
             model.transform.localScale = Vector3.one * scale;
-            model.transform.localPosition = new Vector3(-mesh.bounds.center.x, -mesh.bounds.min.y, -mesh.bounds.center.z) * scale;
-            var box = root.AddComponent<BoxCollider>(); box.center = Vector3.up * 2.1f; box.size = mesh.bounds.size * scale;
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath); AssetDatabase.SaveAssets();
-            Debug.Log("STONE_MINE_IMPORT_COMPLETE: " + mesh.vertexCount + " vertices, " + mesh.triangles.Length / 3 + " triangles, 4.2m grounded height");
+            // The supplied coal entrance faces -X; turn it toward the fixed south work point.
+            var facing=assetName=="CoalMine"?Quaternion.Euler(0,-90,0):Quaternion.identity;
+            model.transform.localRotation=facing;
+            model.transform.localPosition = facing * (new Vector3(-mesh.bounds.center.x, -mesh.bounds.min.y, -mesh.bounds.center.z) * scale) - Vector3.up * FoundationDepth;
+            var box = root.AddComponent<BoxCollider>(); box.center = Vector3.up * (mesh.bounds.size.y * scale * .5f - FoundationDepth);
+            box.size = (assetName=="CoalMine"?new Vector3(mesh.bounds.size.z,mesh.bounds.size.y,mesh.bounds.size.x):mesh.bounds.size)*scale;
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath); AssetDatabase.SaveAssets();
+            Debug.Log(assetName+"_IMPORT_COMPLETE: " + mesh.vertexCount + " vertices, " + mesh.triangles.Length / 3 + " triangles, grounded height " + mesh.bounds.size.y * scale);
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
     }
