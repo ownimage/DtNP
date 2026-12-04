@@ -6,8 +6,9 @@ public sealed class SnowmanNose : MonoBehaviour
     Transform owner;
     Vector3 direction;
     float life;
+    bool spinning;
     readonly RaycastHit[] hits=new RaycastHit[32];
-    public void Launch(Vector3 heading,Transform source){direction=heading.normalized;owner=source;}
+    public void Launch(Vector3 heading,Transform source,bool spin=false){direction=heading.normalized;owner=source;spinning=spin;}
     public void Advance(float deltaTime)
     {
         if(SnowmanEnemyGame.Instance!=null&&SnowmanEnemyGame.Instance.EnemiesPaused)return;
@@ -20,6 +21,7 @@ public sealed class SnowmanNose : MonoBehaviour
             nearest=hits[i].distance;hit=hits[i].collider;
         }
         if(hit!=null){var health=hit.GetComponentInParent<SantaHealth>();if(health!=null)health.Damage(2);NorthPoleAudio.PlayImpact(NorthPoleAudio.Shot.Carrot,transform.position+direction*nearest);Destroy(gameObject);enabled=false;return;}
+        if(spinning)transform.Rotate(Vector3.up,900*deltaTime,Space.Self);
         transform.position+=direction*distance;life+=deltaTime;if(life>=4)Destroy(gameObject);
     }
     void Update(){Advance(Time.deltaTime);}

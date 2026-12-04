@@ -1,0 +1,9 @@
+{
+  "source": "Rigged_mesh.glb",
+  "sha256": "8aa5c5f8f3077799617ad28536a1c92a6a7e002099272bae902ceccc22f94e9a",
+  "vertices": 19667,
+  "triangles": 28031,
+  "joints": 5,
+  "animations": 0,
+  "notes": "Original joint names/hierarchy retained; not a validated Unity Humanoid rig. The native importer partitions the hat for procedural attack animation."
+}

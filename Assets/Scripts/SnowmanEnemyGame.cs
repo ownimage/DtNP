@@ -139,9 +139,27 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         Rect panel=Panel;
         float x=panel.x+12,width=panel.width-24;
         GUI.Label(new Rect(x,panel.y+8,width,22),"GAME SETTINGS");
-        if(GUI.Toggle(new Rect(x,panel.y+32,width/3-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
-        if(GUI.Toggle(new Rect(x+width/3,panel.y+32,width/3-3,26),SettingsTab==2,"Dark Elf","Button"))SettingsTab=2;
-        if(GUI.Toggle(new Rect(x+width*2/3,panel.y+32,width/3-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
+        if(GUI.Toggle(new Rect(x,panel.y+32,width/4-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
+        if(GUI.Toggle(new Rect(x+width/4,panel.y+32,width/4-3,26),SettingsTab==2,"Dark Elf","Button"))SettingsTab=2;
+        if(GUI.Toggle(new Rect(x+width*2/4,panel.y+32,width/4-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
+        if(GUI.Toggle(new Rect(x+width*3/4,panel.y+32,width/4-3,26),SettingsTab==3,"Top hats","Button"))SettingsTab=3;
+        if(SettingsTab==3)
+        {
+            var hats=TopHatSnowmanSpawns.Instance;
+            if(hats==null)return;
+            float cw=width-20;
+            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,cw,330));
+            GUI.Label(new Rect(0,0,cw,22),"Top hat snowmen: "+hats.AliveCount+" active");
+            GUI.Label(new Rect(0,32,cw,22),"Spawn points: "+hats.PointCount+" ("+hats.Points.Count+" placed)");
+            hats.PointCount=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,58,cw,18),hats.PointCount,0,TopHatSnowmanSpawns.MaximumPoints));
+            GUI.Label(new Rect(0,88,cw,22),"Spawn interval: "+hats.SpawnInterval.ToString("F0")+" seconds / point");
+            hats.SpawnInterval=GUI.HorizontalSlider(new Rect(0,114,cw,18),hats.SpawnInterval,1,60);
+            GUI.Label(new Rect(0,144,cw,22),"Maximum top hats: "+hats.PopulationLimit);
+            hats.PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,170,cw,18),hats.PopulationLimit,0,TopHatSnowmanSpawns.MaximumPopulation));
+            GUI.Label(new Rect(0,200,cw,62),"Independent amber portals. Zero points stops new spawns. Snowmen settings also control movement, tracking, attack range and pause.",new GUIStyle(GUI.skin.label){wordWrap=true});
+            if(GUI.Button(new Rect(0,278,cw,28),"Reset top hat defaults")){hats.PointCount=3;hats.SpawnInterval=20;hats.PopulationLimit=14;}
+            GUI.EndScrollView();return;
+        }
         if(SettingsTab==2)
         {
             var elf=DarkElfIndustry.Instance;
@@ -169,7 +187,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
             return;
         }
         // Pin population above the scrolling controls: always visible, regardless of skin metrics.
-        GUI.Label(new Rect(x,panel.y+66,width,20),"Maximum snowmen: "+PopulationLimit+" / "+MaximumPopulation+"  •  "+AliveCount+" active");
+        GUI.Label(new Rect(x,panel.y+66,width,20),"Maximum press snowmen: "+PopulationLimit+" / "+MaximumPopulation+"  •  "+AliveCount+" active");
         PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(x,panel.y+90,width,18),PopulationLimit,0,MaximumPopulation));
         if(GUI.Button(new Rect(x,panel.y+114,width,28),EnemiesPaused?"Resume snowmen":"Pause snowmen"))EnemiesPaused=!EnemiesPaused;
         Rect viewport=new Rect(x,panel.y+152,width,Mathf.Max(20,panel.height-164));
@@ -180,7 +198,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         GUI.Label(new Rect(0,52,contentWidth,20),"2. Track Santa: "+Mathf.RoundToInt(Tracking*100)+"%");
         Tracking=GUI.HorizontalSlider(new Rect(0,76,contentWidth,18),Tracking,0,1);
         GUI.Label(new Rect(0,98,contentWidth,38),"0 = wander   •   100 = chase\nEach snowman has its own tendency.");
-        GUI.Label(new Rect(0,144,contentWidth,20),"3. Nose firing range: "+FireRange.ToString("F0")+" m");
+        GUI.Label(new Rect(0,144,contentWidth,20),"3. Attack range: "+FireRange.ToString("F0")+" m");
         FireRange=GUI.HorizontalSlider(new Rect(0,168,contentWidth,18),FireRange,2,25);
         GUI.Label(new Rect(0,196,contentWidth,20),"4. Press cycle: "+RespawnSeconds.ToString("F0")+" seconds");
         RespawnSeconds=GUI.HorizontalSlider(new Rect(0,220,contentWidth,18),RespawnSeconds,1,60);

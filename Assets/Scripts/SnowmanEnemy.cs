@@ -10,6 +10,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
     public int Slot { get; private set; }
     CharacterController controller;
     Transform nose;
+    TopHatAttack hatAttack;
     Vector3 wander,chosen;
     bool aiming;
     float nextWander,nextShot,restoreNose,verticalVelocity,nextThink;
@@ -19,6 +20,8 @@ public sealed class SnowmanEnemy : MonoBehaviour
     {
         Game=game;Slot=slot;Personality=personality;controller=GetComponent<CharacterController>();
         foreach(var part in GetComponentsInChildren<Transform>(true))if(part.name=="Carrot nose"){nose=part;break;}
+        hatAttack=GetComponent<TopHatAttack>();
+        if(hatAttack!=null){hatAttack.Initialize(this);nose=hatAttack.AimOrigin;}
         nextShot=Time.time+1+personality*2;
         nextThink=Time.time+personality*.2f;
         ChooseWander();
@@ -30,10 +33,14 @@ public sealed class SnowmanEnemy : MonoBehaviour
     }
     public bool CanFire()
     {
-        if(Game==null||Game.Player==null||Game.EnemiesPaused||nose==null)return false;
-        Vector3 delta=Game.Player.transform.position+Vector3.up*1.2f-nose.position;
+        return nose!=null&&CanFireFrom(nose.position);
+    }
+    public bool CanFireFrom(Vector3 origin)
+    {
+        if(Game==null||Game.Player==null||Game.EnemiesPaused)return false;
+        Vector3 delta=Game.Player.transform.position+Vector3.up*1.2f-origin;
         if(delta.magnitude>Mathf.Clamp(Game.FireRange,2,25))return false;
-        int count=Physics.RaycastNonAlloc(nose.position,delta.normalized,hits,delta.magnitude+.2f,~0,QueryTriggerInteraction.Ignore);
+        int count=Physics.RaycastNonAlloc(origin,delta.normalized,hits,delta.magnitude+.2f,~0,QueryTriggerInteraction.Ignore);
         float nearest=float.PositiveInfinity;Collider obstruction=null;
         for(int i=0;i<count;i++)
         {
@@ -45,6 +52,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
     public bool TryFire()
     {
         if(Time.time<nextShot||!CanFire())return false;
+        if(hatAttack!=null)return hatAttack.Begin();
         Vector3 aim=Game.Player.transform.position+Vector3.up*1.2f;
         var shot=Instantiate(nose.gameObject,nose.position,Quaternion.FromToRotation(Vector3.up,(aim-nose.position).normalized));
         shot.name="Flying carrot nose";shot.transform.localScale=nose.lossyScale;
@@ -53,10 +61,11 @@ public sealed class SnowmanEnemy : MonoBehaviour
         nose.gameObject.SetActive(false);restoreNose=Time.time+.65f;
         nextShot=Time.time+2.8f;ShotsFired++;return true;
     }
+    public void HatLaunched(){nextShot=Time.time+2.8f;ShotsFired++;}
     void Update()
     {
         if(Game==null||Game.Player==null||Game.EnemiesPaused)return;
-        if(nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
+        if(hatAttack==null&&nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();
         Vector3 toward=Vector3.ProjectOnPlane(Game.Player.transform.position-transform.position,Vector3.up);
         if(Time.time>=nextThink)
