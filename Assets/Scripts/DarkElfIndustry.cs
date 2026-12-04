@@ -42,6 +42,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var prefab=Resources.Load<GameObject>("Enemies/DarkElf");
         if(prefab==null){Debug.LogError("Dark Elf prefab missing: run Build Dark Elf Industry Assets.");return;}
         var root=Instantiate(prefab,SnowmanEnemyGame.Ground(new Vector3(8,0,-5))+Vector3.up*.1f,Quaternion.identity);
+        root.transform.localScale*=2.55f/1.8f;
         root.name="Dark Elf";root.GetComponent<DarkElfIndustry>().Initialize(encounter);
     }
     void Awake(){Instance=this;body=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();navigator=new DarkElfNavigator(transform,body);}
@@ -199,7 +200,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void OnGUI()
     {
         if(Camera.main==null)return;
-        var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*2.3f);
+        var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*2.9f);
         if(p.z>0&&p.x>0&&p.x<Screen.width&&p.y>0&&p.y<Screen.height)GUI.Box(new Rect(p.x-90,Screen.height-p.y,180,22),Evading?"Dark Elf — escaping":"Dark Elf");
     }
     void OnDestroy(){if(Instance==this)Instance=null;}

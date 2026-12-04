@@ -6,10 +6,11 @@ public sealed class DarkElfStructure : MonoBehaviour
 {
     public enum Kind { StoneMine,CoalMine,SnowmanPress }
     public Kind Type { get; private set; }
-    public bool Complete => reveal!=null&&reveal.Complete;
+    public bool Complete => emergence!=null?emergence.Complete:reveal!=null&&reveal.Complete;
     public Transform Output { get; private set; }
     public Vector3 WorkPoint => SnowmanEnemyGame.Ground(transform.position+Vector3.back*4.4f);
     ConstructionReveal reveal;
+    BuildingEmergence emergence;
     readonly List<Material> materials=new List<Material>();
     readonly List<Transform> smoke=new List<Transform>();
     Transform ram,wheel;
@@ -35,6 +36,16 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     void BuildVisual()
     {
+        // Add CoalMine.prefab at this path later to opt into the same animation.
+        string resource=Type==Kind.StoneMine?"Buildings/StoneMine":Type==Kind.CoalMine?"Buildings/CoalMine":null;
+        var prefab=resource!=null?Resources.Load<GameObject>(resource):null;
+        if(prefab!=null)
+        {
+            var model=Instantiate(prefab,transform,false);
+            Output=new GameObject("Mine output").transform;Output.SetParent(transform,false);Output.localPosition=Vector3.back*5.2f;
+            emergence=gameObject.AddComponent<BuildingEmergence>();emergence.Begin(model.transform);return;
+        }
+        if(Type==Kind.StoneMine)Debug.LogError("Stone mine mesh missing: run Import Stone Mine.");
         stone=Material("Cold grey masonry",new Color(.34f,.4f,.43f));timber=Material("Dark timber",new Color(.26f,.12f,.055f));
         metal=Material("Iron machinery",new Color(.13f,.18f,.21f));brass=Material("Warm brass",new Color(.65f,.4f,.13f));
         snow=Material("Packed snow",new Color(.88f,.96f,1));coal=Material("Coal and mine darkness",new Color(.025f,.032f,.04f));fire=Material("Boiler glow",new Color(1,.3f,.04f));
@@ -94,7 +105,7 @@ public sealed class DarkElfStructure : MonoBehaviour
         Piece("Coal bunker",PrimitiveType.Cube,new Vector3(4.1f,.35f,-1.4f),new Vector3(1.4f,.6f,1.4f),timber);
         for(int i=0;i<6;i++)Piece("Fuel coal",PrimitiveType.Sphere,new Vector3(3.8f+(i%3)*.25f,.7f+(i/3)*.15f,-1.4f),Vector3.one*.4f,coal,false);
     }
-    public void Reveal(float progress){reveal.Reveal(progress);}
+    public void Reveal(float progress){if(emergence!=null)emergence.Reveal(progress);else reveal.Reveal(progress);}
     public void SetPowered(bool value){powered=value;foreach(var puff in smoke)puff.gameObject.SetActive(value);}
     public void Stamp(){stamp=1;}
     void Update()
@@ -114,7 +125,7 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     void OnGUI()
     {
-        if(Camera.main==null)return;var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:4));
+        if(Camera.main==null)return;var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:emergence!=null?4.7f:4));
         if(p.z<0||p.x<0||p.x>Screen.width||p.y<0||p.y>Screen.height)return;
         string name=Type==Kind.StoneMine?"Stone mine":Type==Kind.CoalMine?"Coal mine":"Coal-powered snowman press";
         GUI.Box(new Rect(p.x-115,Screen.height-p.y,230,22),name+(Complete?"":" — building"));

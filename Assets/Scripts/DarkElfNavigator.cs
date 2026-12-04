@@ -24,7 +24,12 @@ public sealed class DarkElfNavigator
     static Vector3 World(Vector2Int point)=>SnowmanEnemyGame.Ground(new Vector3(point.x*Cell,0,point.y*Cell));
     public bool Clear(Vector3 point)
     {
-        int count=Physics.OverlapCapsuleNonAlloc(point+Vector3.up*.5f,point+Vector3.up*1.35f,.43f,overlaps,~0,QueryTriggerInteraction.Ignore);
+        // Match the real scaled actor, including the enlarged Dark Elf presentation.
+        float scale=actor.lossyScale.y;
+        float radius=controller.radius*Mathf.Max(actor.lossyScale.x,actor.lossyScale.z)+.05f;
+        float half=Mathf.Max(0,controller.height*scale*.5f-radius);
+        Vector3 center=point+Vector3.up*(controller.center.y*scale+.08f);
+        int count=Physics.OverlapCapsuleNonAlloc(center-Vector3.up*half,center+Vector3.up*half,radius,overlaps,~0,QueryTriggerInteraction.Ignore);
         if(count==overlaps.Length)return false;
         for(int i=0;i<count;i++)
             if(!overlaps[i].transform.IsChildOf(actor)&&!(overlaps[i] is CharacterController))return false;
