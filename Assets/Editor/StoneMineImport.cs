@@ -69,6 +69,7 @@ public static class StoneMineImport
             model.transform.localPosition = facing * (new Vector3(-mesh.bounds.center.x, -mesh.bounds.min.y, -mesh.bounds.center.z) * scale) - Vector3.up * FoundationDepth;
             var box = root.AddComponent<BoxCollider>(); box.center = Vector3.up * (mesh.bounds.size.y * scale * .5f - FoundationDepth);
             box.size = (assetName=="CoalMine"?new Vector3(mesh.bounds.size.z,mesh.bounds.size.y,mesh.bounds.size.x):mesh.bounds.size)*scale;
+            if(assetName=="CoalMine")CoalMineWheelImport.Split(root,model.transform,mesh,material);
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath); AssetDatabase.SaveAssets();
             Debug.Log(assetName+"_IMPORT_COMPLETE: " + mesh.vertexCount + " vertices, " + mesh.triangles.Length / 3 + " triangles, grounded height " + mesh.bounds.size.y * scale);
         }
