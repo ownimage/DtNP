@@ -189,6 +189,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void RunPress(float dt)
     {
         if(Press==null||!Press.Complete)return;
+        var mechanism=Press.GetComponentInChildren<SnowmanFactoryMachine>();
+        if(mechanism!=null&&mechanism.Busy)return;
         pressClock=Mathf.Min(pressClock+dt,Mathf.Clamp(game.RespawnSeconds,1,60));
         bool powered=Coal>=CoalPerSnowman&&game.AliveCount<game.PopulationLimit;
         Press.SetPowered(powered);

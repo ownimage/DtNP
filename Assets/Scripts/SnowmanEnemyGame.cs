@@ -80,6 +80,8 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         var slot=slots[index];if(slot.enemy!=null)return false;
         slot.nextAttempt=Time.time+.5f;
         var outlet=SpawnPoints[index%SpawnPoints.Length];
+        var factory=outlet.GetComponentInParent<DarkElfStructure>()?.GetComponentInChildren<SnowmanFactoryMachine>();
+        if(factory!=null&&factory.Busy)return false;
         Vector3 forward=outlet.forward;
         // Every snowman emerges from the machine's one physical outlet.
         // If it is occupied, wait rather than moving the birth position.
@@ -94,7 +96,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(model.GetComponent<SnowmanTarget>()==null)model.AddComponent<SnowmanTarget>();
         slot.enemy=model.AddComponent<SnowmanEnemy>();
         slot.enemy.Initialize(this,index,((index*307)%MaximumPopulation+.5f)/MaximumPopulation);
-        slot.generation++;model.SetActive(true);return true;
+        slot.generation++;model.SetActive(true);if(factory!=null)factory.BeginDelivery(slot.enemy);return true;
     }
 
     public void EnemyRemoved(int index, SnowmanEnemy enemy)
