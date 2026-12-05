@@ -1,8 +1,8 @@
 {
-  "source": "Evil-Dwarf-Rigged.glb",
-  "sha256": "f67b6854179845bdd6baeee0cb21b977745b6a29c502e1b0f9097d6f2e3f500a",
-  "vertices": 27871,
-  "triangles": 29537,
+  "source": "Evil Dwarf.glb",
+  "sha256": "27fb3a16716741467c69280d1c970d6d1c253c21512fc4342417b0ac3e756403",
+  "vertices": 33293,
+  "triangles": 31119,
   "joints": 22,
   "animations": 0,
   "notes": "Original joint names/hierarchy retained; not a validated Unity Humanoid rig. No gameplay or animation controller assigned."

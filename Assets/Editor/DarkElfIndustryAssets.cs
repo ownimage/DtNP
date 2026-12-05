@@ -20,6 +20,11 @@ public static class DarkElfIndustryAssets
         var actor=UnityEngine.Object.Instantiate(source);actor.name="Dark Elf";
         try
         {
+            // The replacement has a full named left arm/leg. Old Extra_* paths
+            // silently leave that side unanimated, so reject an outdated import.
+            foreach(string name in new[]{"LeftUpLeg","LeftLeg","LeftArm","LeftForeArm","RightUpLeg","RightLeg","RightArm","RightForeArm"})
+                if(Array.Find(actor.GetComponentsInChildren<Transform>(),t=>t.name=="mixamorig:"+name)==null)
+                    throw new InvalidOperationException("Import Raw Images/Evil Dwarf.glb with Import Evil Dwarf before rebuilding the gameplay assets. Missing joint: "+name);
             var idle=MakeClip(actor,"DarkElfIdle",0,1.6f);
             var run=MakeClip(actor,"DarkElfRun",1,.55f);
             var build=MakeClip(actor,"DarkElfBuildMine",2,.85f);
@@ -74,11 +79,13 @@ public static class DarkElfIndustryAssets
                 if(mode==1)
                 {
                     if(bone.name=="mixamorig:RightUpLeg")angle=swing*30;
-                    if(bone.name=="mixamorig:Extra_18")angle=-swing*30;
+                    if(bone.name=="mixamorig:LeftUpLeg")angle=-swing*30;
                     if(bone.name=="mixamorig:RightLeg")angle=bend*40;
-                    if(bone.name=="mixamorig:Extra_19")angle=Mathf.Max(0,-swing)*40;
+                    if(bone.name=="mixamorig:LeftLeg")angle=Mathf.Max(0,-swing)*40;
                     if(bone.name=="mixamorig:RightArm")angle=-swing*15;
                     if(bone.name=="mixamorig:RightForeArm")angle=-10+bend*15;
+                    if(bone.name=="mixamorig:LeftArm")angle=swing*8;
+                    if(bone.name=="mixamorig:LeftForeArm")angle=Mathf.Max(0,-swing)*5;
                     if(bone.name=="mixamorig:Spine2"){axis=Vector3.up;angle=swing*4;}
                 }
                 else if(mode==2)

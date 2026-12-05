@@ -60,7 +60,7 @@ Completed buildings are solid. Enter igloos through their arched tunnels and the
 
 The snowfield is 440 × 440 units, eight times the original width and depth. Gentle hills and dips surround the level starting and construction area. Invisible boundaries mark the outer edge. Use the forest clearings to move around trees.
 
-At startup there is one Santa and one **Dark Elf** (the imported armoured Evil Dwarf character). There are no initial snowmen. Three amber top hat portals wait for their first timed spawn. Santa's optional outpost builders appear only when you order an igloo.
+At startup there is one Santa and one **Dark Elf** (the armoured character supplied in `Raw Images/Evil Dwarf.glb`, with running and axe-working animations adapted to his rig). There are no initial snowmen. Three amber top hat portals wait for their first timed spawn. Santa's optional outpost builders appear only when you order an igloo. Restart Play to load the replacement character; existing standalone builds require rebuilding.
 
 The Dark Elf is an autonomous antagonist: he runs at **12 m/s**, versus Santa's **3.5 m/s walk / 6 m/s sprint**. He flees when Santa is within 10 units, seeks at least 16 units of separation, and then returns to his interrupted job. He is protected from weapon damage in this prototype; Santa cannot kill him with bazookas or cannons. His running and axe-working animations use his supplied skeleton.
 
