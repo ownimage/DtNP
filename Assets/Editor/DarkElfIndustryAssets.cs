@@ -10,6 +10,10 @@ public static class DarkElfIndustryAssets
 {
     const string Root="Assets/Characters/EvilDwarf/DarkElfAnimations";
     public const string Prefab="Assets/Resources/Enemies/DarkElf.prefab";
+    // Calibrated from the supplied axe's two blade edges and shaft surfaces.
+    // Its head is skewed in the source pose, so a nominal 90-degree wrist turn
+    // still presents part of the broad face to the forward/downward stroke.
+    static readonly Quaternion AxeCuttingGrip=Quaternion.FromToRotation(new Vector3(.440208f,-.080352f,-.894293f),Vector3.left);
     [MenuItem("Tools/Defend the North Pole/Build Dark Elf Industry Assets")]
     public static void Build()
     {
@@ -90,13 +94,14 @@ public static class DarkElfIndustryAssets
                 }
                 else if(mode==2)
                 {
-                    if(bone.name=="mixamorig:RightArm")angle=swing*22;
-                    if(bone.name=="mixamorig:RightForeArm")angle=swing*28;
+                    if(bone.name=="mixamorig:RightArm")angle=swing*50;
+                    if(bone.name=="mixamorig:RightForeArm")angle=swing*65;
                     if(bone.name=="mixamorig:Spine2")angle=5+swing*5;
                     if(bone.name=="mixamorig:Head")angle=-swing*3;
                 }
                 else if(bone.name=="mixamorig:Spine2")angle=swing*1.2f;
                 Quaternion q=Quaternion.Inverse(parent)*Quaternion.AngleAxis(angle,axis)*parent*rest;
+                if(mode==2&&bone.name=="mixamorig:RightHand")q=Quaternion.Inverse(parent)*AxeCuttingGrip*parent*rest;
                 curves[0].AddKey(t*length,q.x);curves[1].AddKey(t*length,q.y);curves[2].AddKey(t*length,q.z);curves[3].AddKey(t*length,q.w);
             }
             string bonePath=AnimationUtility.CalculateTransformPath(bone,actor.transform);

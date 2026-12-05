@@ -15,11 +15,31 @@ public sealed class DarkElfNavigator
     float stuck,gravity;
     int cursor;
     bool hasDestination;
+    readonly HashSet<Collider> workFoliage=new HashSet<Collider>();
     public float Speed { get; private set; }
     public bool Failed { get; private set; }
     sealed class Node { public Vector2Int cell; public float g,f; }
     static readonly Vector2Int[] Offsets={new Vector2Int(1,0),new Vector2Int(-1,0),new Vector2Int(0,1),new Vector2Int(0,-1),new Vector2Int(1,1),new Vector2Int(1,-1),new Vector2Int(-1,1),new Vector2Int(-1,-1)};
     public DarkElfNavigator(Transform root,CharacterController body){actor=root;controller=body;lastPosition=root.position;}
+    // Only the tree currently being cut lets this worker step under its foliage.
+    // The trunk, other trees and collisions for Santa/enemies remain solid.
+    public void SetWorkTree(HarvestableTree tree)
+    {
+        foreach(var collider in workFoliage)if(collider!=null&&controller!=null)Physics.IgnoreCollision(controller,collider,false);
+        workFoliage.Clear();
+        if(tree!=null)
+        {
+            var branches=tree.transform.Find("Branch collisions");
+            if(branches!=null)foreach(var collider in branches.GetComponentsInChildren<Collider>())
+            {workFoliage.Add(collider);Physics.IgnoreCollision(controller,collider,true);}
+        }
+        hasDestination=false;blocked.Clear();
+    }
+    public void ReleaseWorkTreeWhenClear()
+    {
+        foreach(var collider in workFoliage)if(collider!=null&&collider.enabled&&collider.bounds.Intersects(controller.bounds))return;
+        if(workFoliage.Count>0)SetWorkTree(null);
+    }
     static Vector2Int Grid(Vector3 point)=>new Vector2Int(Mathf.RoundToInt(point.x/Cell),Mathf.RoundToInt(point.z/Cell));
     static Vector3 World(Vector2Int point)=>SnowmanEnemyGame.Ground(new Vector3(point.x*Cell,0,point.y*Cell));
     public bool Clear(Vector3 point)
@@ -32,7 +52,7 @@ public sealed class DarkElfNavigator
         int count=Physics.OverlapCapsuleNonAlloc(center-Vector3.up*half,center+Vector3.up*half,radius,overlaps,~0,QueryTriggerInteraction.Ignore);
         if(count==overlaps.Length)return false;
         for(int i=0;i<count;i++)
-            if(!overlaps[i].transform.IsChildOf(actor)&&!(overlaps[i] is CharacterController))return false;
+            if(!overlaps[i].transform.IsChildOf(actor)&&!(overlaps[i] is CharacterController)&&!workFoliage.Contains(overlaps[i]))return false;
         return Mathf.Abs(point.x)<215&&Mathf.Abs(point.z)<215;
     }
     bool Blocked(Vector2Int cell)
@@ -84,7 +104,7 @@ public sealed class DarkElfNavigator
         }
         return false;
     }
-    public bool MoveTo(Vector3 point,float deltaTime,float speed)
+    public bool MoveTo(Vector3 point,float deltaTime,float speed,float arrivalDistance=.48f)
     {
         point=SnowmanEnemyGame.Ground(point);
         if(!hasDestination||(point-destination).sqrMagnitude>.25f||stuck>1)
@@ -93,7 +113,7 @@ public sealed class DarkElfNavigator
         }
         if(Failed){Stand(deltaTime);return false;}
         Vector3 remaining=Vector3.ProjectOnPlane(point-actor.position,Vector3.up);
-        if(remaining.magnitude<.48f){Stand(deltaTime);return true;}
+        if(remaining.magnitude<arrivalDistance){Stand(deltaTime);return true;}
         while(cursor<route.Count-1&&Vector3.ProjectOnPlane(route[cursor]-actor.position,Vector3.up).magnitude<.4f)cursor++;
         if(cursor>=route.Count){hasDestination=false;return false;}
         Vector3 delta=Vector3.ProjectOnPlane(route[cursor]-actor.position,Vector3.up);

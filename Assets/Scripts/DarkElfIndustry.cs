@@ -83,9 +83,10 @@ public sealed class DarkElfIndustry : MonoBehaviour
         if(away.magnitude<10&&!Evading){Evading=true;fleeGoal=EscapeGoal(away);}
         if(Evading)
         {
-            if(away.magnitude>=16)Evading=false;
+            if(away.magnitude>=16){Evading=false;if(tree!=null)navigator.SetWorkTree(tree);}
             else
             {
+                navigator.ReleaseWorkTreeWhenClear();
                 if(navigator.MoveTo(fleeGoal,dt,RunSpeed)||navigator.Failed)fleeGoal=EscapeGoal(away);
                 Animate();return;
             }
@@ -127,34 +128,38 @@ public sealed class DarkElfIndustry : MonoBehaviour
         if(Wood>=StoneMineWood+CoalMineWood){Progress=0;CurrentTask=Task.BuildStoneMine;tree=null;return;}
         if(tree==null||!tree.CanHarvest)
         {
-            tree=null;Progress=0;
+            tree=null;Progress=0;navigator.SetWorkTree(null);
             if(elapsed<retryAt){navigator.Stand(dt);return;}
             foreach(var candidate in HarvestableTree.Trees.Where(t=>t!=null&&t.CanHarvest&&!rejected.Contains(t)).OrderBy(t=>(t.transform.position-transform.position).sqrMagnitude).Take(35))
             {
+                navigator.SetWorkTree(candidate);
+                var trunk=candidate.GetComponent<CapsuleCollider>();
+                float trunkRadius=trunk!=null?trunk.radius*Mathf.Max(trunk.transform.lossyScale.x,trunk.transform.lossyScale.z):.7f;
+                float distance=trunkRadius+body.radius*Mathf.Max(transform.lossyScale.x,transform.lossyScale.z)+.06f;
                 for(int i=0;i<16;i++)
                 {
                     var direction=Quaternion.Euler(0,i*22.5f,0)*Vector3.forward;
-                    var point=SnowmanEnemyGame.Ground(candidate.transform.position+direction*3.9f);
+                    var point=SnowmanEnemyGame.Ground(candidate.transform.position+direction*distance);
                     if(!navigator.Clear(point))continue;
                     tree=candidate;treeApproach=point;break;
                 }
-                if(tree!=null)break;rejected.Add(candidate);
+                if(tree!=null)break;navigator.SetWorkTree(null);rejected.Add(candidate);
             }
             if(tree==null){retryAt=elapsed+3;rejected.Clear();navigator.Stand(dt);return;}
         }
-        if(!navigator.MoveTo(treeApproach,dt,RunSpeed))
+        if(!navigator.MoveTo(treeApproach,dt,RunSpeed,.1f))
         {
-            if(navigator.Failed){rejected.Add(tree);tree=null;}return;
+            if(navigator.Failed){rejected.Add(tree);tree=null;navigator.SetWorkTree(null);}return;
         }
         var aim=tree.transform.position+Vector3.up;
         var delta=aim-(transform.position+Vector3.up);
         if(delta.magnitude>4.5f||(Physics.Raycast(transform.position+Vector3.up,delta.normalized,out var hit,delta.magnitude,~0,QueryTriggerInteraction.Ignore)&&!hit.transform.IsChildOf(tree.transform)))
-        {rejected.Add(tree);tree=null;Progress=0;return;}
-        Face(tree.transform.position,dt);working=true;Progress+=dt/ChopSeconds;
+        {rejected.Add(tree);tree=null;Progress=0;navigator.SetWorkTree(null);return;}
+        FaceWork(tree.transform.position,dt,true);working=true;Progress+=dt/ChopSeconds;
         if(Progress>=1)
         {
             if(tree.Fell(transform.position)){Wood+=HarvestableTree.WoodYield;TreesCut++;History.Add("Harvested tree +10 wood");}
-            tree=null;Progress=0;
+            tree=null;Progress=0;navigator.SetWorkTree(null);
         }
     }
     bool Build(DarkElfStructure site,float seconds,float dt)
@@ -167,11 +172,19 @@ public sealed class DarkElfIndustry : MonoBehaviour
     bool Mine(DarkElfStructure site,float dt)
     {
         if(site==null||!site.Complete)return false;
-        if(!navigator.MoveTo(site.WorkPoint,dt,RunSpeed))return false;
-        working=true;Face(site.transform.position,dt);Progress+=dt/MineSeconds;
+        if(!navigator.MoveTo(site.MiningPoint,dt,RunSpeed,.1f))return false;
+        working=true;FaceWork(site.MiningTarget,dt);Progress+=dt/MineSeconds;
         if(Progress<1)return false;Progress=0;return true;
     }
     void Face(Vector3 point,float dt){var d=Vector3.ProjectOnPlane(point-transform.position,Vector3.up);if(d.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(d),360*dt);}
+    void FaceWork(Vector3 point,float dt,bool alignTrunk=false)
+    {
+        var d=Vector3.ProjectOnPlane(point-transform.position,Vector3.up);
+        // Put the right-hand axe lane across the target rather than its centre
+        // line passing beside the trunk while the torso faces it square-on.
+        float angle=alignTrunk?Mathf.Asin(Mathf.Clamp(.57f*transform.lossyScale.x/Mathf.Max(d.magnitude,.01f),0,.95f))*Mathf.Rad2Deg:25;
+        if(d.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(d)*Quaternion.Euler(0,-angle,0),360*dt);
+    }
     void Animate(){if(animator!=null){animator.SetBool("Working",working);animator.SetFloat("Speed",navigator.Speed);}}
     void RunPress(float dt)
     {
@@ -203,5 +216,5 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*2.9f);
         if(p.z>0&&p.x>0&&p.x<Screen.width&&p.y>0&&p.y<Screen.height)GUI.Box(new Rect(p.x-90,Screen.height-p.y,180,22),Evading?"Dark Elf — escaping":"Dark Elf");
     }
-    void OnDestroy(){if(Instance==this)Instance=null;}
+    void OnDestroy(){navigator?.SetWorkTree(null);if(Instance==this)Instance=null;}
 }

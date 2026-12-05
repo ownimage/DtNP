@@ -9,6 +9,20 @@ public sealed class DarkElfStructure : MonoBehaviour
     public bool Complete => emergence!=null?emergence.Complete:reveal!=null&&reveal.Complete;
     public Transform Output { get; private set; }
     public Vector3 WorkPoint => SnowmanEnemyGame.Ground(transform.position+Vector3.back*4.4f);
+    // Construction stays outside the rotating emergence. Mining uses the
+    // completed mine's working face instead of the old shared 4.4m offset.
+    // Coal is worked at its east rock bank, clear of the empty south rail apron.
+    public Vector3 MiningTarget
+    {
+        get
+        {
+            var box=GetComponentInChildren<BoxCollider>();
+            if(box==null)return transform.position+MiningOutward*2;
+            return Type==Kind.CoalMine?new Vector3(box.bounds.max.x,transform.position.y,box.bounds.center.z+.5f):new Vector3(box.bounds.center.x,transform.position.y,box.bounds.min.z);
+        }
+    }
+    Vector3 MiningOutward => Type==Kind.CoalMine?Vector3.right:Vector3.back;
+    public Vector3 MiningPoint => SnowmanEnemyGame.Ground(MiningTarget+MiningOutward*(Type==Kind.CoalMine?.65f:.85f));
     ConstructionReveal reveal;
     BuildingEmergence emergence;
     readonly List<Material> materials=new List<Material>();

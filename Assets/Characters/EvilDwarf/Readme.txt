@@ -34,6 +34,14 @@ importing the source with Tools > Defend the North
 Pole > Build Dark Elf Industry Assets. The source prefab above remains a raw
 rigged asset; rebuilding it does not rebuild the gameplay derivative. Read
 root Instructions.md for mines, resource costs, production and settings.
-Runtime height remains 2.55 units; movement, collision, protection, industry,
+Runtime height remains 2.55 units; movement speeds, collision capsule, protection, industry,
 camera-follow controls and resource costs are unchanged. Restart Play to
 recreate the actor. Existing standalone builds require rebuilding.
+
+Work correction (2026-12-05): the working clip turns the right-hand grip
+using the actual supplied blade plane so its edge leads the forward chop.
+Idle and running keep the source grip. The dwarf approaches tree trunks
+closely, with a worker-only exception for the selected tree's branch
+collisions, and mines at the stone mine's front / coal mine's east rock bank. Trunks and
+other actors' branch collisions stay solid. Construction retains its wider
+clearance while structures rise and turn.
