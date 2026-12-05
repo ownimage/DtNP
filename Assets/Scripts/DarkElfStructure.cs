@@ -141,10 +141,11 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     void OnGUI()
     {
-        if(Camera.main==null)return;var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:emergence!=null?4.7f:4));
-        if(p.z<0||p.x<0||p.x>Screen.width||p.y<0||p.y>Screen.height)return;
+        using var guiScale=NorthPoleGui.Begin();
+        if(Camera.main==null)return;var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:emergence!=null?4.7f:4));
+        if(p.z<0||p.x<0||p.x>NorthPoleGui.Width||p.y<0||p.y>NorthPoleGui.Height)return;
         string name=Type==Kind.StoneMine?"Stone mine":Type==Kind.CoalMine?"Coal mine":"Coal-powered snowman press";
-        GUI.Box(new Rect(p.x-115,Screen.height-p.y,230,22),name+(Complete?"":" — building"));
+        GUI.Box(new Rect(p.x-115,NorthPoleGui.Height-p.y,230,22),name+(Complete?"":" — building"));
     }
     void OnDestroy(){foreach(var material in materials)if(material!=null)Destroy(material);}
 }

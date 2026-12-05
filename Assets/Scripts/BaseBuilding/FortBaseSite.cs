@@ -130,10 +130,11 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     void OnGUI()
     {
-        if(Camera.main==null)return;Vector3 p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*.6f);
+        using var guiScale=NorthPoleGui.Begin();
+        if(Camera.main==null)return;Vector3 p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*.6f);
         if(p.z<0||Vector3.Distance(Camera.main.transform.position,transform.position)>45)return;
         var style=new GUIStyle(GUI.skin.box){fontSize=14,alignment=TextAnchor.MiddleCenter};
-        GUI.Box(new Rect(p.x-105,Screen.height-p.y,210,26),siteName+"  "+IglooCount+" / 4",style);
-        if(Busy)GUI.Box(new Rect(p.x-105,Screen.height-p.y+27,210,25),JobName+"  "+Mathf.RoundToInt(Progress*100)+"%");
+        GUI.Box(new Rect(p.x-105,NorthPoleGui.Height-p.y,210,26),siteName+"  "+IglooCount+" / 4",style);
+        if(Busy)GUI.Box(new Rect(p.x-105,NorthPoleGui.Height-p.y+27,210,25),JobName+"  "+Mathf.RoundToInt(Progress*100)+"%");
     }
 }

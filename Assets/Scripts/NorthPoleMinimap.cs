@@ -15,7 +15,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         get
         {
             // Leave the lower-left construction panel clear at normal Game-view sizes.
-            float side=Mathf.Clamp(Screen.height-504,80,220);
+            float side=Mathf.Clamp(NorthPoleGui.Height-504,80,220);
             return new Rect(16,112,side+20,side+76);
         }
     }
@@ -24,7 +24,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     public static bool PointerOverPanel()
     {
         if(Instance==null)return false;
-        Vector2 mouse=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
+        Vector2 mouse=NorthPoleGui.Mouse;
         return Instance.Controls.Contains(mouse)||(Instance.Visible&&Instance.Panel.Contains(mouse));
     }
     public static Vector2 WorldToMap(Vector3 point) => new Vector2(point.x/NorthPoleLandscape.Size+.5f,.5f-point.z/NorthPoleLandscape.Size);
@@ -74,6 +74,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void OnGUI()
     {
+        using var guiScale=NorthPoleGui.Begin();
         if(controller==null||terrain==null)return;
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
         float x=Controls.x+8,y=Controls.y+8,width=Controls.width-16;

@@ -16,6 +16,7 @@ using UnityEngine.SceneManagement;
     static readonly string[] Scenes={"SantaExploration","NorthPoleBaseBuilding"};
     static FactoryIntegrationChecks(){EditorApplication.update+=Update;}
     public static void Run(){SessionState.SetBool(Active,true);SessionState.SetInt(SceneIndex,0);Next();}
+    public static void BuildAndRun(){SnowmanFactoryImport.Build();Run();}
     static void Next(){setup=false;done=false;steps=moved=0;start=EditorApplication.timeSinceStartup;EditorSceneManager.OpenScene("Assets/Scenes/"+Scenes[SessionState.GetInt(SceneIndex,0)]+".unity");EditorApplication.EnterPlaymode();}
     static void Check(bool ok,string label){if(!ok)throw new Exception("FACTORY_CHECK_FAILED: "+label);Debug.Log("FACTORY_CHECK_PASS: "+label);}
     static void Move(GameObject o,Vector3 p){var c=o.GetComponent<CharacterController>();if(c!=null)c.enabled=false;o.transform.position=SnowmanEnemyGame.Ground(p)+Vector3.up*.08f;if(c!=null)c.enabled=true;Physics.SyncTransforms();}
@@ -50,6 +51,19 @@ using UnityEngine.SceneManagement;
                 Check(carrot.TryFire()&&carrot.ShotsFired==1,"portal snowman fires actual carrot projectile");
                 Move(game.Player.gameObject,new Vector3(0,0,-70));
                 game.EnemiesPaused=true;portals.Tick(100);Check(portals.AliveCount==3,"portal pause");game.EnemiesPaused=false;
+                var victim=portals.GetComponentsInChildren<SnowmanEnemy>()[1];var health=victim.GetComponent<SnowmanTarget>();Check(health!=null,"portal snowman has health and health-bar component");
+                for(int hit=0;hit<3;hit++)
+                {
+                    var shot=GameObject.CreatePrimitive(PrimitiveType.Sphere);UnityEngine.Object.DestroyImmediate(shot.GetComponent<Collider>());
+                    var rocket=shot.AddComponent<SnowRocket>();typeof(SnowRocket).GetMethod("Explode",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(rocket,new object[]{victim.transform.position+Vector3.up});
+                    float remaining=(float)typeof(SnowmanTarget).GetField("health",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(health);
+                    Check(Mathf.Abs(remaining-Mathf.Max(0,100-(hit+1)*40))<.01f,"actual bazooka impact damages portal snowman hit "+(hit+1));
+                }
+                Check((bool)typeof(SnowmanTarget).GetField("dead",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(health),"three bazooka hits defeat portal snowman");
+                Check(NorthPoleGui.ScaleFor(1920,1080)==1&&NorthPoleGui.ScaleFor(3840,2160)==2,"1080p reference and 4K double-size overlays");
+                Check(NorthPoleGui.ScaleFor(2560,1080)==1&&NorthPoleGui.ScaleFor(1280,720)>0,"ultrawide and small display scaling");
+                game.gameObject.AddComponent<GuiScaleChecks>();
+
                 portals.PopulationLimit=0;Check(portals.AliveCount==0,"portal cap removes only portal outputs");portals.PointCount=0;
                 setup=true;
             }
@@ -62,6 +76,18 @@ using UnityEngine.SceneManagement;
                 if(elf.SnowmenMade>moved)
                 {
                     Check(beforeCoal>=2&&(elf.Coal-beforeCoal==-2||elf.Coal-beforeCoal==3),"each live output burns two coal (allow same-tick mining)");
+                    var born=game.GetComponentsInChildren<SnowmanEnemy>().First(e=>e.FactoryExiting);
+                    Check(Vector3.Distance(Vector3.ProjectOnPlane(born.transform.position-elf.Press.transform.position,Vector3.up),Vector3.zero)<.01f&&!born.CanFire(),"actual paid enemy starts inside without targeting");
+                    var ram=Find(machine.transform,"Press_Ram");float rest=ram.localPosition.y;
+                    machine.Tick(.75f);float raised=ram.localPosition.y;machine.Tick(.7f);Check(raised>rest+.3f&&ram.localPosition.y<rest-.7f,"top ram raises then makes full pressing stroke");
+                    machine.Tick(1.5f);Check(born.FactoryExiting&&Vector3.Distance(Vector3.ProjectOnPlane(born.transform.position-elf.Press.transform.position,Vector3.up),Vector3.zero)<.01f,"snowman visible inside as doors open");
+                    if(moved==0)Render("-inside");
+                    game.EnemiesPaused=true;var held=born.transform.position;machine.Tick(1);Check(born.transform.position==held,"pause freezes walkout");game.EnemiesPaused=false;
+                    var obstacle=GameObject.CreatePrimitive(PrimitiveType.Cube);obstacle.transform.position=elf.Press.transform.position+new Vector3(0,1,-1.63f);obstacle.transform.localScale=Vector3.one;Physics.SyncTransforms();held=born.transform.position;machine.Tick(1);Check(born.transform.position==held,"occupied conveyor holds same paid enemy");UnityEngine.Object.DestroyImmediate(obstacle);Physics.SyncTransforms();
+                    machine.Tick(1);Check(born.FactoryExiting&&born.transform.position.z<elf.Press.transform.position.z-1,"enemy advances along conveyor before AI");
+                    if(moved==0)Render("-walkout");
+                    machine.Tick(2.1f);Check(!born.FactoryExiting&&born.GetComponent<CharacterController>().enabled&&Vector3.Distance(born.transform.position,SnowmanEnemyGame.Ground(elf.Press.Output.position)+Vector3.up*.08f)<.01f,"same enemy hands off at outlet with live collision");
+                    machine.Tick(2);Check(!machine.Busy,"doors close and next paid cycle unlocks");
                     foreach(var enemy in game.GetComponentsInChildren<SnowmanEnemy>())
                     {
                         if(enemy.transform.position.z>19){Move(enemy.gameObject,new Vector3(-7-moved*3,0,8));enemy.enabled=false;}
@@ -87,6 +113,7 @@ using UnityEngine.SceneManagement;
         machine.Tick(3); // Let the preceding successful output finish its closing tail.
         Check(!press.GetComponentsInChildren<Transform>(true).Any(t=>t.name=="Demo_Snowman_Output"),"no cosmetic duplicate enemy");
         Check(press.GetComponentsInChildren<Transform>().Count(t=>t.name.StartsWith("Dispenser_Game_Hat_"))==3,"three actual game magazine hats");
+        Check(press.GetComponentsInChildren<Transform>().Count(t=>t.name=="Domed panel rivet")>80,"riveted straps and panel borders authored");
         Check(Mathf.Abs(press.Output.localPosition.z+4.9f)<.001f&&press.Output.parent==press.transform,"fixed south output outside conveyor");
         Check(press.GetComponentsInChildren<Collider>().All(c=>c.enabled),"completed physical collision");
         var rod=Find(machine.transform,"Connecting_Rod_Pivot");var pin=Find(machine.transform,"Eccentric crank pin");var axle=Find(machine.transform,"Fixed axle cap").GetComponent<Renderer>();
@@ -98,6 +125,7 @@ using UnityEngine.SceneManagement;
             Check(axle.bounds.min.z-front>.39f,"native rod clears axle "+i);
         }
         machine.SetProduction(.8f,true);machine.Tick(.1f);float pose=machine.PoseTime;game.EnemiesPaused=true;machine.Tick(2);Check(machine.PoseTime==pose,"factory animation pause");game.EnemiesPaused=false;
+        Check(Quaternion.Angle(Find(machine.transform,"Door_L_Hinge").localRotation,Quaternion.identity)<.01f,"waiting machine keeps empty chamber closed");
         machine.SetProduction(.3f,true);machine.Tick(.1f);Check(machine.PoseTime!=pose,"factory animation resumes");
         machine.SetProduction(.9f,false);pose=machine.PoseTime;machine.Tick(1);Check(machine.PoseTime==pose,"unpowered mechanism holds");
     }
@@ -123,14 +151,31 @@ using UnityEngine.SceneManagement;
         game.Player.GetComponent<CharacterController>().Move(Vector3.left*8);Physics.SyncTransforms();
         Check(game.Player.transform.position.x>1.8f,"completed factory physically blocks Santa");Move(game.Player.gameObject,new Vector3(0,0,-70));
     }
-    static void Render()
+    static void Render(string suffix="")
     {
-        var machine=elf.Press.GetComponentInChildren<SnowmanFactoryMachine>();machine.Cycle.SampleAnimation(machine.gameObject,4.5f);
+        var machine=elf.Press.GetComponentInChildren<SnowmanFactoryMachine>();if(suffix=="")machine.Cycle.SampleAnimation(machine.gameObject,4.5f);
         var cam=Camera.main;cam.GetComponent<NorthPoleRtsCamera>().enabled=false;cam.orthographic=true;cam.orthographicSize=7;
         cam.transform.position=elf.Press.transform.position+new Vector3(-10,9,-14);cam.transform.LookAt(elf.Press.transform.position+Vector3.up*2.7f);
         RenderSettings.fog=false;ShaderUtil.allowAsyncCompilation=false;
         var rt=new RenderTexture(1100,950,24);cam.targetTexture=rt;for(int k=0;k<10;k++)cam.Render();RenderTexture.active=rt;
         var tex=new Texture2D(1100,950,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,1100,950),0,0);tex.Apply();
-        File.WriteAllBytes("../factory-"+SceneManager.GetActiveScene().name+".png",tex.EncodeToPNG());RenderTexture.active=null;cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(tex);UnityEngine.Object.DestroyImmediate(rt);
+        File.WriteAllBytes("../factory-"+SceneManager.GetActiveScene().name+suffix+".png",tex.EncodeToPNG());RenderTexture.active=null;cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(tex);UnityEngine.Object.DestroyImmediate(rt);
+    }
+}
+
+public class GuiScaleChecks : MonoBehaviour
+{
+    bool checkedGui;
+    void OnGUI()
+    {
+        if(checkedGui)return;checkedGui=true;var before=GUI.matrix;
+        using(var scope=NorthPoleGui.Begin())
+        {
+            if(Mathf.Abs(GUI.matrix.m00-NorthPoleGui.Scale)>.0001f)throw new Exception("GUI matrix scaling failed");
+            var mouse=NorthPoleGui.Mouse;
+            if(Vector2.Distance(mouse,new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y)/NorthPoleGui.Scale)>.01f)throw new Exception("UI pointer mapping failed");
+        }
+        if(GUI.matrix!=before)throw new Exception("GUI scope restoration failed");
+        Debug.Log("GUI_SCALE_MATRIX_AND_POINTER_OK");
     }
 }

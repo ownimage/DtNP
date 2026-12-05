@@ -92,7 +92,8 @@ public class SantaBazooka : MonoBehaviour
     }
     void OnGUI()
     {
-        var p=Input.mousePosition;GUI.Label(new Rect(p.x-7,Screen.height-p.y-12,25,25),"+");
+        using var guiScale=NorthPoleGui.Begin();
+        var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");
         GUI.Label(new Rect(20,78,650,24),"Left mouse: fire • Right mouse: aim • Movement controls facing while walking");
     }
 }

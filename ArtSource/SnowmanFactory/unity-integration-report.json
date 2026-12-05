@@ -7,7 +7,7 @@
   ],
   "result": "FACTORY_INTEGRATION_ALL_OK",
   "native_files_deployed": 834,
-  "prefab_sha256": "5f087f6c060f8196f3f74ed061438c51fd0ad6348ce34576afed50a56591a10c",
+  "prefab_sha256": "5fe81cac8cbc7a85d9b349c5e92b6b2bfe8afa6b18731817f7313f46dd9430ea",
   "checks": [
     "complete paid seven-tree/two-mine/factory chain",
     "three live paid top hat outputs per scene",
@@ -18,12 +18,19 @@
     "factory animation pause/resume/fuel holds",
     "completed factory physically blocks Santa",
     "separate zero/full caps and no free refill",
-    "blocked and paused outputs do not burn coal"
+    "blocked and paused outputs do not burn coal",
+    "real interior birth before door reveal",
+    "full upward/downward press stroke",
+    "same-actor conveyor and combat handoff",
+    "occupied conveyor and pause hold without duplicates",
+    "idle chamber remains closed",
+    "riveted straps and more than 80 domed rivets"
   ],
   "limitations": [
     "no standalone rebuild",
     "no frame-rate benchmark",
     "no full allied-fort regression",
     "known independent Unity Search indexing exception recurred"
-  ]
+  ],
+  "followup": "Synchronized 2.2s ram, 0.8s doors, 3s same-actor waddle and 1.9s closing; native riveted bands and scratched enamel."
 }

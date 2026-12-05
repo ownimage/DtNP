@@ -51,8 +51,12 @@ Assets/Buildings/SnowmanFactory. No glTF package is installed. Recreate inputs
 with python Tools/Art/extract_factory_unity.py, then use Tools > Defend the
 North Pole > Import Snowman Factory. Generated native asset GUIDs are retained.
 The standalone GLB and Blender file remain editable art sources; their cosmetic
-snowman is excluded from the runtime prefab. Actual paid top hat enemies emerge
-4.9 units south of the machine; portals now create regular carrot snowmen.
+snowman is excluded from the runtime prefab. Actual paid top hat enemies are assembled inside the closed chamber, then waddle
+along the conveyor to the outlet 4.9 units south before combat AI activates.
+The ram rises/presses/retracts before doors open; occupancy and pause hold delivery
+without duplicates or extra charges. Native riveted bands and borders, rivet rows
+and EnamelWear.png scratches/chips are added by FactorySurfaceDetails.Build;
+the standalone GLB/Blender finish is unchanged. Portals create regular carrot snowmen.
 SnowmanFactoryMachine samples one native synchronized clip using production
 progress, holds open for ready output, closes after success and respects enemy
 pause. Existing coal/cap/clearance rules still govern gameplay. Root Instructions.md

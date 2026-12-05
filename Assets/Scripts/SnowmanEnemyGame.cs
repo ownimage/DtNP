@@ -40,8 +40,8 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     GameObject template;
     MeshCollider groundCollider;
     Vector2 settingsScroll;
-    Rect Panel => new Rect(Mathf.Max(16,Screen.width-354),112,Mathf.Min(338,Screen.width-32),Mathf.Max(190,Mathf.Min(450,Screen.height-128)));
-    Rect Toggle => new Rect(Mathf.Max(16,Screen.width-354),78,338,28);
+    Rect Panel => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),112,Mathf.Min(338,NorthPoleGui.Width-32),Mathf.Max(190,Mathf.Min(450,NorthPoleGui.Height-128)));
+    Rect Toggle => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),78,338,28);
 
     public void Initialize(SantaPlayer player, SnowmanPlayer source)
     {
@@ -130,11 +130,12 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     {
         if(NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
-        Vector2 p=new Vector2(Input.mousePosition.x,Screen.height-Input.mousePosition.y);
+        Vector2 p=NorthPoleGui.Mouse;
         return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
     }
     void OnGUI()
     {
+        using var guiScale=NorthPoleGui.Begin();
         if(GUI.Button(Toggle,ShowSettings?"Hide settings  [F2]":"Settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;
         GUI.Box(Panel,GUIContent.none);

@@ -43,8 +43,9 @@ public sealed class SantaHarvesting : MonoBehaviour
     }
     void OnGUI()
     {
+        using var guiScale=NorthPoleGui.Begin();
         if(Target==null||!Target.CanHarvest)return;
-        float x=Screen.width/2-150,y=Screen.height-80;
+        float x=NorthPoleGui.Width/2-150,y=NorthPoleGui.Height-80;
         GUI.Box(new Rect(x,y,300,54),"Hold R to chop tree  •  +10 wood");
         var old=GUI.color;GUI.color=new Color(.65f,.4f,.16f);
         GUI.DrawTexture(new Rect(x+10,y+31,280*Mathf.Clamp01(Progress),12),Texture2D.whiteTexture);GUI.color=old;

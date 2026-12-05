@@ -18,6 +18,7 @@ public class SnowmanPlayer : MonoBehaviour {
  if(direction.sqrMagnitude>.01f){transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),12*Time.deltaTime);phase+=Time.deltaTime*speed*2.5f;}
  if(visual!=null){visual.localRotation=Quaternion.Euler(0,0,direction.sqrMagnitude>.01f?Mathf.Sin(phase)*5:0);}
  }
- void OnGUI(){GUI.Box(new Rect(16,16,430,58),"DEFEND THE NORTH POLE — Snowman exploration\nWASD / Arrows: walk   Shift: run   Space: hop   Q / E: orbit");}
+ void OnGUI(){
+        using var guiScale=NorthPoleGui.Begin();GUI.Box(new Rect(16,16,430,58),"DEFEND THE NORTH POLE — Snowman exploration\nWASD / Arrows: walk   Shift: run   Space: hop   Q / E: orbit");}
 }
 

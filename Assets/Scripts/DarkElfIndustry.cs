@@ -215,9 +215,10 @@ public sealed class DarkElfIndustry : MonoBehaviour
     }
     void OnGUI()
     {
+        using var guiScale=NorthPoleGui.Begin();
         if(Camera.main==null)return;
-        var p=Camera.main.WorldToScreenPoint(transform.position+Vector3.up*2.9f);
-        if(p.z>0&&p.x>0&&p.x<Screen.width&&p.y>0&&p.y<Screen.height)GUI.Box(new Rect(p.x-90,Screen.height-p.y,180,22),Evading?"Dark Elf — escaping":"Dark Elf");
+        var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*2.9f);
+        if(p.z>0&&p.x>0&&p.x<NorthPoleGui.Width&&p.y>0&&p.y<NorthPoleGui.Height)GUI.Box(new Rect(p.x-90,NorthPoleGui.Height-p.y,180,22),Evading?"Dark Elf — escaping":"Dark Elf");
     }
     void OnDestroy(){navigator?.SetWorkTree(null);if(Instance==this)Instance=null;}
 }

@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-05",
+  "unity": "6000.6.8f1",
+  "scenes": [
+    "SantaExploration",
+    "NorthPoleBaseBuilding"
+  ],
+  "result": "FACTORY_INTEGRATION_ALL_OK",
+  "health": "Actual bazooka explosions: 100,60,20,0; defeated after three hits",
+  "ui": "Scale ratios: 1080p=1, 4K=2; ultrawide and 720p passed. Coordinate/matrix use reviewed in source. No rendered 4K UI interaction claimed."
+}

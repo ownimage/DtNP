@@ -69,7 +69,9 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
         if(Vector3.Distance(p,game.Player.transform.position)<8||!Clear(p))return false;
         var actor=Instantiate(prefab,p,Quaternion.LookRotation(-Vector3.ProjectOnPlane(p,Vector3.up).normalized),transform);
         actor.name="Portal carrot snowman "+(++serial);
+        foreach(var part in actor.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
         var input=actor.GetComponent<SnowmanPlayer>();if(input!=null)input.enabled=false;
+        if(actor.GetComponent<SnowmanTarget>()==null)actor.AddComponent<SnowmanTarget>();
         var cc=actor.GetComponent<CharacterController>();cc.enabled=true;cc.minMoveDistance=0;
         var enemy=actor.AddComponent<SnowmanEnemy>();enemy.Initialize(game,-1,((serial*307)%500+.5f)/500);
         enemies.Add(enemy);actor.SetActive(true);return true;
