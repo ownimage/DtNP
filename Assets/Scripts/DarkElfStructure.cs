@@ -28,6 +28,7 @@ public sealed class DarkElfStructure : MonoBehaviour
     readonly List<Material> materials=new List<Material>();
     readonly List<Transform> smoke=new List<Transform>();
     Transform ram,wheel;
+    SnowmanFactoryMachine factory;
     bool powered;
     float phase,stamp;
     Material stone,timber,metal,brass,snow,coal,fire;
@@ -50,13 +51,13 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     void BuildVisual()
     {
-        // Add CoalMine.prefab at this path later to opt into the same animation.
-        string resource=Type==Kind.StoneMine?"Buildings/StoneMine":Type==Kind.CoalMine?"Buildings/CoalMine":null;
+        string resource=Type==Kind.StoneMine?"Buildings/StoneMine":Type==Kind.CoalMine?"Buildings/CoalMine":"Buildings/SnowmanFactory";
         var prefab=resource!=null?Resources.Load<GameObject>(resource):null;
         if(prefab!=null)
         {
             var model=Instantiate(prefab,transform,false);
-            Output=new GameObject("Mine output").transform;Output.SetParent(transform,false);Output.localPosition=Vector3.back*5.2f;
+            factory=model.GetComponent<SnowmanFactoryMachine>();
+            Output=new GameObject(Type==Kind.SnowmanPress?"Snowman output":"Mine output").transform;Output.SetParent(transform,false);Output.localPosition=Vector3.back*(Type==Kind.SnowmanPress?4.9f:5.2f);
             emergence=gameObject.AddComponent<BuildingEmergence>();emergence.Begin(model.transform);return;
         }
         if(Type==Kind.StoneMine)Debug.LogError("Stone mine mesh missing: run Import Stone Mine.");
@@ -121,10 +122,11 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     public void Reveal(float progress){if(emergence!=null)emergence.Reveal(progress);else reveal.Reveal(progress);}
     public void SetPowered(bool value){powered=value;foreach(var puff in smoke)puff.gameObject.SetActive(value);}
-    public void Stamp(){stamp=1;}
+    public void SetProductionProgress(float progress){if(factory!=null)factory.SetProduction(progress,powered);}
+    public void Stamp(){stamp=1;if(factory!=null)factory.Produced();}
     void Update()
     {
-        if(!Complete||Type!=Kind.SnowmanPress||SnowmanEnemyGame.Instance==null||SnowmanEnemyGame.Instance.EnemiesPaused)return;
+        if(factory!=null||!Complete||Type!=Kind.SnowmanPress||SnowmanEnemyGame.Instance==null||SnowmanEnemyGame.Instance.EnemiesPaused)return;
         if(!powered)return;
         phase+=Time.deltaTime;stamp=Mathf.Max(0,stamp-Time.deltaTime);
         wheel.Rotate(0,0,Time.deltaTime*160,Space.Self);

@@ -1,0 +1,17 @@
+{
+  "source_snowman_sha256": "8aa5c5f8f3077799617ad28536a1c92a6a7e002099272bae902ceccc22f94e9a",
+  "source_triangles": 28031,
+  "body_triangles": 21757,
+  "hat_triangles": 6274,
+  "machine_including_demo_and_hat_copies_triangles": 127369,
+  "crank_radius_m": 0.48,
+  "crank_pin_length_m": 1.06,
+  "connecting_rod_length_m": 1.95,
+  "measured_slider_stroke_m": 0.96,
+  "max_linkage_endpoint_error_m": 1.1920928955078125e-07,
+  "minimum_rod_to_axle_depth_clearance_m": 0.39499990463256807,
+  "minimum_eccentric_pin_to_hub_radial_clearance_m": 0.09499999999999997,
+  "cycle_seconds": 8,
+  "fps": 30,
+  "note": "Standalone art asset. No Unity runtime or scenes changed. Source-pose snowman is a rigid demonstration prop, not the gameplay enemy rig."
+}

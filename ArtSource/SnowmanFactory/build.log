@@ -1,0 +1,751 @@
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 4.4\4.4\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+16:33:58 | INFO: Starting glTF 2.0 export
+16:33:58 | INFO: Extracting primitive: Cube.045
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.046
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.047
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.048
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.049
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.050
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.051
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.052
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.053
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.054
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.055
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.056
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.057
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.058
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.059
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.041
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.042
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.043
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.044
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.045
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.046
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.047
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.048
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.049
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.050
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.068
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.069
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.012
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.011
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.010
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.037
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.022
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.023
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.038
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.040
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.041
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.043
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.044
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.039
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cube.042
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.025
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.026
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.024
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.028
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.029
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.027
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.031
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.032
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.030
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.034
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.035
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.033
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.037
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.038
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.036
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.010
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Cylinder.011
+16:33:58 | INFO: Primitives created: 1
+16:33:58 | INFO: Extracting primitive: Game_TopHatSnowman_Body
+16:33:59 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Game_TopHatSnowman_Hat
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Actual game hat upright - linked dispenser copies
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.014
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.016
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.001
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.002
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.019
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.014
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.015
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.016
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.017
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.018
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.003
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.004
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.005
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.021
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.018
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.019
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.020
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.021
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.020
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.017
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.013
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.015
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.019
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.018
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Torus.003
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.017
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Torus.002
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.028
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.029
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.030
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.031
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.032
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.033
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.052
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.053
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.054
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.048
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.049
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.050
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.051
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.052
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.053
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.054
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.055
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.056
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.002
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.004
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.006
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.008
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.022
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.007
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.009
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Hat delivery chute
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.060
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.061
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.062
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.063
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.064
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.065
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.066
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.067
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.015
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Torus.001
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.037
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.038
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.039
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.040
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.041
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.042
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.043
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.044
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.045
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.046
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.022
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.023
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.024
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.025
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.026
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.027
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.028
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.029
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.030
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.031
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.032
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.033
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.034
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.035
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.036
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.024
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.025
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.020
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.021
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.034
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.070
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.039
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.040
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cone
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cone.001
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cone.002
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cone.003
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cone.004
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.001
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.035
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.036
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Open snow hopper
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.051
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.047
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.006
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.008
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.014
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.023
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.012
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.013
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.003
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.005
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.007
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.009
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Torus
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.001
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.002
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.003
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.004
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.005
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.006
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.007
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.008
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.009
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.010
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.011
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.012
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.013
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.057
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.058
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.059
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.060
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sphere.061
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cylinder.016
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Sweeping snow feed
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.026
+16:33:59 | INFO: Primitives created: 1
+16:33:59 | INFO: Extracting primitive: Cube.027
+16:33:59 | INFO: Primitives created: 1
+16:34:02 | INFO: Finished glTF 2.0 export in 3.3260583877563477 s
+Blender 4.4.3 (hash 802179c51ccc built 2025-04-29 15:39:58)
+Warning: Path 'C:\Program Files\Blender Foundation\Blender 4.4\4.4\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Dots Stroke'
+Warning: Path 'C:\Program Files\Blender Foundation\Blender 4.4\4.4\datafiles\assets\brushes\essentials_brushes-gp_draw.blend' cannot be made relative for Material 'Material'
+Fra:142 Mem:87.12M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | One-piece foundation
+Fra:142 Mem:87.12M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red foot cap
+Fra:142 Mem:87.12M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red foot cap.001
+Fra:142 Mem:87.13M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Green cast foot.003
+Fra:142 Mem:89.14M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Chamber interior rear
+Fra:142 Mem:89.14M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door jamb brass
+Fra:142 Mem:89.14M (Peak 91.42M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door jamb brass.001
+Fra:142 Mem:89.15M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Domed pressure vessel roof
+Fra:142 Mem:89.15M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet
+Fra:142 Mem:89.16M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.001
+Fra:142 Mem:89.22M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.002
+Fra:142 Mem:89.23M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.003
+Fra:142 Mem:89.24M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.004
+Fra:142 Mem:89.24M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.009
+Fra:142 Mem:89.24M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.011
+Fra:142 Mem:89.29M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.012
+Fra:142 Mem:89.47M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red hinged door
+Fra:142 Mem:89.50M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass hinge barrel
+Fra:142 Mem:89.67M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass hinge barrel.001
+Fra:142 Mem:89.72M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass pull handle
+Fra:142 Mem:89.74M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet
+Fra:142 Mem:89.80M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.002
+Fra:142 Mem:89.84M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door inset panel.001
+Fra:142 Mem:89.89M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.004
+Fra:142 Mem:90.01M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.007
+Fra:142 Mem:90.15M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Guide collar
+Fra:142 Mem:90.18M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Crosshead bolt
+Fra:142 Mem:90.19M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Compression platen
+Fra:142 Mem:90.19M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper support
+Fra:142 Mem:90.20M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper neck
+Fra:142 Mem:90.20M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow
+Fra:142 Mem:90.22M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.003
+Fra:142 Mem:90.24M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.004
+Fra:142 Mem:90.28M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.006
+Fra:142 Mem:90.33M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.008
+Fra:142 Mem:90.40M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.010
+Fra:142 Mem:90.43M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.011
+Fra:142 Mem:90.49M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.012
+Fra:142 Mem:90.53M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.013
+Fra:142 Mem:90.56M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet
+Fra:142 Mem:90.62M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.002
+Fra:142 Mem:90.66M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.003
+Fra:142 Mem:90.69M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.006
+Fra:142 Mem:90.80M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.007
+Fra:142 Mem:90.84M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.009
+Fra:142 Mem:90.86M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Wheel pedestal
+Fra:142 Mem:90.95M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Wheel pedestal foot
+Fra:142 Mem:90.96M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel red rim
+Fra:142 Mem:91.05M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel brass rim
+Fra:142 Mem:91.13M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke
+Fra:142 Mem:91.15M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat delivery chute
+Fra:142 Mem:91.19M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.002
+Fra:142 Mem:91.25M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Dispenser_Game_Hat_00
+Fra:142 Mem:91.26M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.004
+Fra:142 Mem:91.29M (Peak 91.42M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Fixed axle cap
+Fra:142 Mem:91.56M (Peak 91.56M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass sliding block
+Fra:142 Mem:91.58M (Peak 91.57M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Open slider guide jaw
+Fra:142 Mem:91.72M (Peak 91.72M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Open slider guide jaw.001
+Fra:142 Mem:91.74M (Peak 91.74M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Horizontal guide rail
+Fra:142 Mem:91.74M (Peak 91.74M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Horizontal guide rail.001
+Fra:142 Mem:91.78M (Peak 91.78M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rod big end
+Fra:142 Mem:91.96M (Peak 91.96M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller
+Fra:142 Mem:92.01M (Peak 92.01M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.001
+Fra:142 Mem:92.17M (Peak 92.17M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.001
+Fra:142 Mem:92.06M (Peak 92.17M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Game_TopHatSnowman_Hat
+Fra:142 Mem:92.12M (Peak 92.17M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.003
+Fra:142 Mem:92.13M (Peak 92.17M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.002
+Fra:142 Mem:92.46M (Peak 92.46M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.004
+Fra:142 Mem:92.48M (Peak 92.48M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.003
+Fra:142 Mem:92.49M (Peak 92.49M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.006
+Fra:142 Mem:92.52M (Peak 92.52M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.007
+Fra:142 Mem:92.58M (Peak 92.58M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.004
+Fra:142 Mem:92.60M (Peak 92.61M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.008
+Fra:142 Mem:92.60M (Peak 92.61M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.009
+Fra:142 Mem:92.62M (Peak 92.62M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor side rail
+Fra:142 Mem:92.67M (Peak 92.67M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor foot
+Fra:142 Mem:92.72M (Peak 92.72M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor foot.001
+Fra:142 Mem:92.81M (Peak 92.81M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor side rail.001
+Fra:142 Mem:93.11M (Peak 93.11M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.005
+Fra:142 Mem:93.12M (Peak 93.12M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.007
+Fra:142 Mem:93.15M (Peak 93.15M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.008
+Fra:142 Mem:93.20M (Peak 93.20M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.009
+Fra:142 Mem:93.28M (Peak 93.28M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.010
+Fra:142 Mem:93.30M (Peak 93.30M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.011
+Fra:142 Mem:93.36M (Peak 93.36M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.012
+Fra:142 Mem:93.37M (Peak 93.37M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.013
+Fra:142 Mem:93.40M (Peak 93.40M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.014
+Fra:142 Mem:93.43M (Peak 93.43M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat magazine back
+Fra:142 Mem:93.44M (Peak 93.44M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat magazine base
+Fra:142 Mem:93.48M (Peak 93.48M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat magazine side
+Fra:142 Mem:93.53M (Peak 93.53M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine brass front rail
+Fra:142 Mem:93.54M (Peak 93.54M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine brass front rail.001
+Fra:142 Mem:93.57M (Peak 93.57M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat shelf
+Fra:142 Mem:93.60M (Peak 93.60M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat shelf.001
+Fra:142 Mem:93.63M (Peak 93.63M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat shelf.002
+Fra:142 Mem:93.67M (Peak 93.67M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot
+Fra:142 Mem:93.67M (Peak 93.67M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.001
+Fra:142 Mem:93.68M (Peak 93.68M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot.001
+Fra:142 Mem:93.68M (Peak 93.68M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.003
+Fra:142 Mem:93.74M (Peak 93.74M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot.002
+Fra:142 Mem:93.76M (Peak 93.76M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.006
+Fra:142 Mem:93.78M (Peak 93.77M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.007
+Fra:142 Mem:93.84M (Peak 93.84M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.008
+Fra:142 Mem:93.88M (Peak 93.88M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot tray front
+Fra:142 Mem:93.95M (Peak 93.96M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lever handle
+Fra:142 Mem:93.99M (Peak 93.99M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lever red knob
+Fra:142 Mem:94.00M (Peak 94.00M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge brass housing
+Fra:142 Mem:94.04M (Peak 94.04M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge needle
+Fra:142 Mem:94.07M (Peak 94.07M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.001
+Fra:142 Mem:94.10M (Peak 94.10M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.002
+Fra:142 Mem:94.11M (Peak 94.11M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.003
+Fra:142 Mem:94.15M (Peak 94.15M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.004
+Fra:142 Mem:94.17M (Peak 94.17M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.006
+Fra:142 Mem:94.20M (Peak 94.20M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.008
+Fra:142 Mem:94.22M (Peak 94.22M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Snow resting cap
+Fra:142 Mem:94.27M (Peak 94.27M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Snow resting cap.001
+Fra:142 Mem:94.29M (Peak 94.29M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Snow resting cap.003
+Fra:142 Mem:94.44M (Peak 94.44M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Snow resting cap.004
+Fra:142 Mem:94.46M (Peak 94.46M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Open snow hopper
+Fra:142 Mem:94.51M (Peak 94.51M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Sweeping snow feed
+Fra:142 Mem:94.55M (Peak 94.56M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Game_TopHatSnowman_Body
+Fra:142 Mem:97.56M (Peak 97.56M) | Time:00:00.15 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:142 Mem:92.14M (Peak 97.56M) | Time:00:00.16 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading TopHatSnowman-MetallicRoughness.png
+Fra:142 Mem:92.14M (Peak 97.56M) | Time:00:00.16 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading TopHatSnowman-BaseColor.png
+Fra:142 Mem:117.31M (Peak 124.14M) | Time:00:00.17 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Waiting for render to start
+Fra:142 Mem:117.31M (Peak 124.14M) | Time:00:00.17 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:142 Mem:117.31M (Peak 124.14M) | Time:00:00.17 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Updating Scene
+Fra:142 Mem:117.31M (Peak 124.14M) | Time:00:00.17 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Updating Shaders
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Procedurals
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Background
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Camera
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Objects
+Fra:142 Mem:117.40M (Peak 124.14M) | Time:00:00.17 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:142 Mem:117.45M (Peak 124.14M) | Time:00:00.17 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:142 Mem:117.45M (Peak 124.14M) | Time:00:00.17 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Particle Systems
+Fra:142 Mem:117.45M (Peak 124.14M) | Time:00:00.17 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:142 Mem:117.45M (Peak 124.14M) | Time:00:00.17 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Meshes
+Fra:142 Mem:119.20M (Peak 124.14M) | Time:00:00.18 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:142 Mem:120.77M (Peak 124.14M) | Time:00:00.18 | Mem:32.07M, Peak:32.07M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:142 Mem:120.74M (Peak 124.14M) | Time:00:00.18 | Mem:33.60M, Peak:33.60M | Scene, ViewLayer | Updating Geometry BVH Actual game hat upright - linked dispenser copies 1/1 | Building BVH
+Fra:142 Mem:120.74M (Peak 124.14M) | Time:00:00.18 | Mem:33.79M, Peak:33.79M | Scene, ViewLayer | Updating Geometry BVH Actual game hat upright - linked dispenser copies 1/1 | Building BVH 0%
+Fra:142 Mem:120.74M (Peak 124.14M) | Time:00:00.18 | Mem:34.02M, Peak:34.21M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:142 Mem:120.75M (Peak 124.14M) | Time:00:00.18 | Mem:34.02M, Peak:34.21M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:142 Mem:120.75M (Peak 124.14M) | Time:00:00.18 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:142 Mem:120.75M (Peak 124.14M) | Time:00:00.19 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.45M, Peak:45.45M | Scene, ViewLayer | Updating Objects Flags
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Images
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Camera Volume
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Lookup Tables
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Lights
+Fra:142 Mem:124.91M (Peak 124.91M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Integrator
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Film
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.46M, Peak:45.54M | Scene, ViewLayer | Updating Lookup Tables
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Baking
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:142 Mem:124.92M (Peak 124.92M) | Time:00:00.19 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Sample 0/32
+Fra:142 Mem:247.11M (Peak 247.11M) | Time:00:00.49 | Remaining:00:09.37 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Sample 1/32
+Fra:142 Mem:298.38M (Peak 375.28M) | Time:00:11.76 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Sample 32/32
+Fra:142 Mem:298.38M (Peak 375.28M) | Time:00:11.76 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Finished
+Saved: 'P:\git\DtNP\ArtSource\SnowmanFactory\SnowmanFactory-preview.png'
+Time: 00:12.11 (Saving: 00:00.29)
+
+Fra:40 Mem:89.12M (Peak 93.43M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | One-piece foundation
+Fra:40 Mem:89.12M (Peak 93.43M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Green cast foot.002
+Fra:40 Mem:89.13M (Peak 93.43M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red foot cap.003
+Fra:40 Mem:89.13M (Peak 93.43M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Chamber interior rear
+Fra:40 Mem:89.15M (Peak 93.43M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Enamel chamber side
+Fra:40 Mem:89.18M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Enamel chamber side.001
+Fra:40 Mem:89.21M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof brass flange
+Fra:40 Mem:89.20M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.003
+Fra:40 Mem:89.21M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.006
+Fra:40 Mem:89.23M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.009
+Fra:40 Mem:89.27M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Roof rivet.011
+Fra:40 Mem:89.28M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red hinged door
+Fra:40 Mem:89.29M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass hinge barrel
+Fra:40 Mem:89.31M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass hinge barrel.001
+Fra:40 Mem:89.35M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.001
+Fra:40 Mem:89.35M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.002
+Fra:40 Mem:89.39M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.003
+Fra:40 Mem:89.44M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red hinged door.001
+Fra:40 Mem:89.48M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door inset panel.001
+Fra:40 Mem:89.54M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass hinge barrel.002
+Fra:40 Mem:89.54M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass pull handle.001
+Fra:40 Mem:89.62M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.004
+Fra:40 Mem:89.68M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.006
+Fra:40 Mem:89.73M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Door rivet.007
+Fra:40 Mem:89.79M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Guide collar
+Fra:40 Mem:89.88M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Polished press guide.001
+Fra:40 Mem:89.88M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Green press crosshead
+Fra:40 Mem:89.90M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Crosshead bolt
+Fra:40 Mem:90.00M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Crosshead bolt.001
+Fra:40 Mem:90.01M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Red ram cylinder
+Fra:40 Mem:90.02M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Ram cross slide
+Fra:40 Mem:90.09M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper support
+Fra:40 Mem:90.08M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper red rim
+Fra:40 Mem:90.16M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper neck
+Fra:40 Mem:90.17M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.002
+Fra:40 Mem:90.17M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.004
+Fra:40 Mem:90.26M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.005
+Fra:40 Mem:90.33M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.006
+Fra:40 Mem:90.44M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.007
+Fra:40 Mem:90.47M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.008
+Fra:40 Mem:90.48M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.010
+Fra:40 Mem:90.53M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.012
+Fra:40 Mem:90.56M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.013
+Fra:40 Mem:90.61M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper snow.014
+Fra:40 Mem:90.61M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.001
+Fra:40 Mem:90.64M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.002
+Fra:40 Mem:90.68M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.003
+Fra:40 Mem:90.72M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.006
+Fra:40 Mem:90.82M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hopper rivet.007
+Fra:40 Mem:90.85M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Wheel pedestal
+Fra:40 Mem:90.88M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Wheel pedestal foot
+Fra:40 Mem:90.89M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Stationary axle bearing
+Fra:40 Mem:90.94M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel red rim
+Fra:40 Mem:90.96M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel brass rim
+Fra:40 Mem:91.00M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.001
+Fra:40 Mem:90.99M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.002
+Fra:40 Mem:91.06M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.003
+Fra:40 Mem:91.12M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Flywheel spoke.004
+Fra:40 Mem:91.17M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Eccentric crank pin
+Fra:40 Mem:91.19M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Fixed axle cap
+Fra:40 Mem:91.23M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass sliding block
+Fra:40 Mem:91.33M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Open slider guide jaw
+Fra:40 Mem:91.38M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Horizontal guide rail
+Fra:40 Mem:91.42M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Horizontal guide rail.001
+Fra:40 Mem:91.45M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rod big end
+Fra:40 Mem:91.45M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor dark belt
+Fra:40 Mem:91.57M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end
+Fra:40 Mem:91.63M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.003
+Fra:40 Mem:91.67M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.002
+Fra:40 Mem:91.68M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.004
+Fra:40 Mem:91.70M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.005
+Fra:40 Mem:91.81M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.006
+Fra:40 Mem:91.86M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rubber roller.004
+Fra:40 Mem:91.87M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.008
+Fra:40 Mem:91.98M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Brass roller end.009
+Fra:40 Mem:92.01M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor foot
+Fra:40 Mem:92.08M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor foot.001
+Fra:40 Mem:92.09M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Conveyor foot.002
+Fra:40 Mem:92.11M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread
+Fra:40 Mem:92.11M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.002
+Fra:40 Mem:92.15M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.003
+Fra:40 Mem:92.19M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.005
+Fra:40 Mem:92.22M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.006
+Fra:40 Mem:92.27M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.007
+Fra:40 Mem:92.31M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.008
+Fra:40 Mem:92.33M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.010
+Fra:40 Mem:92.37M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.011
+Fra:40 Mem:92.39M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.012
+Fra:40 Mem:92.41M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.013
+Fra:40 Mem:92.43M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Belt raised tread.014
+Fra:40 Mem:92.45M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat magazine back
+Fra:40 Mem:92.45M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat magazine side
+Fra:40 Mem:92.49M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine brass front rail
+Fra:40 Mem:92.53M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Hat shelf
+Fra:40 Mem:92.59M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot
+Fra:40 Mem:92.60M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.001
+Fra:40 Mem:92.60M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot.001
+Fra:40 Mem:92.63M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.002
+Fra:40 Mem:92.67M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.004
+Fra:40 Mem:92.72M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.005
+Fra:40 Mem:92.74M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot.003
+Fra:40 Mem:92.76M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.007
+Fra:40 Mem:92.77M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Magazine carrot.004
+Fra:40 Mem:92.81M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.008
+Fra:40 Mem:92.82M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Carrot green stalk.009
+Fra:40 Mem:92.89M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lever pedestal
+Fra:40 Mem:92.90M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lever handle
+Fra:40 Mem:92.93M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Lever red knob
+Fra:40 Mem:92.93M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge ivory face
+Fra:40 Mem:92.96M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge needle
+Fra:40 Mem:92.98M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.001
+Fra:40 Mem:93.10M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.002
+Fra:40 Mem:93.24M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.003
+Fra:40 Mem:93.28M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.005
+Fra:40 Mem:93.32M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.007
+Fra:40 Mem:93.36M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Gauge tick.008
+Fra:40 Mem:93.38M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Snow resting cap.001
+Fra:40 Mem:93.40M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | PREVIEW ONLY studio floor
+Fra:40 Mem:93.41M (Peak 93.43M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Open snow hopper
+Fra:40 Mem:93.60M (Peak 93.60M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Sweeping snow feed
+Fra:40 Mem:93.68M (Peak 93.68M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Game_TopHatSnowman_Body
+Fra:40 Mem:93.83M (Peak 93.83M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Game_TopHatSnowman_Hat
+Fra:40 Mem:97.56M (Peak 97.56M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:40 Mem:92.14M (Peak 97.56M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading TopHatSnowman-MetallicRoughness.png
+Fra:40 Mem:108.14M (Peak 108.14M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading TopHatSnowman-BaseColor.png
+Fra:40 Mem:117.31M (Peak 124.14M) | Time:00:00.15 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Waiting for render to start
+Fra:40 Mem:117.31M (Peak 124.14M) | Time:00:00.15 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:40 Mem:117.31M (Peak 124.14M) | Time:00:00.15 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Updating Scene
+Fra:40 Mem:117.31M (Peak 124.14M) | Time:00:00.15 | Mem:32.00M, Peak:32.00M | Scene, ViewLayer | Updating Shaders
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Procedurals
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Background
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Camera
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Objects
+Fra:40 Mem:117.40M (Peak 124.14M) | Time:00:00.15 | Mem:32.01M, Peak:32.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:40 Mem:117.45M (Peak 124.14M) | Time:00:00.15 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:40 Mem:117.45M (Peak 124.14M) | Time:00:00.15 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Particle Systems
+Fra:40 Mem:117.45M (Peak 124.14M) | Time:00:00.15 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:40 Mem:117.45M (Peak 124.14M) | Time:00:00.15 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Meshes
+Fra:40 Mem:119.20M (Peak 124.14M) | Time:00:00.16 | Mem:32.06M, Peak:32.06M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:40 Mem:120.77M (Peak 124.14M) | Time:00:00.16 | Mem:32.07M, Peak:32.07M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:40 Mem:120.74M (Peak 124.14M) | Time:00:00.16 | Mem:33.60M, Peak:33.60M | Scene, ViewLayer | Updating Geometry BVH Actual game hat upright - linked dispenser copies 1/1 | Building BVH
+Fra:40 Mem:120.74M (Peak 124.14M) | Time:00:00.16 | Mem:33.79M, Peak:33.79M | Scene, ViewLayer | Updating Geometry BVH Actual game hat upright - linked dispenser copies 1/1 | Building BVH 0%
+Fra:40 Mem:120.74M (Peak 124.14M) | Time:00:00.16 | Mem:34.02M, Peak:34.21M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:40 Mem:120.75M (Peak 124.14M) | Time:00:00.16 | Mem:34.02M, Peak:34.21M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:40 Mem:120.75M (Peak 124.14M) | Time:00:00.17 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:40 Mem:120.75M (Peak 124.14M) | Time:00:00.17 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:41.29M, Peak:44.60M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.45M, Peak:45.45M | Scene, ViewLayer | Updating Objects Flags
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Images
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Camera Volume
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.46M, Peak:45.46M | Scene, ViewLayer | Updating Lookup Tables
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Lights
+Fra:40 Mem:124.91M (Peak 124.91M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Integrator
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Film
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.46M, Peak:45.54M | Scene, ViewLayer | Updating Lookup Tables
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Baking
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:40 Mem:124.92M (Peak 124.92M) | Time:00:00.17 | Mem:45.54M, Peak:45.54M | Scene, ViewLayer | Sample 0/32
+Fra:40 Mem:247.11M (Peak 247.11M) | Time:00:00.45 | Remaining:00:08.62 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Sample 1/32
+Fra:40 Mem:298.38M (Peak 375.28M) | Time:00:11.36 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Sample 32/32
+Fra:40 Mem:298.38M (Peak 375.28M) | Time:00:11.36 | Mem:167.32M, Peak:167.32M | Scene, ViewLayer | Finished
+Saved: 'P:\git\DtNP\ArtSource\SnowmanFactory\SnowmanFactory-closed.png'
+Time: 00:11.56 (Saving: 00:00.15)
+
+
+Info: Saved "SnowmanFactory.blend"
+FACTORY_BUILD_OK {"source_snowman_sha256": "8aa5c5f8f3077799617ad28536a1c92a6a7e002099272bae902ceccc22f94e9a", "source_triangles": 28031, "body_triangles": 21757, "hat_triangles": 6274, "machine_including_demo_and_hat_copies_triangles": 127369, "crank_radius_m": 0.48, "crank_pin_length_m": 1.06, "connecting_rod_length_m": 1.95, "measured_slider_stroke_m": 0.96, "max_linkage_endpoint_error_m": 1.1920928955078125e-07, "minimum_rod_to_axle_depth_clearance_m": 0.39499990463256807, "minimum_eccentric_pin_to_hub_radial_clearance_m": 0.09499999999999997, "cycle_seconds": 8, "fps": 30, "note": "Standalone art asset. No Unity runtime or scenes changed. Source-pose snowman is a rigid demonstration prop, not the gameplay enemy rig."}
+
+Blender quit

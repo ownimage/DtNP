@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "unity": "6000.6.8f1",
+  "scenes": [
+    "SantaExploration",
+    "NorthPoleBaseBuilding"
+  ],
+  "result": "FACTORY_INTEGRATION_ALL_OK",
+  "native_files_deployed": 834,
+  "prefab_sha256": "5f087f6c060f8196f3f74ed061438c51fd0ad6348ce34576afed50a56591a10c",
+  "checks": [
+    "complete paid seven-tree/two-mine/factory chain",
+    "three live paid top hat outputs per scene",
+    "three delayed carrot portal outputs",
+    "actual carrot projectile and top hat emission",
+    "visible hat after inactive template cloning",
+    "native 61-pose pin/rod alignment and axle clearance",
+    "factory animation pause/resume/fuel holds",
+    "completed factory physically blocks Santa",
+    "separate zero/full caps and no free refill",
+    "blocked and paused outputs do not burn coal"
+  ],
+  "limitations": [
+    "no standalone rebuild",
+    "no frame-rate benchmark",
+    "no full allied-fort regression",
+    "known independent Unity Search indexing exception recurred"
+  ]
+}

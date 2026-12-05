@@ -50,11 +50,11 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(landscape!=null)groundCollider=landscape.GetComponent<MeshCollider>();
         if(player.GetComponent<SantaHealth>()==null)player.gameObject.AddComponent<SantaHealth>();
         // Use the imported appearance; keep the preserved scene model as a fallback.
-        var replacement=Resources.Load<GameObject>("Enemies/TexturedSnowman");
-        if(replacement==null)Debug.LogWarning("Textured snowman prefab missing; using preserved original snowman.");
+        var replacement=Resources.Load<GameObject>("Enemies/TopHatSnowman");
+        if(replacement==null)Debug.LogError("Top hat press snowman prefab missing; run Import Top Hat Snowman.");
         template=Instantiate(replacement!=null?replacement:source.gameObject,transform);
         template.name="Enemy template (inactive)";template.SetActive(false);
-        template.GetComponent<SnowmanPlayer>().enabled=false;
+        var input=template.GetComponent<SnowmanPlayer>();if(input!=null)input.enabled=false;
         SpawnPoints=new Transform[0];
         // Keep original scene art available, but begin with Santa and the Dark Elf only.
         foreach(var snowman in FindObjectsByType<SnowmanPlayer>())
@@ -88,7 +88,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))return false;
         if(Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-forward,3,~(1<<2),QueryTriggerInteraction.Ignore))return false;
         var model=Instantiate(template,point,Quaternion.LookRotation(-forward),transform);
-        model.name="Enemy snowman "+(index+1);
+        model.name="Press top hat snowman "+(index+1);
         foreach(Transform part in model.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
         var controller=model.GetComponent<CharacterController>();controller.minMoveDistance=0;controller.enabled=true;
         if(model.GetComponent<SnowmanTarget>()==null)model.AddComponent<SnowmanTarget>();
@@ -142,22 +142,22 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(GUI.Toggle(new Rect(x,panel.y+32,width/4-3,26),SettingsTab==0,"Snowmen","Button"))SettingsTab=0;
         if(GUI.Toggle(new Rect(x+width/4,panel.y+32,width/4-3,26),SettingsTab==2,"Dark Elf","Button"))SettingsTab=2;
         if(GUI.Toggle(new Rect(x+width*2/4,panel.y+32,width/4-3,26),SettingsTab==1,"General","Button"))SettingsTab=1;
-        if(GUI.Toggle(new Rect(x+width*3/4,panel.y+32,width/4-3,26),SettingsTab==3,"Top hats","Button"))SettingsTab=3;
+        if(GUI.Toggle(new Rect(x+width*3/4,panel.y+32,width/4-3,26),SettingsTab==3,"Portals","Button"))SettingsTab=3;
         if(SettingsTab==3)
         {
             var hats=TopHatSnowmanSpawns.Instance;
             if(hats==null)return;
             float cw=width-20;
             settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,cw,330));
-            GUI.Label(new Rect(0,0,cw,22),"Top hat snowmen: "+hats.AliveCount+" active");
+            GUI.Label(new Rect(0,0,cw,22),"Portal carrot snowmen: "+hats.AliveCount+" active");
             GUI.Label(new Rect(0,32,cw,22),"Spawn points: "+hats.PointCount+" ("+hats.Points.Count+" placed)");
             hats.PointCount=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,58,cw,18),hats.PointCount,0,TopHatSnowmanSpawns.MaximumPoints));
             GUI.Label(new Rect(0,88,cw,22),"Spawn interval: "+hats.SpawnInterval.ToString("F0")+" seconds / point");
             hats.SpawnInterval=GUI.HorizontalSlider(new Rect(0,114,cw,18),hats.SpawnInterval,1,60);
-            GUI.Label(new Rect(0,144,cw,22),"Maximum top hats: "+hats.PopulationLimit);
+            GUI.Label(new Rect(0,144,cw,22),"Maximum portal snowmen: "+hats.PopulationLimit);
             hats.PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,170,cw,18),hats.PopulationLimit,0,TopHatSnowmanSpawns.MaximumPopulation));
             GUI.Label(new Rect(0,200,cw,62),"Independent amber portals. Zero points stops new spawns. Snowmen settings also control movement, tracking, attack range and pause.",new GUIStyle(GUI.skin.label){wordWrap=true});
-            if(GUI.Button(new Rect(0,278,cw,28),"Reset top hat defaults")){hats.PointCount=3;hats.SpawnInterval=20;hats.PopulationLimit=14;}
+            if(GUI.Button(new Rect(0,278,cw,28),"Reset portal defaults")){hats.PointCount=3;hats.SpawnInterval=20;hats.PopulationLimit=14;}
             GUI.EndScrollView();return;
         }
         if(SettingsTab==2)

@@ -2,7 +2,7 @@
 
 ## Starting the game
 
-Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. Only Santa and the Dark Elf are present at the start; regular carrot snowmen appear after the Dark Elf completes and fuels his press. Top hat snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Updated: 2026-12-05. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
 
 ## Controls
 
@@ -27,7 +27,7 @@ Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuild
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
 | Left-click construction buttons | Order construction or choose an igloo to upgrade. |
-| F2 / Settings button | Show or hide Snowmen, Dark Elf, General and Top hats settings. |
+| F2 / Settings button | Show or hide Snowmen, Dark Elf, General and Portals settings. |
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
@@ -60,25 +60,25 @@ Completed buildings are solid. Enter igloos through their arched tunnels and the
 
 The snowfield is 440 × 440 units, eight times the original width and depth. Gentle hills and dips surround the level starting and construction area. Invisible boundaries mark the outer edge. Use the forest clearings to move around trees.
 
-At startup there is one Santa and one **Dark Elf** (the armoured character supplied in `Raw Images/Evil Dwarf.glb`, with running and axe-working animations adapted to his rig). There are no initial snowmen. Three amber top hat portals wait for their first timed spawn. Santa's optional outpost builders appear only when you order an igloo. Restart Play to load the replacement character; existing standalone builds require rebuilding.
+At startup there is one Santa and one **Dark Elf** (the armoured character supplied in `Raw Images/Evil Dwarf.glb`, with running and axe-working animations adapted to his rig). There are no initial snowmen. Three amber carrot-snowman portals wait for their first timed spawn. Santa's optional outpost builders appear only when you order an igloo. Restart Play to load the replacement character; existing standalone builds require rebuilding.
 
 The Dark Elf is an autonomous antagonist: he runs at **12 m/s**, versus Santa's **3.5 m/s walk / 6 m/s sprint**. He flees when Santa is within 10 units, seeks at least 16 units of separation, and then returns to his interrupted job. He is protected from weapon damage in this prototype; Santa cannot kill him with bazookas or cannons. His running and axe-working animations use his supplied skeleton. During work he turns his grip so the axe strikes with its cutting edge. He steps under the selected tree's branches to work beside its trunk, mines at the stone mine's front, and works beside the coal mine's exposed rock bank. Construction keeps its wider working clearance.
 
 When close enough and with a clear line of sight, snowmen shoot their carrot noses at Santa every 2.8 seconds. A nose flies straight at 12 units/second, so you can dodge it; solid scenery blocks it. Their noses regrow after firing. Each nose hit removes 2 health, with at most one damaging hit per second so crowds drain health slowly. Santa has a green-to-red health bar above his head, matching the snowmen; there is no corner health panel. The bar animates down as damage is taken; there is no passive health drain. At zero, he respawns at his original starting point with full health and three seconds of protection. This leaves construction intact.
 
-Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated regular snowmen are replaced only by another fuel-paid press cycle, up to the press population limit. Top hat snowmen instead arrive on timed portal cycles, with their own population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. Regular snowmen use the supplied textured model with a green winter hat, red scarf and gold star buttons. Top hat snowmen use the supplied blue-coated model with a lantern and a blue top hat with a checked band. They wander or pursue Santa with individual tracking tendencies. Trees and buildings block them; their local steering is not general pathfinding through complex forts.
+Three direct bazooka hits defeat a full-health snowman. Rockets can also damage nearby enemies, with obstacles blocking splash damage. Roof cannons automatically engage visible enemies within 22 units. Defeated top hat snowmen are replaced only by another fuel-paid factory cycle, up to the press population limit. Regular carrot snowmen instead arrive on timed portal cycles, with their own population limit. A blocked or occupied spawn position waits for space; snowmen do not spawn within eight units of Santa. Regular snowmen use the supplied textured model with a green winter hat, red scarf and gold star buttons. Top hat snowmen use the supplied blue-coated model with a lantern and a blue top hat with a checked band. They wander or pursue Santa with individual tracking tendencies. Trees and buildings block them; their local steering is not general pathfinding through complex forts.
 
-## Top hat snowmen
+## Portal snowmen and top hat attacks
 
-Three **amber portals** appear on clear ground around the central area. Each portal creates one top hat snowman every **20 seconds**, starting after a full interval. They are independent of the Dark Elf's press and need no coal. Their minimap markers are orange; live top hat enemies are red like other snowmen. Trees are not removed to place portals.
+Three **amber portals** appear on clear ground around the central area. Each portal creates one regular carrot-firing snowman every **20 seconds**, starting after a full interval. They are independent of the Dark Elf's factory and need no coal. Their minimap markers are orange; live enemies are red. Trees are not removed to place portals. Top hat snowmen now come exclusively from the paid factory.
 
-Open **F2 > Top hats** to change:
+Open **F2 > Portals** to change:
 
 | Setting | Default | Range and effect |
 | --- | --- | --- |
-| Spawn points | 3 | 0–12 portals. Zero removes the portals and stops new arrivals; existing top hat snowmen remain. Newly added points wait a full interval. |
+| Spawn points | 3 | 0–12 portals. Zero removes the portals and stops new arrivals; existing portal snowmen remain. Newly added points wait a full interval. |
 | Spawn interval | 20 seconds | 1–60 seconds **per point**. Each point makes at most one snowman per elapsed interval; blocked or crowded points wait for room. |
-| Maximum top hats | 14 | 0–500, separate from the press limit. Lowering it removes excess top hat snowmen immediately; zero removes them all. Raising it permits future timed spawns. |
+| Maximum portal snowmen | 14 | 0–500, separate from the press limit. Lowering it removes excess portal snowmen immediately; zero removes them all. Raising it permits future timed spawns. |
 
 A portal will not spawn within eight units of Santa or inside scenery or another character. Timers stop with **Pause snowmen**. A blocked or capped point retains at most one ready output, so clearing it never produces a backlog. If an unusually obstructed landscape has no suitable patch, the panel reports how many points were actually placed. These settings reset when Play ends.
 
@@ -106,15 +106,15 @@ The stone mine uses the supplied textured mesh. During its eight seconds of buil
 
 The stone mine is at world X/Z **(25, 8)**, the coal mine at **(25, -24)** and the press at **(0, 28)**. The mines reserve small clearings. The press occupies a separate northern clearing with a **14-unit tree-free radius** and a **12-unit-wide southbound exit lane** extending to world Z = -5. Trees whose mature branches overlap either area are permanently removed, without awarding harvested wood. All resource work requires the Dark Elf to travel to the tree or mine. His jobs retain progress while he escapes Santa. No player orders are required.
 
-The press is a whimsical stone-and-brass machine with a snow hopper, snowman mould, moving ram, flywheel, coal firebox, boiler and steaming chimney. It starts manufacturing only after construction is complete and operating coal has been mined. The **20 coal construction cost is separate from operating fuel**. A successful output consumes 2 coal; an empty coal balance, a full/zero population cap, paused enemies or a blocked output prevents production. Every new snowman appears at the single chute outlet at the front lip of the press, facing outwards. The outlet is 3.1 units south of the machine centre and is visibly connected to it by a short chute. The outlet and the first three units of forward travel must be clear; otherwise production waits rather than moving the spawn to a nearby position. Blocked output does not burn fuel. Raising the population cap does not create snowmen for free. Defeated slots become eligible for a new paid cycle after the selected press-cycle delay.
+The press now uses the new red, green, cream and brass snowman factory: a snow hopper, moving press, hinged doors, conveyor rollers and a side magazine containing the actual top hat snowman's hats. Its off-centre flywheel pin drives a guided slider through a synchronized connecting rod; the long pin keeps the rod clear of the axle. The building rises and turns into place with dust during the existing 12 seconds of construction work, and becomes solid on completion. It starts manufacturing only after construction is complete and operating coal has been mined. The **20 coal construction cost is separate from operating fuel**. A successful top hat output consumes 2 coal; an empty coal balance, a full/zero press population cap, paused enemies or a blocked output prevents production. The machinery follows the selected press cycle, opens its doors for output and closes them after a successful delivery. Pause freezes the mechanism too. Every new top hat snowman appears at one fixed outlet beyond the conveyor, **4.9 units south** of the machine centre, facing outwards. The outlet and the first three units of forward travel must be clear; otherwise production waits without spending coal. Raising the population cap does not create snowmen for free. Defeated slots become eligible for a new paid cycle after the selected press-cycle delay. The magazine hats are visual stock; they do not limit output, and the rubber belt treads remain fixed while its rollers turn.
 
 A* routes guide the Dark Elf around trees and solid structures; the world still uses physical collision. This is a prototype with one mine of each type and one press, no building damage, and no win condition yet. The entire enemy economy and production chain reset when Play ends.
 
 ## Settings
 
-Press **F2** or click **Settings / Hide settings** at the upper right. Choose **Snowmen**, **Dark Elf**, **General** or **Top hats**. The world keeps running while settings are open.
+Press **F2** or click **Settings / Hide settings** at the upper right. Choose **Snowmen**, **Dark Elf**, **General** or **Portals**. The world keeps running while settings are open.
 
-In **Snowmen**, the population slider and **Pause snowmen / Resume snowmen** button stay at the top. Pause stops snowman movement, attacks, hat windups and airborne carrot noses/hats, as well as Dark Elf movement, harvesting, mining, building and press production. Santa, tree growth, construction and allied cannons keep running; paused enemies can still be damaged. Press production and top hat portal timers resume when unpaused. Paused time does not accumulate extra portal outputs. The other four sliders scroll below if your Game view is short:
+In **Snowmen**, the population slider and **Pause snowmen / Resume snowmen** button stay at the top. Pause stops snowman movement, attacks, hat windups and airborne carrot noses/hats, as well as Dark Elf movement, harvesting, mining, building and factory machinery/production. Santa, tree growth, construction and allied cannons keep running; paused enemies can still be damaged. Factory production and carrot portal timers resume when unpaused. Paused time does not accumulate extra portal outputs. The other four sliders scroll below if your Game view is short:
 | Setting | Default | Range and effect |
 | --- | --- | --- |
 | 1. Move speed | 1.1 m/s | 0–3 m/s. Zero stops horizontal movement; snowmen can still fire. |

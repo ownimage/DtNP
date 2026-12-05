@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Independent world portals; the Dark Elf's paid press remains a separate producer.
+// Independent carrot-snowman portals. Class name retained to preserve references.
 public sealed class TopHatSnowmanSpawns : MonoBehaviour
 {
     public static TopHatSnowmanSpawns Instance { get; private set; }
@@ -30,8 +30,8 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
     }
     public void Initialize(SnowmanEnemyGame encounter)
     {
-        Instance=this;game=encounter;prefab=Resources.Load<GameObject>("Enemies/TopHatSnowman");
-        if(prefab==null){Debug.LogError("Top hat snowman prefab missing: run Import Top Hat Snowman.");return;}
+        Instance=this;game=encounter;prefab=Resources.Load<GameObject>("Enemies/TexturedSnowman");
+        if(prefab==null){Debug.LogError("Portal textured snowman prefab missing: run Import Textured Snowman.");return;}
         RebuildPoints();
     }
     void RebuildPoints()
@@ -52,9 +52,9 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
                 bool near=false;foreach(var other in points)if(Vector3.Distance(candidate,other.position)<6)near=true;
                 if(near)continue;position=candidate;found=true;break;
             }
-            if(!found){Debug.LogWarning("No clear top hat spawn patch found for point "+(i+1));break;}
-            var point=new GameObject("Top hat spawn point "+(i+1)).transform;point.SetParent(transform,false);point.position=position;
-            var marker=GameObject.CreatePrimitive(PrimitiveType.Cylinder);marker.name="Amber top hat portal";marker.transform.SetParent(point,false);marker.transform.localScale=new Vector3(2.4f,.035f,2.4f);marker.layer=2;
+            if(!found){Debug.LogWarning("No clear portal spawn patch found for point "+(i+1));break;}
+            var point=new GameObject("Carrot snowman spawn point "+(i+1)).transform;point.SetParent(transform,false);point.position=position;
+            var marker=GameObject.CreatePrimitive(PrimitiveType.Cylinder);marker.name="Amber carrot snowman portal";marker.transform.SetParent(point,false);marker.transform.localScale=new Vector3(2.4f,.035f,2.4f);marker.layer=2;
             Destroy(marker.GetComponent<Collider>());
             if(portalMaterial==null){portalMaterial=new Material(Shader.Find("Universal Render Pipeline/Lit"));portalMaterial.color=new Color(1,.4f,.05f);}
             marker.GetComponent<Renderer>().sharedMaterial=portalMaterial;
@@ -68,7 +68,8 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
         Vector3 p=SnowmanEnemyGame.Ground(points[index].position)+Vector3.up*.12f;
         if(Vector3.Distance(p,game.Player.transform.position)<8||!Clear(p))return false;
         var actor=Instantiate(prefab,p,Quaternion.LookRotation(-Vector3.ProjectOnPlane(p,Vector3.up).normalized),transform);
-        actor.name="Top hat snowman "+(++serial);
+        actor.name="Portal carrot snowman "+(++serial);
+        var input=actor.GetComponent<SnowmanPlayer>();if(input!=null)input.enabled=false;
         var cc=actor.GetComponent<CharacterController>();cc.enabled=true;cc.minMoveDistance=0;
         var enemy=actor.AddComponent<SnowmanEnemy>();enemy.Initialize(game,-1,((serial*307)%500+.5f)/500);
         enemies.Add(enemy);actor.SetActive(true);return true;

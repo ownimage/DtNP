@@ -192,6 +192,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         pressClock=Mathf.Min(pressClock+dt,Mathf.Clamp(game.RespawnSeconds,1,60));
         bool powered=Coal>=CoalPerSnowman&&game.AliveCount<game.PopulationLimit;
         Press.SetPowered(powered);
+        Press.SetProductionProgress(pressClock/Mathf.Clamp(game.RespawnSeconds,1,60));
         if(!powered||pressClock<Mathf.Clamp(game.RespawnSeconds,1,60))return;
         if(game.TryProduce()){Coal-=CoalPerSnowman;SnowmenMade++;pressClock=0;Press.Stamp();}
     }

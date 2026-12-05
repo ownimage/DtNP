@@ -1,0 +1,14 @@
+{
+  "glb_bytes": 12023520,
+  "animation_name": "ProductionCycle",
+  "animation_seconds": 8,
+  "animated_channels": 17,
+  "embedded_images": 2,
+  "nodes": 219,
+  "verified_exported_rod_axle_clearance_m": 0.39499990463256807,
+  "verified_exported_slider_stroke_m": 0.9599999785423279,
+  "max_exported_pin_to_rod_alignment_error_m": 6.570690918010516e-07,
+  "game_body_triangles": 21757,
+  "each_game_hat_triangles": 6274,
+  "checks": "GLB structure, finite accessors, index bounds, embedded resources, exact authored source split, baked animation, rod/axle depth separation"
+}

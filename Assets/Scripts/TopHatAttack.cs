@@ -13,6 +13,8 @@ public sealed class TopHatAttack : MonoBehaviour
     float elapsed;
     SnowmanEnemy enemy;
     const float Squashed=.045f, SquashTime=.25f, GrowTime=.55f, HoldTime=.15f;
+    // Inactive press templates are disabled before their AI is initialized.
+    void Awake(){if(Hat!=null)restScale=Hat.localScale;}
     public void Initialize(SnowmanEnemy actor){enemy=actor;restScale=Hat.localScale;}
     public bool Begin()
     {
