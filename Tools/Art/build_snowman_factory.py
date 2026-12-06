@@ -133,6 +133,7 @@ cyl('Steel ram shaft',(0,0,1.01),.13,.65,steel,ram)
 cyl('Compression platen',(0,0,-.65),.82,3.1,steel,ram)
 box('Ram cross slide',(0,0,1.44),(1.95,.35,.23),red,ram)
 
+hopper_start=len(parts)
 # Left snow hopper: open double-walled bowl, visible snow and brass feed pipe.
 for x in (-3.55,-2.55):box('Hopper support',(x,.5,2.17),(.18,.25,3.7),green)
 lathe('Open snow hopper',(-3.05,.45,3.8),[(0,.27),(.12,.42),(.3,.69),(.65,.98),(1.12,1.12),(1.2,1.12),(1.2,1.02),(.68,.88),(.33,.58),(.15,.25),(0,.27)],cream)
@@ -145,12 +146,17 @@ for i in range(15):
 for i in range(10):
     a=2*pi*i/10;sphere('Hopper rivet',(-3.05+1.07*cos(a),.45+1.07*sin(a),4.75),(.055,.055,.055),brass)
 
+# Move the intact hopper back to clear the upright drive and its upper cover.
+for o in parts[hopper_start:]:
+    o.location.y+=.55
+
 # Wheel lies in the X/Z plane. The crank pin is deliberately eccentric.
-wheel_center=Vector((-3.08,-1.46,2.1));radius=.48;rod_length=1.95
+wheel_center=Vector((-3.08,.25,2.1));radius=.48;rod_length=1.35
+drive_depth=wheel_center.y-.89
 for x in (-3.08,):
-    box('Wheel pedestal',(x,-1.17,1.02),(.45,.65,1.4),green)
-    box('Wheel pedestal foot',(x,-1.17,.51),(1.15,.85,.25),green)
-    cyl('Stationary axle bearing',(x,-1.16,2.1),.24,.9,brass,axis='Y')
+    box('Wheel pedestal',(x,.54,1.02),(.45,.65,1.4),green)
+    box('Wheel pedestal foot',(x,.54,.51),(1.15,.85,.25),green)
+    cyl('Stationary axle bearing',(x,.55,2.1),.24,.9,brass,axis='Y')
 wheel=empty('Flywheel_Axle',wheel_center,root)
 torus('Flywheel red rim',(0,0,0),1.23,.16,red,wheel,'Y')
 torus('Flywheel brass rim',(0,-.12,0),1.23,.045,brass,wheel,'Y')
@@ -161,11 +167,11 @@ for i in range(6):
 pin=cyl('Eccentric crank pin',(.48,-.62,0),.115,1.06,brass,wheel,'Y')
 pin['eccentric_radius_m']=radius
 cyl('Fixed axle cap',tuple(wheel_center+Vector((0,-.33,0))),.18,.14,brass,axis='Y')
-slider=empty('Horizontal_Slider',(-1.1,-2.35,2.1),root)
+slider=empty('Vertical_Slider',(-3.08,drive_depth,3.45),root)
 box('Brass sliding block',(0,0,0),(.4,.28,.4),brass,slider)
-for z in (1.73,2.47):box('Open slider guide jaw',(-.88,-2.15,z),(.7,.65,.13),green)
-for z in (1.85,2.35):rod('Horizontal guide rail',(-1.8,-2.35,z),(-.35,-2.35,z),.055,steel)
-rodpivot=empty('Connecting_Rod_Pivot',(-2.6,-2.35,2.1),root)
+for z in (2.7,4.23):box('Upright guide mounting bracket',(-2.37,-.29,z),(2.05,.3,.16),green)
+for x in (-3.39,-2.77):rod('Vertical guide rail',(x,drive_depth,2.64),(x,drive_depth,4.25),.055,steel)
+rodpivot=empty('Connecting_Rod_Pivot',(-2.6,drive_depth,2.1),root)
 box('Connecting rod beam',(rod_length/2,0,0),(rod_length,.14,.15),brass,rodpivot,.055)
 for x in (0,rod_length):cyl('Rod big end',(x,0,0),.16,.19,brass,rodpivot,'Y')
 
@@ -274,6 +280,34 @@ for x,y,z,sz in [(-1.1,.2,4.02,.3),(.7,.5,4.06,.35),(2.7,.32,4.73,.4),(-3.65,-1.
 spawn=empty('Output_Spawn_Point',(0,-4.05,.32),root)
 spawn['purpose']='Engine spawn marker; demo output is cosmetic, not an enemy.'
 
+# Bolted rear corner wing and upright side drive, based on the approved sketch.
+# Append new geometry so existing source mesh identifiers remain stable.
+box('Rear corner housing',(-2.125,1.1,2.1),(1.15,1.0,3.0),cream,bevel=.12)
+box('Rear corner plinth',(-2.125,1.1,.6),(1.3,1.1,.35),green)
+box('Rear corner cornice',(-2.125,1.1,3.63),(1.3,1.12,.18),red)
+for x in (-2.63,-1.65):
+    box('Corner mounting strap',(x,.57,2.1),(.12,.065,2.8),brass,root,.015)
+    for z in (.85,1.55,2.65,3.35):
+        cyl('Corner fixing bolt',(x,.515,z),.065,.075,brass,axis='Y',verts=6)
+# Slider shaft enters a real open bushing through the side service deck.
+cyl('Upright drive shaft',(0,0,.85),.085,1.6,brass,slider)
+# Four deck pieces leave a square aperture, finished with a hollow round liner.
+for x in (-3.38,-2.29):
+    width=.28 if x<-3 else 1.24
+    box('Side service deck',(x,drive_depth,4.23),(width,.66,.12),green,bevel=.025)
+for y in (drive_depth-.25,drive_depth+.25):
+    box('Bushing deck edge',(-3.08,y,4.23),(.34,.16,.12),green,bevel=.015)
+lathe('Open brass shaft bushing',(-3.08,drive_depth,4.16),[(0,.12),(0,.27),(.14,.27),(.14,.12),(0,.12)],brass)
+# Hollow square cover accepts the moving shaft without a solid cap in its path.
+for x in (-3.27,-2.89):box('Upper drive cover side',(x,drive_depth,5.05),(.12,.48,1.48),green)
+for y in (drive_depth-.19,drive_depth+.19):box('Upper drive cover face',(-3.08,y,5.05),(.28,.1,1.48),green)
+box('Upper drive cover cap',(-3.08,drive_depth,5.83),(.5,.5,.12),red)
+cyl('Upper cover bolt',(-3.08,drive_depth,5.94),.1,.12,brass,verts=6)
+for x in (-3.39,-2.77):
+    for z in (2.7,4.23):
+        box('Rail mounting shoe',(x,-.48,z),(.16,.38,.18),green,bevel=.025)
+        cyl('Rail shoe bolt',(x,-.71,z),.052,.07,brass,axis='Y',verts=6)
+
 # Baked rigid-part animation; no constraints, drivers, bones or external files.
 left=bpy.data.objects['Door_L_Hinge'];right=bpy.data.objects['Door_R_Hinge']
 def smooth(a,b,t):
@@ -283,16 +317,16 @@ for frame in range(1,242):
     t=(frame-1)/30;theta=2*pi*t/2
     wheel.rotation_euler.y=-theta;wheel.keyframe_insert('rotation_euler',frame=frame)
     px=wheel_center.x+radius*cos(theta);pz=wheel_center.z+radius*sin(theta)
-    sx=px+sqrt(rod_length**2-(pz-wheel_center.z)**2)
-    slider.location.x=sx;slider.keyframe_insert('location',frame=frame)
-    rodpivot.location=(px,-2.35,pz);rodpivot.rotation_euler.y=math.atan2(pz-wheel_center.z,sx-px)
+    sz=pz+sqrt(rod_length**2-(px-wheel_center.x)**2)
+    slider.location.z=sz;slider.keyframe_insert('location',frame=frame)
+    rodpivot.location=(px,drive_depth,pz);rodpivot.rotation_euler.y=-math.atan2(sz-pz,wheel_center.x-px)
     rodpivot.keyframe_insert('location',frame=frame);rodpivot.keyframe_insert('rotation_euler',frame=frame)
     end=Vector((px,pz))+Vector((rod_length*cos(rodpivot.rotation_euler.y),-rod_length*sin(rodpivot.rotation_euler.y)))
-    errors.append((end-Vector((sx,wheel_center.z))).length);slide.append(sx)
-    # Rod's thickest section is its .19m big end. Axle cap front is -1.86m.
+    errors.append((end-Vector((wheel_center.x,sz))).length);slide.append(sz)
+    # Rod's thickest section is its .19m big end; compare disjoint depth slabs.
     # These disjoint depth slabs prove clearance even when the rod crosses the
     # axle in a front projection; the eccentric pin also clears the .27m hub.
-    axle_clearances.append((-1.46-.33-.14/2)-(rodpivot.location.y+.19/2))
+    axle_clearances.append((wheel_center.y-.33-.14/2)-(rodpivot.location.y+.19/2))
     # Close, compress twice, reveal, eject and reset behind closed doors.
     opening=smooth(0,1,(t-3.4)/.8) if t<6.6 else smooth(1,0,(t-6.6)/.7)
     left.rotation_euler.z=-opening*1.65;right.rotation_euler.z=opening*1.65
@@ -353,7 +387,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'SnowmanFactory.blend'))
 for f,name in [(142,'SnowmanFactory-preview.png'),(40,'SnowmanFactory-closed.png')]:
     scene.frame_set(f);scene.render.filepath=str(OUT/name);bpy.ops.render.render(write_still=True)
 triangles=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in parts if o.type=='MESH')
-report={'source_snowman_sha256':hashlib.sha256((src/'Rigged_mesh.glb').read_bytes()).hexdigest(),'source_triangles':ni//3,'body_triangles':len(bodyfaces),'hat_triangles':len(hatfaces),'machine_including_demo_and_hat_copies_triangles':triangles,'crank_radius_m':radius,'crank_pin_length_m':1.06,'connecting_rod_length_m':rod_length,'measured_slider_stroke_m':max(slide)-min(slide),'max_linkage_endpoint_error_m':max(errors),'minimum_rod_to_axle_depth_clearance_m':min(axle_clearances),'minimum_eccentric_pin_to_hub_radial_clearance_m':radius-.115-.27,'cycle_seconds':8,'fps':30,'note':'Standalone art asset. No Unity runtime or scenes changed. Source-pose snowman is a rigid demonstration prop, not the gameplay enemy rig.'}
+report={'source_snowman_sha256':hashlib.sha256((src/'Rigged_mesh.glb').read_bytes()).hexdigest(),'source_triangles':ni//3,'body_triangles':len(bodyfaces),'hat_triangles':len(hatfaces),'machine_including_demo_and_hat_copies_triangles':triangles,'crank_radius_m':radius,'crank_pin_length_m':1.06,'connecting_rod_length_m':rod_length,'slider_axis':'vertical','flywheel_rearward_move_m':1.71,'measured_slider_stroke_m':max(slide)-min(slide),'max_linkage_endpoint_error_m':max(errors),'minimum_rod_to_axle_depth_clearance_m':min(axle_clearances),'minimum_eccentric_pin_to_hub_radial_clearance_m':radius-.115-.27,'cycle_seconds':8,'fps':30,'note':'Standalone art asset. No Unity runtime or scenes changed. Source-pose snowman is a rigid demonstration prop, not the gameplay enemy rig.'}
 (OUT/'build-report.json').write_text(json.dumps(report,indent=2))
 assert max(errors)<1e-6 and abs(max(slide)-min(slide)-2*radius)<1e-6
 assert min(axle_clearances)>.09 and radius-.115-.27>.09

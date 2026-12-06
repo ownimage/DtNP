@@ -77,7 +77,8 @@ public static class SnowmanFactoryImport
             // Solid main housing and low foundation; the output conveyor apron stays open.
             var foundation=root.AddComponent<BoxCollider>();foundation.center=new Vector3(0,.16f,-.3f);foundation.size=new Vector3(8.7f,.32f,5.9f);
             var housing=root.AddComponent<BoxCollider>();housing.center=new Vector3(0,2.15f,0);housing.size=new Vector3(3.12f,3.1f,2.65f);
-            var wheel=root.AddComponent<BoxCollider>();wheel.center=new Vector3(-3.08f,2.1f,-1.46f);wheel.size=new Vector3(2.9f,2.85f,.55f);
+            var wheel=root.AddComponent<BoxCollider>();wheel.center=new Vector3(-3.08f,2.1f,.25f);wheel.size=new Vector3(2.9f,2.85f,.55f);
+            var corner=root.AddComponent<BoxCollider>();corner.center=new Vector3(-2.125f,2.1f,1.1f);corner.size=new Vector3(1.15f,3.0f,1.0f);
             clip.SampleAnimation(root,0);
             FactorySurfaceDetails.Build(root);
             PrefabUtility.SaveAsPrefabAsset(root,"Assets/Resources/Buildings/SnowmanFactory.prefab");AssetDatabase.SaveAssets();

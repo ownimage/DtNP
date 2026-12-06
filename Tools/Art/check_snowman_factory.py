@@ -32,9 +32,9 @@ for c in animation['channels']:
     assert abs(times[-1]-times[0]-8)<1e-5
     assert abs(times[0])<1e-6
     tracks[(d['nodes'][c['target']['node']]['name'],c['target']['path'])]=read(sampler['output'])
-for name in ['Flywheel_Axle','Horizontal_Slider','Connecting_Rod_Pivot','Door_L_Hinge','Door_R_Hinge','Press_Ram']:
+for name in ['Flywheel_Axle','Vertical_Slider','Connecting_Rod_Pivot','Door_L_Hinge','Door_R_Hinge','Press_Ram']:
     assert any(n==name for n,p in tracks),name
-rod=tracks['Connecting_Rod_Pivot','translation'];slider=tracks['Horizontal_Slider','translation']
+rod=tracks['Connecting_Rod_Pivot','translation'];slider=tracks['Vertical_Slider','translation']
 wheel=tracks['Flywheel_Axle','rotation']
 pin_errors=[]
 for p,q in zip(rod,wheel):
@@ -46,12 +46,12 @@ assert max(pin_errors)<1e-5
 rod_rotations=tracks['Connecting_Rod_Pivot','rotation'];slider_errors=[]
 for p,q,s in zip(rod,rod_rotations,slider):
     x,y,z,w=q
-    ex=p[0]+1.95*(1-2*(y*y+z*z));ey=p[1]+1.95*2*(x*y+z*w)
+    ex=p[0]+1.35*(1-2*(y*y+z*z));ey=p[1]+1.35*2*(x*y+z*w)
     slider_errors.append(math.hypot(ex-s[0],ey-s[1]))
 assert max(slider_errors)<1e-5
-# Blender X/Y/Z exports to glTF X/Z/-Y. Axle front sits at glTF Z=1.86.
-clearance=min(p[2]-.095-1.86 for p in rod)
-stroke=max(p[0] for p in slider)-min(p[0] for p in slider)
+# Blender X/Y/Z exports to glTF X/Z/-Y; axle cap outer face is Z=0.15.
+clearance=min(p[2]-.095-(-.25+.33+.07) for p in rod)
+stroke=max(p[1] for p in slider)-min(p[1] for p in slider)
 assert clearance>.39 and abs(stroke-.96)<1e-5
 names={n['name']:n for n in d['nodes'] if 'name' in n}
 assert sum(n.get('name')=='Eccentric crank pin' for n in d['nodes'])==1

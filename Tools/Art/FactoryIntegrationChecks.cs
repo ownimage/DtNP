@@ -141,10 +141,60 @@ using UnityEngine.SceneManagement;
             var all=rod.GetComponentsInChildren<Renderer>();float front=all.Max(r=>r.bounds.max.z);
             Check(axle.bounds.min.z-front>.39f,"native rod clears axle "+i);
         }
+        VerifySideDrive(machine);
         machine.SetProduction(.8f,true);machine.Tick(.1f);float pose=machine.PoseTime;game.EnemiesPaused=true;machine.Tick(2);Check(machine.PoseTime==pose,"factory animation pause");game.EnemiesPaused=false;
         Check(Quaternion.Angle(Find(machine.transform,"Door_L_Hinge").localRotation,Quaternion.identity)<.01f,"waiting machine keeps empty chamber closed");
         machine.SetProduction(.3f,true);machine.Tick(.1f);Check(machine.PoseTime!=pose,"factory animation resumes");
         machine.SetProduction(.9f,false);pose=machine.PoseTime;machine.Tick(1);Check(machine.PoseTime==pose,"unpowered mechanism holds");
+    }
+    static void VerifySideDrive(SnowmanFactoryMachine machine)
+    {
+        var slider=Find(machine.transform,"Vertical_Slider");var rod=Find(machine.transform,"Connecting_Rod_Pivot");
+        var shaft=Find(machine.transform,"Upright drive shaft").GetComponent<Renderer>();
+        var bushing=Find(machine.transform,"Open brass shaft bushing").GetComponent<Renderer>();
+        var left=Find(machine.transform,"Door_L_Hinge");var right=Find(machine.transform,"Door_R_Hinge");
+        Check(!machine.GetComponentsInChildren<Transform>().Any(t=>t.name.Contains("Horizontal guide")||t.name=="Horizontal_Slider"),"old horizontal doorway linkage removed");
+        Check(Find(machine.transform,"Rear corner housing")!=null&&machine.GetComponentsInChildren<Transform>().Count(t=>t.name.StartsWith("Corner fixing bolt"))==8,"bolted rear corner wing");
+        string[] driveNames={"Flywheel","Eccentric crank","Fixed axle","Stationary axle","Wheel pedestal","Vertical guide","Upright guide","Brass sliding","Connecting rod","Rod big end","Rear corner","Corner mounting","Corner fixing","Upright drive","Side service","Bushing deck","Open brass","Upper drive","Upper cover","Rail mounting","Rail shoe"};
+        var drive=machine.GetComponentsInChildren<MeshRenderer>().Where(r=>driveNames.Any(n=>r.name.StartsWith(n))).ToArray();
+        var doors=left.GetComponentsInChildren<MeshRenderer>().Concat(right.GetComponentsInChildren<MeshRenderer>()).ToArray();
+        var boxes=new System.Collections.Generic.Dictionary<Renderer,BoxCollider>();
+        try
+        {
+            foreach(var r in drive.Concat(doors))
+            {
+                var box=r.gameObject.AddComponent<BoxCollider>();var b=r.GetComponent<MeshFilter>().sharedMesh.bounds;
+                box.center=b.center;box.size=b.size;box.isTrigger=true;boxes[r]=box;
+            }
+            float low=float.PositiveInfinity,high=float.NegativeInfinity,maxEyeError=0;Vector3 first=Vector3.zero;
+            for(int i=0;i<=120;i++)
+            {
+                machine.Cycle.SampleAnimation(machine.gameObject,i/60f);
+                if(i==0)first=slider.position;
+                Check(Vector2.Distance(new Vector2(first.x,first.z),new Vector2(slider.position.x,slider.position.z))<.0001f,"slider remains vertical "+i);
+                float eyeError=Vector3.Distance(rod.TransformPoint(Vector3.left*1.35f),slider.position);maxEyeError=Mathf.Max(maxEyeError,eyeError);
+                Check(eyeError<.002f,"rod upper eye follows vertical slider between baked keys "+i+" error="+eyeError);
+                Check(shaft.bounds.min.y<bushing.bounds.min.y&&shaft.bounds.max.y>bushing.bounds.max.y,"shaft spans open service-deck bushing "+i);
+                low=Mathf.Min(low,slider.position.y);high=Mathf.Max(high,slider.position.y);
+                for(int a=0;a<=32;a++)
+                {
+                    float angle=a*1.65f*Mathf.Rad2Deg/32;
+                    left.localRotation=Quaternion.Euler(0,angle,0);right.localRotation=Quaternion.Euler(0,-angle,0);
+                    foreach(var door in doors)foreach(var part in drive)
+                    {
+                        if(!door.bounds.Intersects(part.bounds))continue;
+                        Vector3 direction;float distance;
+                        if(Physics.ComputePenetration(boxes[door],door.transform.position,door.transform.rotation,boxes[part],part.transform.position,part.transform.rotation,out direction,out distance)&&distance>.001f)
+                            throw new Exception("FACTORY_CHECK_FAILED: door intersects "+part.name+" crank sample "+i+" door angle "+angle+" depth "+distance);
+                    }
+                }
+            }
+            Check(Mathf.Abs(high-low-.96f)<.001f,"side drive retains 0.96-unit vertical stroke");
+            Debug.Log("SIDE_DRIVE_MAX_INTERPOLATED_EYE_ERROR="+maxEyeError);
+            Check(true,"both complete door sweeps clear side drive at 121 crank poses and 33 door angles");
+            machine.Cycle.SampleAnimation(machine.gameObject,.5f);left.localRotation=Quaternion.Euler(0,1.65f*Mathf.Rad2Deg,0);right.localRotation=Quaternion.Euler(0,-1.65f*Mathf.Rad2Deg,0);Render("-side-drive-open");
+        }
+        finally{foreach(var box in boxes.Values)UnityEngine.Object.DestroyImmediate(box);}
     }
     static void VerifyGates()
     {
