@@ -121,15 +121,17 @@ for side in (-1,1):
 
 # Exposed press gantry. Piston and platen are one animation root.
 for x in (-.83,.83):
-    cyl('Polished press guide',(x,.06,4.62),.105,1.9,steel)
+    cyl('Polished press guide',(x,.06,5.37),.105,3.4,steel)
     cyl('Guide collar',(x,.06,3.93),.17,.2,brass)
-box('Green press crosshead',(0,.06,5.6),(2.18,.63,.36),green)
-for x in (-.82,.82):cyl('Crosshead bolt',(x,.06,5.84),.12,.14,brass)
+box('Green press crosshead',(0,.06,7.1),(2.18,.63,.36),green)
+for x in (-.82,.82):cyl('Crosshead bolt',(x,.06,7.34),.12,.14,brass)
 ram=empty('Press_Ram',(0,.06,4.65),root)
-cyl('Red ram cylinder',(0,0,.22),.23,1.0,red,ram)
-cyl('Steel ram shaft',(0,0,-.49),.13,.65,steel,ram)
-cyl('Compression platen',(0,0,-.88),.82,.16,steel,ram)
-box('Ram cross slide',(0,0,-.06),(1.95,.35,.23),red,ram)
+cyl('Red ram cylinder',(0,0,1.72),.23,1.0,red,ram)
+cyl('Steel ram shaft',(0,0,1.01),.13,.65,steel,ram)
+# At both stroke extremes this long cylinder straddles the cream roof:
+# bottom 1.25..3.25, top 4.35..6.35, roof bounds 3.27..4.23.
+cyl('Compression platen',(0,0,-.65),.82,3.1,steel,ram)
+box('Ram cross slide',(0,0,1.44),(1.95,.35,.23),red,ram)
 
 # Left snow hopper: open double-walled bowl, visible snow and brass feed pipe.
 for x in (-3.55,-2.55):box('Hopper support',(x,.5,2.17),(.18,.25,3.7),green)
@@ -295,8 +297,8 @@ for frame in range(1,242):
     opening=smooth(0,1,(t-3.4)/.8) if t<6.6 else smooth(1,0,(t-6.6)/.7)
     left.rotation_euler.z=-opening*1.65;right.rotation_euler.z=opening*1.65
     for d in (left,right):d.keyframe_insert('rotation_euler',frame=frame)
-    compression=(sin(pi*max(0,min(1,(t-.5)/2.7)))**2)*.44 if t<3.2 else 0
-    ram.location.z=4.65-compression;ram.keyframe_insert('location',frame=frame)
+    lift=smooth(0,.8,t/.8) if t<.8 else smooth(.8,-1.2,(t-.8)/.7) if t<1.5 else smooth(-1.2,.35,(t-1.5)/.7) if t<2.2 else .35 if t<6.1 else smooth(.35,0,(t-6.1)/1.9)
+    ram.location.z=4.65+lift;ram.keyframe_insert('location',frame=frame)
     lever.rotation_euler.x=.28*sin(theta/4);lever.keyframe_insert('rotation_euler',frame=frame)
     for r in rollers:r.rotation_euler.x=theta*1.5;r.keyframe_insert('rotation_euler',frame=frame)
     # The actual hat is separate and seats on the game snowman's head.

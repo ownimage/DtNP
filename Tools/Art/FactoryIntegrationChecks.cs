@@ -116,6 +116,23 @@ using UnityEngine.SceneManagement;
         Check(press.GetComponentsInChildren<Transform>().Count(t=>t.name=="Domed panel rivet")>80,"riveted straps and panel borders authored");
         Check(Mathf.Abs(press.Output.localPosition.z+4.9f)<.001f&&press.Output.parent==press.transform,"fixed south output outside conveyor");
         Check(press.GetComponentsInChildren<Collider>().All(c=>c.enabled),"completed physical collision");
+        var ram=Find(machine.transform,"Press_Ram");
+        var cylinder=Find(machine.transform,"Compression platen").GetComponent<Renderer>();
+        var roof=Find(machine.transform,"Domed pressure vessel roof").GetComponent<Renderer>();
+        var deliveryPose=typeof(SnowmanFactoryMachine).GetMethod("DeliveryPose",BindingFlags.Instance|BindingFlags.NonPublic);
+        float low=float.PositiveInfinity,high=float.NegativeInfinity;
+        for(int i=0;i<=480;i++)
+        {
+            float t=i/60f;
+            machine.Cycle.SampleAnimation(machine.gameObject,t);
+            Check(cylinder.bounds.max.y>roof.bounds.max.y+.1f&&cylinder.bounds.min.y<roof.bounds.min.y-.01f,"baked cylinder spans entire roof "+i);
+            deliveryPose.Invoke(machine,new object[]{t});
+            Check(cylinder.bounds.max.y>roof.bounds.max.y+.1f&&cylinder.bounds.min.y<roof.bounds.min.y-.01f,"live cylinder spans entire roof "+i);
+            low=Mathf.Min(low,ram.localPosition.y);high=Mathf.Max(high,ram.localPosition.y);
+        }
+        Check(Mathf.Abs(high-low-2)<.001f,"two-unit vertical ram throw");
+        deliveryPose.Invoke(machine,new object[]{.8f});Render("-ram-raised");
+        deliveryPose.Invoke(machine,new object[]{1.5f});Render("-ram-lowered");
         var rod=Find(machine.transform,"Connecting_Rod_Pivot");var pin=Find(machine.transform,"Eccentric crank pin");var axle=Find(machine.transform,"Fixed axle cap").GetComponent<Renderer>();
         for(int i=0;i<=60;i++)
         {
@@ -159,7 +176,8 @@ using UnityEngine.SceneManagement;
         RenderSettings.fog=false;ShaderUtil.allowAsyncCompilation=false;
         var rt=new RenderTexture(1100,950,24);cam.targetTexture=rt;for(int k=0;k<10;k++)cam.Render();RenderTexture.active=rt;
         var tex=new Texture2D(1100,950,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,1100,950),0,0);tex.Apply();
-        File.WriteAllBytes("../factory-"+SceneManager.GetActiveScene().name+suffix+".png",tex.EncodeToPNG());RenderTexture.active=null;cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(tex);UnityEngine.Object.DestroyImmediate(rt);
+        Directory.CreateDirectory("Logs/FactoryChecks");
+        File.WriteAllBytes("Logs/FactoryChecks/factory-"+SceneManager.GetActiveScene().name+suffix+".png",tex.EncodeToPNG());RenderTexture.active=null;cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(tex);UnityEngine.Object.DestroyImmediate(rt);
     }
 }
 

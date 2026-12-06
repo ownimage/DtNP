@@ -31,7 +31,7 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
     void DeliveryPose(float t)
     {
         Sample(Mathf.Min(6.1f,t));
-        float lift=t<.8f?Mathf.SmoothStep(0,.55f,t/.8f):t<1.5f?Mathf.SmoothStep(.55f,-1f,(t-.8f)/.7f):Mathf.SmoothStep(-1f,.35f,(t-1.5f)/.7f);
+        float lift=t<.8f?Mathf.SmoothStep(0,.8f,t/.8f):t<1.5f?Mathf.SmoothStep(.8f,-1.2f,(t-.8f)/.7f):Mathf.SmoothStep(-1.2f,.35f,(t-1.5f)/.7f);
         if(ram!=null)ram.localPosition=ramRest+Vector3.up*lift;
         float open=Mathf.SmoothStep(0,1,(t-2.2f)/.8f);
         // Mirrored native glTF hierarchy: local Y rotates the door hinges.
