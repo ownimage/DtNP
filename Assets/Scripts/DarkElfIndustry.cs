@@ -182,7 +182,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var d=Vector3.ProjectOnPlane(point-transform.position,Vector3.up);
         // Put the right-hand axe lane across the target rather than its centre
         // line passing beside the trunk while the torso faces it square-on.
-        float angle=alignTrunk?Mathf.Asin(Mathf.Clamp(.57f*transform.lossyScale.x/Mathf.Max(d.magnitude,.01f),0,.95f))*Mathf.Rad2Deg:25;
+        float angle=alignTrunk?Mathf.Asin(Mathf.Clamp(.46f*transform.lossyScale.x/Mathf.Max(d.magnitude,.01f),0,.95f))*Mathf.Rad2Deg:25;
         if(d.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(d)*Quaternion.Euler(0,-angle,0),360*dt);
     }
     void Animate(){if(animator!=null){animator.SetBool("Working",working);animator.SetFloat("Speed",navigator.Speed);}}

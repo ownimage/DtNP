@@ -67,6 +67,7 @@ public static class EvilDwarfImport
                 renderer.sharedMesh = mesh; renderer.bones = bones; renderer.rootBone = nodes[meshNode].parent;
                 renderer.quality = SkinQuality.Bone4; renderer.updateWhenOffscreen = true;
                 renderer.sharedMaterial = BuildMaterial();
+                EvilDwarfRigRepair.Apply(renderer);
                 // Keep all source transforms/bind matrices intact. Normalize only the wrapper.
                 var baked = new Mesh(); renderer.BakeMesh(baked); baked.RecalculateBounds();
                 Bounds bounds = baked.bounds;
