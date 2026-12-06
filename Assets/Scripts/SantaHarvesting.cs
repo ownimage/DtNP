@@ -37,7 +37,7 @@ public sealed class SantaHarvesting : MonoBehaviour
             }
             if(nearest!=Target)Progress=0;Target=nearest;
         }
-        if(Target==null||!Input.GetKey(KeyCode.R)||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
+        if(Target==null||!NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
         Progress+=Time.deltaTime/ChopSeconds;
         if(Progress>=1){Chop(Target);Progress=0;Target=null;}
     }

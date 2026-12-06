@@ -106,7 +106,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.F2))ShowSettings=!ShowSettings;
+        if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F2))ShowSettings=!ShowSettings;
         if(Player==null||EnemiesPaused)return;
     }
     public void RegisterPress(Transform output) { SpawnPoints=new[]{output}; }

@@ -43,7 +43,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void Update()
     {
-        if(Input.GetKeyDown(KeyCode.M))Visible=!Visible;
+        if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.M))Visible=!Visible;
         if(Time.time<nextRefresh)return;
         nextRefresh=Time.time+.15f;enemies=FindObjectsByType<SnowmanTarget>();EnemyMarkerCount=enemies.Length;
     }

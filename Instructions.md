@@ -2,7 +2,7 @@
 
 ## Starting the game
 
-Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. This project now uses the Input System package exclusively; after updating, allow package installation to finish and restart Unity to activate the new backend. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
 
 ## Controls
 
@@ -16,6 +16,7 @@ Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scen
 | Space | Jump while grounded (hop as the snowman). |
 | Q / E | Rotate the overhead RTS camera left / right. |
 | Mouse wheel over the world | Zoom the orthographic camera in / out. |
+| Alt + middle mouse drag | Orbit horizontally and tilt the camera around its current focus. |
 | Middle mouse drag | Pan to inspect another area. |
 | Home / Follow Santa button | Recenter the camera and resume following Santa. |
 | Follow Evil Dwarf button | Continuously follow the Dark Elf (Evil Dwarf) as he moves and works. |
@@ -39,9 +40,9 @@ All information overlays use a **1920x1080 reference layout** and scale uniforml
 
 ## Camera and minimap
 
-Santa scenes use a high, angled **orthographic RTS camera**. It starts following Santa from above and afar. Zoom changes the visible area rather than widening a perspective lens, so it has no wide-angle distortion. Use the mouse wheel over the world, or the **+ / - buttons and zoom slider** beside the minimap. The default size is 24, adjustable from 10 (closer) to 80 (wider).
+Santa scenes use a high, angled **orthographic RTS camera**. It starts following Santa from above and afar. Zoom changes the visible area rather than widening a perspective lens, so it has no wide-angle distortion. Use the mouse wheel over the world, or the **+ / - buttons and zoom slider** beside the minimap. The default size is 24, adjustable from 2 (close detail) to 80 (wider). Wheel zoom is proportional for finer control close up.
 
-**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. The **Follow Evil Dwarf** button directly below Follow Santa continuously tracks the Dark Elf as he moves and works. The status label shows who is being followed. Panning or clicking the map leaves either follow mode; Home always returns to Santa. The dwarf button is disabled if he is unavailable. Q/E rotate around the current focus. Walking remains relative to the camera's facing direction.
+**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. The **Follow Evil Dwarf** button directly below Follow Santa continuously tracks the Dark Elf as he moves and works. The status label shows who is being followed. Panning or clicking the map leaves either follow mode; Home always returns to Santa. The dwarf button is disabled if he is unavailable. Hold **Alt + middle-drag** over the world to orbit around the current focus: horizontal dragging rotates through 360 degrees and vertical dragging tilts between 20 and 85 degrees. Orbiting retains the current follow target. Q/E also rotate around the current focus. Walking remains relative to the camera's facing direction.
 
 The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **purple** marks the Dark Elf, **red** marks live snowmen and **blue** marks the completed snowman press and **orange** marks top hat spawn portals. Completed bases have a cyan centre. The white outline shows the current camera footprint. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
 

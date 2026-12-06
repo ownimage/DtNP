@@ -53,7 +53,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void Update()
     {
         panel=new Rect(16,NorthPoleGui.Height-318,370,302);
-        if(Input.GetKeyDown(KeyCode.F))
+        if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F))
         {
             var closest=Sites.OrderBy(s=>(s.transform.position-Player.transform.position).sqrMagnitude).First();
             if(closest.CanInteract){Selected=closest;selectedIgloo=0;}

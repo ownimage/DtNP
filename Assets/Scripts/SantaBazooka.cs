@@ -25,7 +25,7 @@ public class SantaBazooka : MonoBehaviour
     void CancelAim(){pendingShot=false;hasAim=false;aimHeld=false;if(pose!=null)pose.ClearAimPoint();}
     Vector3 CursorAim()
     {
-        var camera=Camera.main;var ray=camera.ScreenPointToRay(Input.mousePosition);
+        var camera=Camera.main;var ray=camera.ScreenPointToRay(NorthPoleInput.MousePosition);
         float range=camera.orthographic?camera.farClipPlane:Range;
         Vector3 aim=ray.GetPoint(range);float nearest=float.PositiveInfinity;
         int count=Physics.RaycastNonAlloc(ray,aimHits,range,~(1<<2),QueryTriggerInteraction.Ignore);
@@ -76,12 +76,12 @@ public class SantaBazooka : MonoBehaviour
     }
     void Update()
     {
-        if(Camera.main==null||Time.timeScale==0||muzzle==null||Input.GetKey(KeyCode.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel()){CancelAim();return;}
-        aimHeld=Input.GetMouseButton(0)||Input.GetMouseButton(1);
+        if(Camera.main==null||Time.timeScale==0||muzzle==null||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel()){CancelAim();return;}
+        aimHeld=NorthPoleInput.MouseHeld(0)||NorthPoleInput.MouseHeld(1);
         if(pendingShot&&Time.time>pendingUntil)pendingShot=false;
         if(!aimHeld&&!pendingShot){hasAim=false;if(pose!=null)pose.ClearAimPoint();return;}
         if(aimHeld){aimPoint=CursorAim();hasAim=true;}
-        if(Input.GetMouseButton(0))RequestShot(aimPoint);
+        if(NorthPoleInput.MouseHeld(0))RequestShot(aimPoint);
     }
     void LateUpdate()
     {

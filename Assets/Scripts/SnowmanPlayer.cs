@@ -5,14 +5,14 @@ public class SnowmanPlayer : MonoBehaviour {
  CharacterController controller; float fall; float phase;
  void Awake(){controller=GetComponent<CharacterController>();}
  void Update(){
- float x=Input.GetAxisRaw("Horizontal"),z=Input.GetAxisRaw("Vertical");
+ float x=NorthPoleInput.Movement.x,z=NorthPoleInput.Movement.y;
  var camera=Camera.main;if(camera==null)return;
  Vector3 forward=Vector3.ProjectOnPlane(camera.transform.forward,Vector3.up).normalized;
  Vector3 right=Vector3.ProjectOnPlane(camera.transform.right,Vector3.up).normalized;
  Vector3 direction=Vector3.ClampMagnitude(forward*z+right*x,1);
- float speed=Input.GetKey(KeyCode.LeftShift)?7:4;
+ float speed=NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift)?7:4;
  if(controller.isGrounded && fall<0)fall=-2;
- if(controller.isGrounded && Input.GetKeyDown(KeyCode.Space))fall=6;
+ if(controller.isGrounded && NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Space))fall=6;
  fall+=Physics.gravity.y*Time.deltaTime;
  controller.Move((direction*speed+Vector3.up*fall)*Time.deltaTime);
  if(direction.sqrMagnitude>.01f){transform.rotation=Quaternion.Slerp(transform.rotation,Quaternion.LookRotation(direction),12*Time.deltaTime);phase+=Time.deltaTime*speed*2.5f;}
