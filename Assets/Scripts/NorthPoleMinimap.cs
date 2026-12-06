@@ -16,7 +16,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         {
             // Leave the lower-left construction panel clear at normal Game-view sizes.
             float side=Mathf.Clamp(NorthPoleGui.Height-504,80,220);
-            return new Rect(16,112,side+20,side+76);
+            return new Rect(16,112,side+20,side+92);
         }
     }
     public Rect Map => new Rect(Panel.x+10,Panel.y+28,Panel.width-20,Panel.width-20);
@@ -48,17 +48,33 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         nextRefresh=Time.time+.15f;enemies=FindObjectsByType<SnowmanTarget>();EnemyMarkerCount=enemies.Length;
     }
     static void Fill(Rect rect,Color color){var old=GUI.color;GUI.color=color;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=old;}
-    static void Line(Vector2 a,Vector2 b,Color color)
+    static void Line(Vector2 a,Vector2 b,Color color,float width=1)
     {
         var matrix=GUI.matrix;Vector2 d=b-a;
         GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,a);
-        Fill(new Rect(a.x,a.y,d.magnitude,1),color);GUI.matrix=matrix;
+        Fill(new Rect(a.x,a.y-width*.5f,d.magnitude,width),color);GUI.matrix=matrix;
     }
     Vector2 Pixel(Vector3 point){Vector2 uv=WorldToMap(point);return new Vector2(uv.x*Map.width,uv.y*Map.height);}
     void Marker(Vector3 point,Color color,float size)
     {
         Vector2 p=Pixel(point);Fill(new Rect(p.x-size/2-1,p.y-size/2-1,size+2,size+2),new Color(.035f,.065f,.1f));
         Fill(new Rect(p.x-size/2,p.y-size/2,size,size),color);
+    }
+    public Vector2 CameraMapPosition => WorldToMap(transform.position);
+    public Vector2 CameraMapHeading => new Vector2(transform.forward.x,-transform.forward.z).normalized;
+    void DrawCameraDirection()
+    {
+        Vector2 start=Vector2.Scale(CameraMapPosition,Map.size),direction=CameraMapHeading;
+        if(direction.sqrMagnitude<.001f)return;
+        // Continue beyond the focus, retaining a readable arrow at steep pitch.
+        float length=Mathf.Max(Vector2.Distance(start,Pixel(controller.Focus))+12,24);
+        Vector2 end=start+direction*length,side=new Vector2(-direction.y,direction.x);
+        Color color=new Color(.15f,1,1),shadow=new Color(.02f,.08f,.12f,.95f);
+        Line(start,end,shadow,4);Line(start,end,color,2);
+        Line(end,end-direction*7+side*4,shadow,4);Line(end,end-direction*7-side*4,shadow,4);
+        Line(end,end-direction*7+side*4,color,2);Line(end,end-direction*7-side*4,color,2);
+        Fill(new Rect(start.x-4,start.y-4,8,8),shadow);
+        Fill(new Rect(start.x-2,start.y-2,4,4),color);
     }
     void DrawFootprint()
     {
@@ -98,6 +114,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
             Fill(new Rect(0,u*Map.height,Map.width,1),new Color(.25f,.4f,.48f,.35f));
         }
         DrawFootprint();
+        DrawCameraDirection();
         var game=SnowmanEnemyGame.Instance;
         if(game!=null&&game.SpawnPoints!=null)foreach(var spawn in game.SpawnPoints)if(spawn!=null)Marker(spawn.position,new Color(.1f,.8f,1),3);
         var hats=TopHatSnowmanSpawns.Instance;
@@ -117,6 +134,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         GUI.Label(new Rect(Panel.x+8,Map.yMax+2,Panel.width-16,16),"Green Santa  •  Gold bases",style);
         GUI.Label(new Rect(Panel.x+8,Map.yMax+16,Panel.width-16,16),"Purple elf / Red foes",style);
         GUI.Label(new Rect(Panel.x+8,Map.yMax+30,Panel.width-16,16),"Blue press / Orange portals",style);
+        GUI.Label(new Rect(Panel.x+8,Map.yMax+44,Panel.width-16,16),"Cyan arrow: camera direction",style);
         var e=Event.current;
         if(e.type==EventType.MouseDown&&e.button==0&&Map.Contains(e.mousePosition))
         {

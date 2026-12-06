@@ -6,8 +6,8 @@ source-pose shield UVs by Tools/Art/bake_dark_elf_shield.py (Pillow required).
 Dragon-Wood-Albedo.png is the flat generated input.
 EvilDwarf-ShieldBaseColor.png is the 2048px game-ready character atlas.
 EvilDwarf-ShieldMetallicSmoothness.png makes the wood matte while retaining
-the other surfaces. The UV bake mirrors horizontal sampling to match the
-reference head direction when seen through Unity's front camera convention.
+the other surfaces. The UV bake now uses unmirrored horizontal sampling, reversing the previous
+projection so the dragon faces forwards on the worn shield (2026-12-06).
 Original textures and GLB remain untouched under ../Source.
 Existing mesh, UVs, rig, rim, rivets and central boss remain intact.
 EvilDwarf.mat and EvilDwarfImport select the baked atlas for both prefabs.

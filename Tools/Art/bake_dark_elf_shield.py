@@ -41,7 +41,8 @@ for tid in ids:
             ix,iy=round(sx),round(sy)
             if not (0<=ix<850 and 0<=iy<850 and mask[ix,iy]):continue
             u=(sx-68)/(717-68);v=(sy-57)/(725-57)
-            tx=max(0,min(aw-1,round((1-u)*(aw-1))));ty=max(0,min(ah-1,round(v*(ah-1))))
+            # Forward-facing dragon: reverse the former horizontal projection.
+            tx=max(0,min(aw-1,round(u*(aw-1))));ty=max(0,min(ah-1,round(v*(ah-1))))
             pixels[x,y]=tex[tx,ty]; finish_pixels[x,y]=(0,0,0,38); changed.add((x,y))
 # Fill only unused UV gutters, never another surface's atlas pixels.
 occupied=Image.new('L',atlas.size);od=ImageDraw.Draw(occupied)
