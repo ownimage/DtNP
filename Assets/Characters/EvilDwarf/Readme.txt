@@ -5,8 +5,9 @@ Drag the prefab into a scene to inspect it. The root is grounded, with a
 1.8-unit rest-pose height. Source scale and joint transforms are retained
 inside the Imported rig wrapper.
 
-The supplied 22-joint skeleton, four-weight skinning, UVs and textures are
-preserved. The source contains no animation clips. It has standard Mixamo
+The supplied 22-joint skeleton, four-weight skinning and UVs are
+preserved. Original extracted textures remain untouched under Source; the
+native material uses the shield-only reference-matched atlas described below. The source contains no animation clips. It has standard Mixamo
 limb names but is not a validated Unity Humanoid avatar. Generic animation
 targets its supplied transforms directly. No Animator controller,
 collider, movement, health, enemy AI or scene spawning is assigned yet.
@@ -45,3 +46,15 @@ closely, with a worker-only exception for the selected tree's branch
 collisions, and mines at the stone mine's front / coal mine's east rock bank. Trunks and
 other actors' branch collisions stay solid. Construction retains its wider
 clearance while structures rise and turn.
+
+Shield artwork (2026-12-06):
+The black coiled dragon now matches Raw Images/Evil Dwarf.jpeg more closely:
+clear snarling head, swept spines and curling tail on pale vertical wood.
+Shield/Dragon-Wood-Albedo.png was generated with the built-in image_gen tool.
+Shield/EvilDwarf-ShieldBaseColor.png bakes that art into the supplied UVs.
+Shield/EvilDwarf-ShieldMetallicSmoothness.png gives the painted wood a matte finish.
+The native material and explicit importer use this atlas; both raw and gameplay
+prefabs share it. Geometry, UVs, bones, animations, rim, boss and source bytes
+are retained. Reproduce with python Tools/Art/bake_dark_elf_shield.py (Pillow).
+Calibration and triangle IDs apply only to the replacement source SHA above.
+See Shield/Readme.txt for the exact generation prompt and asset provenance.

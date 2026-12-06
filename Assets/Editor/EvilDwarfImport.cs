@@ -103,8 +103,11 @@ public static class EvilDwarfImport
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null) { material = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(material, path); }
         material.shader = Shader.Find("Universal Render Pipeline/Lit"); material.color = Color.white;
-        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Source + "/EvilDwarf-BaseColor.png"));
-        material.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
+        // Keep the supplied atlas untouched; use the reference-matched shield bake when present.
+        var shieldAtlas = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Shield/EvilDwarf-ShieldBaseColor.png");
+        material.SetTexture("_BaseMap", shieldAtlas != null ? shieldAtlas : AssetDatabase.LoadAssetAtPath<Texture2D>(Source + "/EvilDwarf-BaseColor.png"));
+        var shieldFinish = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Shield/EvilDwarf-ShieldMetallicSmoothness.png");
+        material.SetTexture("_MetallicGlossMap", shieldFinish != null ? shieldFinish : AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
         material.SetFloat("_Metallic", 1); material.SetFloat("_Smoothness", 1);
         material.EnableKeyword("_METALLICSPECGLOSSMAP"); material.enableInstancing = true;
         EditorUtility.SetDirty(material); return material;
