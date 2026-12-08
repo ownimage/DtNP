@@ -123,8 +123,18 @@ for side in (-1,1):
 for x in (-.83,.83):
     cyl('Polished press guide',(x,.06,5.37),.105,3.4,steel)
     cyl('Guide collar',(x,.06,3.93),.17,.2,brass)
-box('Green press crosshead',(0,.06,7.1),(2.18,.63,.36),green)
-for x in (-.82,.82):cyl('Crosshead bolt',(x,.06,7.34),.12,.14,brass)
+crosshead=box('Green press crosshead',(0,.06,7.21),(2.18,.63,.36),green)
+# A true through-bore clears the red .23-radius piston; the raised bridge
+# also clears the wide slide underneath at the top of the stroke.
+bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.27,depth=1,location=crosshead.location)
+cutter=bpy.context.object
+bore=crosshead.modifiers.new('Piston through-bore','BOOLEAN')
+bore.operation='DIFFERENCE';bore.solver='EXACT';bore.object=cutter
+bpy.context.view_layer.objects.active=crosshead
+bpy.ops.object.modifier_move_up(modifier=bore.name)
+bpy.ops.object.modifier_apply(modifier=bore.name)
+bpy.data.objects.remove(cutter,do_unlink=True)
+for x in (-.82,.82):cyl('Crosshead bolt',(x,.06,7.45),.12,.14,brass)
 ram=empty('Press_Ram',(0,.06,4.65),root)
 cyl('Red ram cylinder',(0,0,1.72),.23,1.0,red,ram)
 cyl('Steel ram shaft',(0,0,1.01),.13,.65,steel,ram)
