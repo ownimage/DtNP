@@ -14,6 +14,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     readonly float framingDistance;
     readonly NorthPoleAttackShowreel attack;
     readonly NorthPoleBuildingShowreel building;
+    readonly NorthPoleTreeShowreel tree;
     Vector3 focus;
     Vector2 lastMouse;
     float yaw, pitch, zoom;
@@ -22,9 +23,9 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null)
     {
-        string subject = (buildingPrefab ?? attacker)?.name ?? actor.name;
+        string subject = treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
         stage = new GameObject(subject + " showreel set");
         stage.transform.position = new Vector3(2000 + slot * 160, 0, 0);
 
@@ -33,6 +34,11 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         {
             building = new NorthPoleBuildingShowreel(buildingPrefab, stage.transform);
             bounds = building.Bounds;
+        }
+        else if (treeShowreel)
+        {
+            tree = new NorthPoleTreeShowreel(stage.transform, pine, actor, dwarf, CopyMeshes);
+            bounds = tree.Bounds;
         }
         else
         {
@@ -166,12 +172,14 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         ResetView();
         attack?.Begin();
         building?.Restart();
+        tree?.Restart();
         camera.enabled = true;
     }
 
     public void Close()
     {
         attack?.Reset();
+        tree?.Restart();
         if (building != null)
         {
             if (portraitReady) building.Hide();
@@ -200,13 +208,24 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * Distance, rotation);
     }
 
-    public bool CanRestart => building != null;
-    public void Restart() => building?.Restart();
+    public bool CanRestart => building != null || tree != null;
+    public bool IsTreeShowreel => tree != null;
+    public bool UsesDwarf => tree != null && tree.UsesDwarf;
+    public bool CanUseDwarf => tree != null && tree.CanUseDwarf;
+
+    public void SelectTreeCutter(bool evilDwarf) => tree?.SelectCutter(evilDwarf);
+
+    public void Restart()
+    {
+        building?.Restart();
+        tree?.Restart();
+    }
 
     public void UpdateView()
     {
         attack?.Advance(Time.unscaledDeltaTime);
         building?.Advance(Time.unscaledDeltaTime);
+        tree?.Advance(Time.unscaledDeltaTime);
         if (NorthPoleInput.Pressed(Key.Home)) focus = center;
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
@@ -250,6 +269,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         stage.SetActive(false);
         Object.Destroy(stage);
         Object.Destroy(portrait);
+        tree?.Dispose();
         foreach (var mesh in bakedMeshes) Object.Destroy(mesh);
     }
 }

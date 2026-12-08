@@ -11,13 +11,15 @@ public sealed class NorthPoleShowreels : IDisposable
         public readonly Func<Transform> Actor;
         public readonly string AttackerResource;
         public readonly string BuildingResource;
+        public readonly bool IsTreeShowreel;
         public NorthPoleCharacterViewer Viewer;
 
-        public Tile(string name, Func<Transform> actor, string attackerResource = null)
+        public Tile(string name, Func<Transform> actor, string attackerResource = null, bool treeShowreel = false)
         {
             Name = name;
             Actor = actor;
             AttackerResource = attackerResource;
+            IsTreeShowreel = treeShowreel;
         }
 
         public Tile(string name, string buildingResource)
@@ -30,6 +32,7 @@ public sealed class NorthPoleShowreels : IDisposable
     readonly Tile[] tiles;
     Tile requested, current;
     bool prepared, restartRequested;
+    bool? requestedDwarf;
     Vector2 scroll;
 
     public NorthPoleShowreels(SantaPlayer santa)
@@ -42,7 +45,8 @@ public sealed class NorthPoleShowreels : IDisposable
             new Tile("Top Hat Snowman", () => santa.transform, "Enemies/TopHatSnowman"),
             new Tile("Coal Mine", "Buildings/CoalMine"),
             new Tile("Stone Mine", "Buildings/StoneMine"),
-            new Tile("Snow Press", "Buildings/SnowmanFactory")
+            new Tile("Snow Press", "Buildings/SnowmanFactory"),
+            new Tile("Tree Harvesting", () => santa.transform, treeShowreel: true)
         };
     }
 
@@ -64,6 +68,11 @@ public sealed class NorthPoleShowreels : IDisposable
             current?.Viewer.Restart();
             restartRequested = false;
         }
+        if (requestedDwarf.HasValue)
+        {
+            current?.Viewer.SelectTreeCutter(requestedDwarf.Value);
+            requestedDwarf = null;
+        }
         current?.Viewer.UpdateView();
     }
 
@@ -75,7 +84,8 @@ public sealed class NorthPoleShowreels : IDisposable
         Material snow = null;
         foreach (var root in tiles[0].Actor().gameObject.scene.GetRootGameObjects())
         {
-            if (pine == null && (root.name == "Snow Pine" || root.name.StartsWith("SnowPine")))
+            if (pine == null && root.activeInHierarchy && (root.name == "Snow Pine" || root.name.StartsWith("SnowPine")) &&
+                (!root.TryGetComponent<HarvestableTree>(out var harvestable) || harvestable.CanHarvest))
                 pine = root.transform;
             if (root.name == "Snowfield" && root.TryGetComponent<Renderer>(out var ground))
                 snow = ground.sharedMaterial;
@@ -92,6 +102,18 @@ public sealed class NorthPoleShowreels : IDisposable
             }
             var actor = tiles[i].Actor();
             if (actor == null) continue;
+            if (tiles[i].IsTreeShowreel)
+            {
+                if (pine == null)
+                {
+                    Debug.LogError("Tree showreel could not find the scene pine.");
+                    continue;
+                }
+                var dwarf = DarkElfIndustry.Instance;
+                tiles[i].Viewer = new NorthPoleCharacterViewer(actor, pine, snow, i,
+                    treeShowreel: true, dwarf: dwarf == null ? null : dwarf.transform);
+                continue;
+            }
             GameObject attacker = null;
             if (tiles[i].AttackerResource != null)
             {
@@ -115,7 +137,18 @@ public sealed class NorthPoleShowreels : IDisposable
         var title = new GUIStyle(GUI.skin.label) { fontSize = 27, fontStyle = FontStyle.Bold };
         if (GUI.Button(new Rect(20, 16, 184, 44), "Back to showreels", navigation)) requested = null;
         GUI.Label(new Rect(226, 14, 245, 48), current.Name, title);
-        if (current.Viewer.CanRestart && GUI.Button(new Rect(475, 16, 122, 44), "Restart", navigation))
+        float restartX = 475;
+        if (current.Viewer.IsTreeShowreel)
+        {
+            bool dwarf = current.Viewer.UsesDwarf;
+            if (GUI.Toggle(new Rect(475, 16, 98, 44), !dwarf, "Santa", navigation) && dwarf)
+                requestedDwarf = false;
+            if (current.Viewer.CanUseDwarf &&
+                GUI.Toggle(new Rect(580, 16, 132, 44), dwarf, "Evil Dwarf", navigation) && !dwarf)
+                requestedDwarf = true;
+            restartX = 724;
+        }
+        if (current.Viewer.CanRestart && GUI.Button(new Rect(restartX, 16, 122, 44), "Restart", navigation))
             restartRequested = true;
         GUI.Label(new Rect(20, 61, NorthPoleGui.Width - 40, 24),
             "Middle drag: pan    Alt + middle drag: orbit    Wheel: zoom    Q / E: rotate    Home: recenter",

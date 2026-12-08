@@ -13,11 +13,13 @@ Click **Exit to home page** beside the controls summary in either Santa scene. T
 | Continue level | Resume the current level from where you left off. |
 | Restart level | Start the current scene again, resetting progress and session settings. |
 | Exit to Windows | Close the standalone game or stop Play mode in Unity. |
-| Showreels | Browse characters, the Coal Mine, the Stone Mine and the Snow Press. Click a tile to open its snowy 3D viewer. |
+| Showreels | Browse characters, the Coal Mine, the Stone Mine, the Snow Press and Tree Harvesting. Click a tile to open its snowy 3D viewer. |
 
 In the viewer, **middle-drag** to pan, **Alt + middle-drag** to orbit, **scroll** to zoom, **Q / E** to rotate and **Home** to recenter on the figure. Click **Back to showreels** to return to the tiles, then **Back to home** to leave the gallery. The snowmen start about seven metres from Santa and repeat their attacks automatically. Snowman fires its carrot nose, and Top Hat Snowman grows a second hat and launches it. Santa recoils on impact. The level stays paused throughout.
 
 The **Coal Mine** and **Stone Mine** rise over eight seconds. The **Snow Press** rises over twelve seconds, then repeatedly produces Top Hat Snowmen that walk out of the factory. Click **Restart** in any of these three viewers to replay construction from the beginning.
+
+In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected character chops the pine and waits while it regrows, then repeats. Use **Restart** to replay the cycle from a standing tree.
 
 ## Controls
 
