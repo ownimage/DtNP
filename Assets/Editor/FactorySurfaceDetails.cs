@@ -42,8 +42,10 @@ public static class FactorySurfaceDetails
         // These positions use the native reflected model coordinates (+Z front).
         foreach(float y in new[]{.6f,3.43f})
         {
-            Band(facing,new Vector3(0,y,1.32f),new Vector3(3.1f,.12f,.055f),brass);
-            for(int i=0;i<17;i++)Rivet(facing,new Vector3(-1.43f+i*.179f,y,1.36f),.046f,brass,rivet,true);
+            // Set the upper strap behind the door leaves' closed back face.
+            float depth=y>3f?1.10f:1.32f;
+            Band(facing,new Vector3(0,y,depth),new Vector3(3.1f,.12f,.055f),brass);
+            for(int i=0;i<17;i++)Rivet(facing,new Vector3(-1.43f+i*.179f,y,depth+.04f),.046f,brass,rivet,true);
         }
         for(int side=-1;side<=1;side+=2)
         {
