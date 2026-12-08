@@ -13,6 +13,10 @@ public sealed class CoalMineWheel : MonoBehaviour
     {
         if(structure==null||!structure.Complete||Wheel==null)return;
         if(SnowmanEnemyGame.Instance!=null&&SnowmanEnemyGame.Instance.EnemiesPaused)return;
-        Wheel.Rotate(Axis,DegreesPerSecond*Mathf.Max(0,seconds),Space.Self);
+        Rotate(seconds);
+    }
+    internal void Rotate(float seconds)
+    {
+        if(Wheel!=null)Wheel.Rotate(Axis,DegreesPerSecond*Mathf.Max(0,seconds),Space.Self);
     }
 }

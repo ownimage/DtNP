@@ -13,6 +13,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     readonly Vector3 center;
     readonly float framingDistance;
     readonly NorthPoleAttackShowreel attack;
+    readonly NorthPoleBuildingShowreel building;
     Vector3 focus;
     Vector2 lastMouse;
     float yaw, pitch, zoom;
@@ -21,24 +22,33 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null)
     {
-        string subject = attacker == null ? actor.name : attacker.name;
+        string subject = (buildingPrefab ?? attacker)?.name ?? actor.name;
         stage = new GameObject(subject + " showreel set");
         stage.transform.position = new Vector3(2000 + slot * 160, 0, 0);
 
-        var figure = new GameObject("Character").transform;
-        figure.SetParent(stage.transform, false);
-        Bounds bounds = CopyMeshes(actor, figure, true);
-        figure.localPosition = Vector3.down * (bounds.min.y - stage.transform.position.y);
-        bounds.center += figure.localPosition;
-        if (attacker != null)
+        Bounds bounds;
+        if (buildingPrefab != null)
         {
-            figure.localPosition += Vector3.right * (NorthPoleAttackShowreel.Separation * .5f);
-            figure.localRotation = Quaternion.LookRotation(Vector3.left);
-            bounds = new Bounds(stage.transform.position + Vector3.up * 1.35f,
-                new Vector3(NorthPoleAttackShowreel.Separation + 2.5f, 2.7f, 1.8f));
-            attack = new NorthPoleAttackShowreel(attacker, stage.transform, figure);
+            building = new NorthPoleBuildingShowreel(buildingPrefab, stage.transform);
+            bounds = building.Bounds;
+        }
+        else
+        {
+            var figure = new GameObject("Character").transform;
+            figure.SetParent(stage.transform, false);
+            bounds = CopyMeshes(actor, figure, true);
+            figure.localPosition = Vector3.down * (bounds.min.y - stage.transform.position.y);
+            bounds.center += figure.localPosition;
+            if (attacker != null)
+            {
+                figure.localPosition += Vector3.right * (NorthPoleAttackShowreel.Separation * .5f);
+                figure.localRotation = Quaternion.LookRotation(Vector3.left);
+                bounds = new Bounds(stage.transform.position + Vector3.up * 1.35f,
+                    new Vector3(NorthPoleAttackShowreel.Separation + 2.5f, 2.7f, 1.8f));
+                attack = new NorthPoleAttackShowreel(attacker, stage.transform, figure);
+            }
         }
         center = bounds.center;
         framingDistance = Mathf.Max(2, bounds.extents.magnitude / Mathf.Sin(20 * Mathf.Deg2Rad) * 1.08f);
@@ -155,12 +165,18 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.ResetAspect();
         ResetView();
         attack?.Begin();
+        building?.Restart();
         camera.enabled = true;
     }
 
     public void Close()
     {
         attack?.Reset();
+        if (building != null)
+        {
+            if (portraitReady) building.Hide();
+            else building.RestorePortrait();
+        }
         camera.enabled = !portraitReady;
         camera.targetTexture = portrait;
         ResetView();
@@ -169,8 +185,8 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     void ResetView()
     {
         focus = center;
-        yaw = attack == null ? 18 : 7;
-        pitch = 10;
+        yaw = building != null ? 145 : attack == null ? 18 : 7;
+        pitch = building != null ? 22 : 10;
         zoom = 1;
         dragging = false;
         PositionCamera();
@@ -184,9 +200,13 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * Distance, rotation);
     }
 
+    public bool CanRestart => building != null;
+    public void Restart() => building?.Restart();
+
     public void UpdateView()
     {
         attack?.Advance(Time.unscaledDeltaTime);
+        building?.Advance(Time.unscaledDeltaTime);
         if (NorthPoleInput.Pressed(Key.Home)) focus = center;
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
@@ -217,7 +237,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
                 Ray from = camera.ScreenPointToRay(midpoint);
                 Ray to = camera.ScreenPointToRay(midpoint + delta);
                 if (plane.Raycast(from, out float a) && plane.Raycast(to, out float b))
-                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, attack == null ? 2.5f : 5.5f);
+                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, building != null ? 8f : attack == null ? 2.5f : 5.5f);
             }
         }
         lastMouse = mouse;
