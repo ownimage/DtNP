@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.InputSystem;
 
-// A render-only set outside the gameplay camera's range. No actors or colliders run here.
+// A standalone set outside the gameplay camera's range.
 internal sealed class NorthPoleCharacterViewer : System.IDisposable
 {
     readonly GameObject stage;
@@ -12,6 +12,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     readonly RenderTexture portrait;
     readonly Vector3 center;
     readonly float framingDistance;
+    readonly NorthPoleAttackShowreel attack;
     Vector3 focus;
     Vector2 lastMouse;
     float yaw, pitch, zoom;
@@ -20,16 +21,26 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null)
     {
-        stage = new GameObject(actor.name + " showreel set");
+        string subject = attacker == null ? actor.name : attacker.name;
+        stage = new GameObject(subject + " showreel set");
         stage.transform.position = new Vector3(2000 + slot * 160, 0, 0);
 
         var figure = new GameObject("Character").transform;
         figure.SetParent(stage.transform, false);
         Bounds bounds = CopyMeshes(actor, figure, true);
         figure.localPosition = Vector3.down * (bounds.min.y - stage.transform.position.y);
-        center = bounds.center + figure.localPosition;
+        bounds.center += figure.localPosition;
+        if (attacker != null)
+        {
+            figure.localPosition += Vector3.right * (NorthPoleAttackShowreel.Separation * .5f);
+            figure.localRotation = Quaternion.LookRotation(Vector3.left);
+            bounds = new Bounds(stage.transform.position + Vector3.up * 1.35f,
+                new Vector3(NorthPoleAttackShowreel.Separation + 2.5f, 2.7f, 1.8f));
+            attack = new NorthPoleAttackShowreel(attacker, stage.transform, figure);
+        }
+        center = bounds.center;
         framingDistance = Mathf.Max(2, bounds.extents.magnitude / Mathf.Sin(20 * Mathf.Deg2Rad) * 1.08f);
 
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -66,7 +77,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.depth = 20;
         camera.allowHDR = false;
         camera.useOcclusionCulling = false;
-        portrait = new RenderTexture(480, 360, 24) { name = actor.name + " showreel portrait" };
+        portrait = new RenderTexture(480, 360, 24) { name = subject + " showreel portrait" };
         camera.targetTexture = portrait;
         ResetView();
         RenderPipelineManager.endCameraRendering += PortraitRendered;
@@ -143,11 +154,13 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.targetTexture = null;
         camera.ResetAspect();
         ResetView();
+        attack?.Begin();
         camera.enabled = true;
     }
 
     public void Close()
     {
+        attack?.Reset();
         camera.enabled = !portraitReady;
         camera.targetTexture = portrait;
         ResetView();
@@ -156,7 +169,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     void ResetView()
     {
         focus = center;
-        yaw = 18;
+        yaw = attack == null ? 18 : 7;
         pitch = 10;
         zoom = 1;
         dragging = false;
@@ -173,6 +186,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public void UpdateView()
     {
+        attack?.Advance(Time.unscaledDeltaTime);
         if (NorthPoleInput.Pressed(Key.Home)) focus = center;
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
@@ -203,7 +217,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
                 Ray from = camera.ScreenPointToRay(midpoint);
                 Ray to = camera.ScreenPointToRay(midpoint + delta);
                 if (plane.Raycast(from, out float a) && plane.Raycast(to, out float b))
-                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, 2.5f);
+                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, attack == null ? 2.5f : 5.5f);
             }
         }
         lastMouse = mouse;

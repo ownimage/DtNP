@@ -9,12 +9,14 @@ public sealed class NorthPoleShowreels : IDisposable
     {
         public readonly string Name;
         public readonly Func<Transform> Actor;
+        public readonly string AttackerResource;
         public NorthPoleCharacterViewer Viewer;
 
-        public Tile(string name, Func<Transform> actor)
+        public Tile(string name, Func<Transform> actor, string attackerResource = null)
         {
             Name = name;
             Actor = actor;
+            AttackerResource = attackerResource;
         }
     }
 
@@ -28,7 +30,9 @@ public sealed class NorthPoleShowreels : IDisposable
         tiles = new[]
         {
             new Tile("Santa", () => santa.transform),
-            new Tile("Evil Dwarf", () => DarkElfIndustry.Instance == null ? null : DarkElfIndustry.Instance.transform)
+            new Tile("Evil Dwarf", () => DarkElfIndustry.Instance == null ? null : DarkElfIndustry.Instance.transform),
+            new Tile("Snowman", () => santa.transform, "Enemies/TexturedSnowman"),
+            new Tile("Top Hat Snowman", () => santa.transform, "Enemies/TopHatSnowman")
         };
     }
 
@@ -64,7 +68,18 @@ public sealed class NorthPoleShowreels : IDisposable
         for (int i = 0; i < tiles.Length; i++)
         {
             var actor = tiles[i].Actor();
-            if (actor != null) tiles[i].Viewer = new NorthPoleCharacterViewer(actor, pine, snow, i);
+            if (actor == null) continue;
+            GameObject attacker = null;
+            if (tiles[i].AttackerResource != null)
+            {
+                attacker = Resources.Load<GameObject>(tiles[i].AttackerResource);
+                if (attacker == null)
+                {
+                    Debug.LogError("Showreel prefab missing: " + tiles[i].AttackerResource);
+                    continue;
+                }
+            }
+            tiles[i].Viewer = new NorthPoleCharacterViewer(actor, pine, snow, i, attacker);
         }
     }
 
