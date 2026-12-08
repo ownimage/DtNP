@@ -63,6 +63,7 @@ public sealed class HarvestableTree : MonoBehaviour
     void SetVisuals(bool show){for(int i=0;i<visuals.Length;i++)visuals[i].enabled=show&&visible[i];}
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(State==TreeState.Falling)
         {
             float t=Mathf.Clamp01((Time.time-animationAt)/.65f);

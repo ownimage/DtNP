@@ -56,6 +56,6 @@ public sealed class TopHatAttack : MonoBehaviour
         if(ExtraHat!=null)Destroy(ExtraHat.gameObject);
         ExtraHat=null;Attacking=false;elapsed=0;
     }
-    void Update(){Advance(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Advance(Time.deltaTime);}
     void OnDisable(){if(Hat!=null)ResetPose();}
 }

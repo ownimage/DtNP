@@ -29,6 +29,7 @@ public sealed class ElfBuilder : MonoBehaviour
     }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         Vector3 delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);
         float speed=0;
         if(hasDestination)

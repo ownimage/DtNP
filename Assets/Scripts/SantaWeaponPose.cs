@@ -36,7 +36,7 @@ public sealed class SantaWeaponPose : MonoBehaviour
 
     public void SetAimPoint(Vector3 point, bool turnHead = true) { aimPoint = point; hasAim = true; lookAtAim = turnHead; }
     public void ClearAimPoint() { hasAim = false; lookAtAim = false; }
-    void LateUpdate() { ApplyPose(); }
+    void LateUpdate() { if (!NorthPoleHome.IsPaused) ApplyPose(); }
 
     public void ApplyPose()
     {

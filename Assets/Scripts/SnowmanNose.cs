@@ -24,5 +24,5 @@ public sealed class SnowmanNose : MonoBehaviour
         if(spinning)transform.Rotate(Vector3.up,900*deltaTime,Space.Self);
         transform.position+=direction*distance;life+=deltaTime;if(life>=4)Destroy(gameObject);
     }
-    void Update(){Advance(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Advance(Time.deltaTime);}
 }

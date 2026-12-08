@@ -43,6 +43,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.M))Visible=!Visible;
         if(Time.time<nextRefresh)return;
         nextRefresh=Time.time+.15f;enemies=FindObjectsByType<SnowmanTarget>();EnemyMarkerCount=enemies.Length;
@@ -129,6 +130,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(controller==null||terrain==null)return;
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));

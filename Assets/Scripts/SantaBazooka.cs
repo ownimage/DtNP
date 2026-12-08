@@ -76,6 +76,7 @@ public class SantaBazooka : MonoBehaviour
     }
     void Update()
     {
+        if(NorthPoleHome.IsPaused)return;
         if(Camera.main==null||Time.timeScale==0||muzzle==null||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel()){CancelAim();return;}
         aimHeld=NorthPoleInput.MouseHeld(0)||NorthPoleInput.MouseHeld(1);
         if(pendingShot&&Time.time>pendingUntil)pendingShot=false;
@@ -85,13 +86,14 @@ public class SantaBazooka : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(!hasAim||muzzle==null)return;
+        if(NorthPoleHome.IsPaused||!hasAim||muzzle==null)return;
         // The RTS camera moves in LateUpdate; use its finished pose for aiming.
         if(aimHeld&&Camera.main!=null)aimPoint=CursorAim();
         AimAt(aimPoint,Time.deltaTime);TryFire();
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");
         GUI.Label(new Rect(20,78,650,24),"Left mouse: fire • Right mouse: aim • Movement controls facing while walking");

@@ -65,6 +65,7 @@ public sealed class SnowmanEnemy : MonoBehaviour
     public void HatLaunched(){nextShot=Time.time+2.8f;ShotsFired++;}
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(FactoryExiting||Game==null||Game.Player==null||Game.EnemiesPaused)return;
         if(hatAttack==null&&nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();

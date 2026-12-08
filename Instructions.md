@@ -2,7 +2,20 @@
 
 ## Starting the game
 
-Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. This project now uses the Input System package exclusively; after updating, allow package installation to finish and restart Unity to activate the new backend. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Updated: 2026-12-08. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Both Santa scenes start on the home page with the level paused. Choose **Continue level** to begin or **Restart level** to start a fresh run. Stop and restart Play after changing runtime gameplay scripts. This project now uses the Input System package exclusively; after updating, allow package installation to finish and restart Unity to activate the new backend. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+
+## Home and showreels
+
+Click **Exit to home page** beside the controls summary in either Santa scene. The level and its audio pause while you browse.
+
+| Button | Action |
+| --- | --- |
+| Continue level | Resume the current level from where you left off. |
+| Restart level | Start the current scene again, resetting progress and session settings. |
+| Exit to Windows | Close the standalone game or stop Play mode in Unity. |
+| Showreels | Browse the Santa and Evil Dwarf portraits. Click either tile to open its snowy 3D viewer. |
+
+In the viewer, **middle-drag** to pan, **Alt + middle-drag** to orbit, **scroll** to zoom, **Q / E** to rotate and **Home** to recenter on the figure. Click **Back to showreels** to return to the tiles, then **Back to home** to leave the gallery. The level stays paused throughout.
 
 ## Controls
 

@@ -1,6 +1,6 @@
 # Defend the North Pole â€” project handoff
 
-Updated: 2026-12-06. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Earlier dated validation describes the implementation at that time; the Dark Elf opening below supersedes initial enemy populations and free respawning in those historical checks. Historical implementation results are identified below; newer verification results are recorded in their dated feature sections.
+Updated: 2026-12-08. This records the work completed in the original development chat and guidance for continuing it. The project inventory and settings were checked when this file was written. Earlier dated validation describes the implementation at that time; the Dark Elf opening below supersedes initial enemy populations and free respawning in those historical checks. Historical implementation results are identified below; newer verification results are recorded in their dated feature sections.
 
 ## Project intent and working agreement
 
@@ -19,6 +19,12 @@ Updated: 2026-12-06. This records the work completed in the original development
 - Keep root `Instructions.md` current in the same change whenever player controls, UI labels, scene startup, construction prerequisites/times/limits or other player-visible behaviour changes. It is the complete player guide; check actual scripts and gameplay rather than copying old handoff claims.
 - Keep `Assets/BaseBuilding/How to play.txt` consistent with the construction guide when those rules change.
 - Clearly distinguish fresh verification from historical results and untested changes. Document limitations honestly; do not report planned features or source-only edits as verified gameplay.
+
+## Home and showreels (2026-12-08)
+
+- Both Santa scenes open on the home page with gameplay and audio paused. **Exit to home page** returns there during play. **Continue level** resumes the same session. **Restart level** reloads the current scene and enters a fresh run immediately, resetting progress and session settings. **Exit to Windows** closes the standalone player and stops Play mode in Unity.
+- **Showreels** opens a scrollable tile grid with Santa and Evil Dwarf. Both tiles render through standard URP cameras on isolated snowy sets. Clicking a tile opens its set full-screen with one character in the pose captured when the gallery first opened and snow pines around the clearing. Middle drag pans, Alt + middle drag orbits, the wheel zooms, Q / E rotate and Home recenters on the figure. Keyboard rotation uses unscaled time while gameplay is paused. **Back to showreels** returns to the grid. **Back to home** returns to the home menu. The level stays paused throughout.
+- Fresh verification: the game scripts compiled with Unity 6000.6.8f1 Roslyn against the Editor and Windows player references, and the Editor-only assembly compiled against the updated game assembly. The Windows x64 build was attempted from a local scratch project using cached packages. Unity Licensing refused the local connection and timed out before the player build. The home startup, portraits and viewer controls remain unverified in Play mode.
 
 ## Portal health and 1080p overlay coordinates (2026-12-05)
 
@@ -107,7 +113,7 @@ Updated: 2026-12-06. This records the work completed in the original development
 
 Open `SantaExploration` or `NorthPoleBaseBuilding`, allow imports/compilation to finish, then press Play. Many gameplay objects are created at runtime and will not all appear in the edit-time Hierarchy.
 
-**Build startup:** checked on 2026-12-03: `ProjectSettings/EditorBuildSettings.asset` enables `SantaExploration.unity` (GUID `a8e03e5f3de228b4b9defc1e5a325439`). This replaces the older recorded snowman-only build list. Existing standalone executables still require rebuilding to include new features.
+**Build startup:** `ProjectSettings/EditorBuildSettings.asset` enables `SantaExploration.unity` (GUID `a8e03e5f3de228b4b9defc1e5a325439`). The scene initializes its home page before the first gameplay frame. Both Santa scenes do this when opened in Unity Play mode.
 
 After script or runtime-spawning changes, stop and restart Play mode to recreate gameplay objects cleanly.
 

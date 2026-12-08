@@ -26,6 +26,7 @@ public sealed class SantaHarvesting : MonoBehaviour
     public bool Chop(HarvestableTree tree) => CanReach(tree)&&tree.Fell(inventory,transform.position);
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(Time.time>=nextSearch||(Target!=null&&!CanReach(Target)))
         {
             nextSearch=Time.time+.25f;HarvestableTree nearest=null;float best=Reach*Reach;
@@ -43,6 +44,7 @@ public sealed class SantaHarvesting : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Target==null||!Target.CanHarvest)return;
         float x=NorthPoleGui.Width/2-150,y=NorthPoleGui.Height-80;

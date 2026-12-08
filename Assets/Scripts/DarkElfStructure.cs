@@ -126,6 +126,7 @@ public sealed class DarkElfStructure : MonoBehaviour
     public void Stamp(){stamp=1;if(factory!=null)factory.Produced();}
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(factory!=null||!Complete||Type!=Kind.SnowmanPress||SnowmanEnemyGame.Instance==null||SnowmanEnemyGame.Instance.EnemiesPaused)return;
         if(!powered)return;
         phase+=Time.deltaTime;stamp=Mathf.Max(0,stamp-Time.deltaTime);
@@ -141,6 +142,7 @@ public sealed class DarkElfStructure : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Camera.main==null)return;var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:emergence!=null?4.7f:4));
         if(p.z<0||p.x<0||p.x>NorthPoleGui.Width||p.y<0||p.y>NorthPoleGui.Height)return;

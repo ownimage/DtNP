@@ -130,6 +130,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Camera.main==null)return;Vector3 p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*.6f);
         if(p.z<0||Vector3.Distance(Camera.main.transform.position,transform.position)>45)return;

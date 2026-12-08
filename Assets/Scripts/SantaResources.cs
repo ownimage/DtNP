@@ -23,6 +23,7 @@ public sealed class SantaResources : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         GUI.Box(Panel,"SANTA'S RESOURCES");
         GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+Wood);

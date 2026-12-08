@@ -86,6 +86,6 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
             if(TrySpawnAt(i))clocks[i]=0;
         }
     }
-    void Update(){Tick(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     void OnDestroy(){if(Instance==this)Instance=null;if(portalMaterial!=null)Destroy(portalMaterial);}
 }

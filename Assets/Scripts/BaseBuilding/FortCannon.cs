@@ -11,6 +11,7 @@ public sealed class FortCannon : MonoBehaviour
     public void Activate() { Operational=true; }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(!Operational)return;
         if(Time.time>=nextSearch)
         {

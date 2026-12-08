@@ -1,0 +1,122 @@
+using System;
+using UnityEngine;
+
+public sealed class NorthPoleShowreels : IDisposable
+{
+    internal const float ToolbarHeight = 88;
+
+    sealed class Tile
+    {
+        public readonly string Name;
+        public readonly Func<Transform> Actor;
+        public NorthPoleCharacterViewer Viewer;
+
+        public Tile(string name, Func<Transform> actor)
+        {
+            Name = name;
+            Actor = actor;
+        }
+    }
+
+    readonly Tile[] tiles;
+    Tile requested, current;
+    bool prepared;
+    Vector2 scroll;
+
+    public NorthPoleShowreels(SantaPlayer santa)
+    {
+        tiles = new[]
+        {
+            new Tile("Santa", () => santa.transform),
+            new Tile("Evil Dwarf", () => DarkElfIndustry.Instance == null ? null : DarkElfIndustry.Instance.transform)
+        };
+    }
+
+    public bool ViewingCharacter => current != null;
+
+    public void Update()
+    {
+        if (!prepared) Prepare();
+        foreach (var tile in tiles) tile.Viewer?.FinishPortrait();
+
+        if (requested != current)
+        {
+            current?.Viewer.Close();
+            current = requested;
+            current?.Viewer.Open();
+        }
+        current?.Viewer.UpdateView();
+    }
+
+    void Prepare()
+    {
+        prepared = true;
+        if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return;
+        Transform pine = null;
+        Material snow = null;
+        foreach (var root in tiles[0].Actor().gameObject.scene.GetRootGameObjects())
+        {
+            if (pine == null && (root.name == "Snow Pine" || root.name.StartsWith("SnowPine")))
+                pine = root.transform;
+            if (root.name == "Snowfield" && root.TryGetComponent<Renderer>(out var ground))
+                snow = ground.sharedMaterial;
+        }
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            var actor = tiles[i].Actor();
+            if (actor != null) tiles[i].Viewer = new NorthPoleCharacterViewer(actor, pine, snow, i);
+        }
+    }
+
+    public void DrawViewer()
+    {
+        var controls = new Rect(0, 0, NorthPoleGui.Width, ToolbarHeight);
+        GUI.DrawTexture(controls, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0,
+            new Color(.055f, .095f, .15f), 0, 0);
+        var navigation = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+        var title = new GUIStyle(GUI.skin.label) { fontSize = 27, fontStyle = FontStyle.Bold };
+        if (GUI.Button(new Rect(20, 16, 184, 44), "Back to showreels", navigation)) requested = null;
+        GUI.Label(new Rect(226, 14, 245, 48), current.Name, title);
+        GUI.Label(new Rect(20, 61, NorthPoleGui.Width - 40, 24),
+            "Middle drag: pan    Alt + middle drag: orbit    Wheel: zoom    Q / E: rotate    Home: recenter",
+            new GUIStyle(GUI.skin.label) { fontSize = 17 });
+    }
+
+    public bool DrawGallery()
+    {
+        const float gap = 24;
+        float width = Mathf.Min(1380, NorthPoleGui.Width - 64);
+        float left = (NorthPoleGui.Width - width) * .5f;
+        float tileWidth = Mathf.Min(320, width - 20);
+        float pictureHeight = (tileWidth - 16) * .75f;
+        float tileHeight = pictureHeight + 72;
+        var title = new GUIStyle(GUI.skin.label) { fontSize = 48, fontStyle = FontStyle.Bold };
+        var caption = new GUIStyle(GUI.skin.label) { fontSize = 24, alignment = TextAnchor.MiddleCenter };
+        var navigation = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+        GUI.Label(new Rect(left, 115, width, 68), "Showreels", title);
+        bool back = GUI.Button(new Rect(left, 48, 180, 42), "Back to home", navigation);
+
+        int columns = Mathf.Max(1, Mathf.FloorToInt((width - 20 + gap) / (tileWidth + gap)));
+        int rows = (tiles.Length + columns - 1) / columns;
+        scroll = GUI.BeginScrollView(new Rect(left, 204, width, NorthPoleGui.Height - 252),
+            scroll, new Rect(0, 0, width - 20, rows * (tileHeight + gap)));
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            var tile = tiles[i];
+            var rect = new Rect(i % columns * (tileWidth + gap), i / columns * (tileHeight + gap),
+                tileWidth, tileHeight);
+            if (GUI.Button(rect, GUIContent.none) && tile.Viewer != null) requested = tile;
+            var portrait = tile.Viewer?.Portrait;
+            if (portrait != null)
+                GUI.DrawTexture(new Rect(rect.x + 8, rect.y + 8, tileWidth - 16, pictureHeight), portrait);
+            GUI.Label(new Rect(rect.x, rect.y + pictureHeight + 9, rect.width, 55), tile.Name, caption);
+        }
+        GUI.EndScrollView();
+        return back;
+    }
+
+    public void Dispose()
+    {
+        foreach (var tile in tiles) tile.Viewer?.Dispose();
+    }
+}

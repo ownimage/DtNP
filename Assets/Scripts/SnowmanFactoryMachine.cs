@@ -87,5 +87,5 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
         }
     }
     static Vector3 GroundEnd(DarkElfStructure owner)=>SnowmanEnemyGame.Ground(owner.Output.position)+Vector3.up*.08f;
-    void Update(){Tick(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
 }
