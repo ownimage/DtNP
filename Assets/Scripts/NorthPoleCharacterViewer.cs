@@ -25,20 +25,20 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null, FortBaseSite fortSite = null, bool stoneSpawnShowreel = false)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null, bool fortShowreel = false, bool stoneSpawnShowreel = false)
     {
-        string subject = fortSite != null ? "Igloo Base" : treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
+        string subject = fortShowreel ? "Igloo Base" : treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
         stage = new GameObject(subject + " showreel set");
-        stage.transform.position = fortSite != null ? fortSite.transform.position : new Vector3(2000 + slot * 160, 0, 0);
+        stage.transform.position = fortShowreel ? new Vector3(0,0,-14) : new Vector3(2000 + slot * 160, 0, 0);
 
         Bounds bounds;
-        if (fortSite != null)
+        if (fortShowreel)
         {
             var figure = new GameObject("Santa at the centre of the fort").transform;
             figure.SetParent(stage.transform, false);
             var santaBounds = CopyMeshes(actor, figure, true);
             figure.localPosition = Vector3.up * (stage.transform.position.y - santaBounds.min.y);
-            fort = new NorthPoleFortShowreel(stage.transform, actor.GetComponent<SantaPlayer>(), fortSite, figure);
+            fort = new NorthPoleFortShowreel(stage.transform, actor.GetComponent<SantaPlayer>(), figure);
             bounds = new Bounds(stage.transform.position + Vector3.up * 1.2f, new Vector3(17, 5, 17));
             fort.PreparePortrait();
         }

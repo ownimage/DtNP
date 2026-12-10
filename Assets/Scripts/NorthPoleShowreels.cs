@@ -111,9 +111,7 @@ public sealed class NorthPoleShowreels : IDisposable
             if (actor == null) continue;
             if (tiles[i].IsFortShowreel)
             {
-                var sites = BaseBuildingGame.Instance?.Sites;
-                if (sites != null && sites.Length > 0)
-                    tiles[i].Viewer = new NorthPoleCharacterViewer(actor, null, null, i, fortSite: sites[0]);
+                tiles[i].Viewer = new NorthPoleCharacterViewer(actor, null, null, i, fortShowreel: true);
                 continue;
             }
             if (tiles[i].IsTreeShowreel)

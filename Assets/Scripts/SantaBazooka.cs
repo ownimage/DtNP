@@ -117,7 +117,7 @@ public class SantaBazooka : MonoBehaviour
             CancelAim();
             return;
         }
-        bool blocked=NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel();
+        bool blocked=(BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.ConsumingGroundClick)||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel();
         if(HandleTouch(blocked))return;
         if(blocked){CancelAim();return;}
         var cameraController=Camera.main.GetComponent<NorthPoleRtsCamera>();
@@ -145,6 +145,6 @@ public class SantaBazooka : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");
-        GUI.Label(new Rect(20,78,650,24),"Tap snowman: fire | Left mouse: fire | Right mouse: aim");
+        GUI.Label(new Rect(20,78,650,24),"Tap snowman: fire | Click snow: plan base | Left mouse on enemy: fire | Right mouse: aim");
     }
 }

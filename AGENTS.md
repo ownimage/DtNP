@@ -23,7 +23,7 @@ Updated: 2026-12-10. This records the work completed in the original development
 
 ## Santa base respawn (2026-12-10)
 
-- Knockout now chooses the nearest active site with a completed igloo and a clear courtyard, then unused clearings. It tests the exact centre first, then eight directions at radii 0.75, 1.5 and 2.25 units inside the fort. The full scaled CharacterController capsule must fit above snow without overlapping solid scenery or characters; self/ignored collisions and triggers are excluded. Ground height comes from the landscape collider, so roofs cannot become the spawn surface.
+- Knockout now chooses the nearest active site with a completed igloo and a clear courtyard, then unfinished created sites. With no sites, it uses the safe original-start/recover-in-place fallback. It tests the exact centre first, then eight directions at radii 0.75, 1.5 and 2.25 units inside the fort. The full scaled CharacterController capsule must fit above snow without overlapping solid scenery or characters; self/ignored collisions and triggers are excluded. Ground height comes from the landscape collider, so roofs cannot become the spawn surface.
 - `SantaPlayer.Teleport` clears vertical velocity and movement state. Knockout resumes camera follow, restores 100 health and retains three seconds of protection. The message is now **Santa recovered with full health.** Existing construction, resources, assets and initial scene placement are preserved. If every base candidate is blocked, the original start is used only if clear; if that is blocked too, Santa recovers where he is rather than teleporting into an obstruction.
 - Fresh verification: current runtime scripts compile with Unity 6000.6.8f1 Roslyn using the project's Editor references. `Tools/Art/SantaRespawnChecks.cs` passed in an isolated Unity 6000.6.8f1 project in both Santa scenes (exit 0, `SANTA_RESPAWN_ALL_OK`): empty/built sites, completed four-igloo fort capsule clearance, occupied centre, nearest built base, saved start inside an igloo, falling-speed reset/first movement, camera follow after panning/dwarf follow, full health/protection and retained buildings. Runtime sources were SHA-256 compared to the tested copy. These are headless functional checks; no rendered visibility test, full construction-chain regression or standalone build is claimed. Initial restricted runs hit licensing/Burst startup failures; the successful isolated run used local licensing access with Burst compilation disabled. An unrelated package converter stylesheet exception occurred during import. Scratch project/log: `C:/Users/Keith/.codex/visualizations/2026/12/10/01a25f0f-79d4-7c71-b23c-7fd7363b9ee3/respawn-verify/respawn-final.log`. Stop/restart Play to load the change; existing executables require rebuilding.
 
@@ -327,33 +327,16 @@ Imported animations live under `Assets/Kevin Iglesias/Human Animations`. Preserv
 
 `BaseBuildingGame` starts automatically in scenes containing Santa and loads `Resources/NorthPoleBaseKit`. The asset must exist at `Assets/Resources/NorthPoleBaseKit.asset` with its prefab/material references intact.
 
-Three predefined sites:
+### Free placement and automatic plans (2026-12-10)
 
-| Site | Centre |
-| --- | --- |
-| Holly Clearing | `(0, 0, -14)` |
-| Aurora Ridge | `(-14, 0, 13)` |
-| Frostpine Camp | `(14, 0, 13)` |
+- No live sites are pre-created and no trees or enemies are moved to clear Santa's plots. Left-click snow to open a location preview and planner; click an existing building or ground inside a base footprint to select it. F selects the nearest created base without a distance restriction. Modifier camera drags and UI clicks are excluded. Placement/selection consumes the held left click before the bazooka update. Touch remains enemy tapping/camera control; base placement uses a mouse.
+- The planner accepts optional circular walls, 1–4 igloos and 0–one cannon per igloo. Create base and build plan creates a dynamic site with its own worker and sequential automatic construction, independent of Santa's proximity. There is no fixed total base limit. Multiple sites work concurrently. Existing plans can be extended while busy, never reduced/cancelled. Escape/Cancel placement dismisses an unconfirmed location.
+- The full 8.5-unit-radius footprint is reserved even for a small plan to keep later expansion possible. Actual landscape samples require height variation within 0.3 units of the centre and normals within eight degrees of up. Reject world edges, overlapping sites (18-unit centre spacing), solid scenery and other characters; ignore Santa himself. Active harvestable trees reserve their mature space while felled/regrowing too. Future enemy mine sites, press clearing and exit lane are reserved. Validation runs again on confirmation. Invalid locations show a reason and create no site.
+- Automatic order: first igloo, requested cannon, optional walls, then remaining igloos and requested cannons. Walls are no longer required for extra igloos. Adding walls later leaves openings at every existing igloo. Work times remain eight seconds per igloo, twelve per wall ring and six per cannon, plus elf travel. Existing reveal, collisions, cannons, four-slot layout (radius 5.6), arched entrances and permanent 135-degree gate remain. Runtime igloos are 18% taller so the current 2.55-unit Santa capsule clears their arches on accepted uneven ground; source prefabs are preserved. Cannons are positioned from the scaled roof and retain their original proportions. Wall work uses diagonal stations via the courtyard so adding walls after igloos cannot route the elf through a finished tunnel. Completed buildings are solid; Santa is moved clear on completion and teleport clears falling motion.
+- Dynamic sites continue to supply minimap markers and courtyard respawn. With no sites, the existing safe-start/recover-in-place fallback handles knockout. The Igloo Base showreel loads the kit directly and stages Holly Clearing without needing any live base. It uses the same resized igloos and raised cannon placement. Trees overlapping its presentation plot are temporarily hidden and restored with the other live renderers on leaving; the level trees are not removed.
+- Fresh verification: `Tools/Art/FreeBaseChecks.cs` passed both Santa scenes in isolated Unity 6000.6.8f1 (`FREE_BASE_ALL_OK`, plus `BASE_SHOWREEL_RESIZE_OK` per scene). Checked no fixed sites, full-footprint/edge/solid/overlap/future-industry rejection, felled-tree reservation, invalid counts, ground-ray selection and candidate/weapon-consumption state, two simultaneous remote plans, four igloos/four cannons/walls, three igloos without walls, later walls and expansion to four igloos/two cannons, no duplicate cannons and clear dynamic-base respawn. Santa's actual scaled controller traversed all four doors and the permanent gate on a mildly uneven outer-world plot; completed walls blocked passage. Showreel checks verified availability with no live bases, four resized portrait igloos, raised cannon positions with original proportions, and resized igloos throughout its construction sequence. Warmed Unity renders of the completed live base and showreel were inspected; seven changed runtime files were SHA-256 compared to the tested copy. Log/renders: `C:/Users/Keith/.codex/visualizations/2026/12/10/01a2616e-3b8c-7f11-8110-dd4120e4ff3d/base-verify/free-base-verified.log`, `base-complete-{0,1}.png` and `base-showreel-{0,1}.png`. The batch Editor had no window focus, so the selector was exercised with real camera/physics rays rather than an OS mouse click; no manual UI/touch test, full enemy-industry regression, performance benchmark or standalone rebuild is claimed. No dependency, scene or source asset changes. Stop/restart Play to load the change.
 
-- Sites have amber flags, perimeter markers and four visible foundation pads.
-- Santa must be within 10 units to issue construction orders.
-- Each site has its own worker, progress and buildings. One job can run at a site at a time.
-- The first order creates an elf builder. He walks via the centre to the work point, then starts crafting.
-- First igloo: eight seconds of work, plus travel time.
-- Cannon upgrade: six seconds of work, plus travel time; available once that igloo is complete.
-- Circular fort walls: twelve seconds of work, plus travel around the perimeter; require the first igloo.
-- Additional corner igloos require completed walls. Maximum **four igloos per site**, arranged around a ring of radius 5.6.
-- Each igloo can receive one cannon. Duplicate upgrades/jobs, remote orders and invalid prerequisite orders are rejected.
-- Adding an igloo removes the corresponding wall sector so walls do not pass through the building.
-- A permanent fort entrance is left between the south and east igloos, around 135 degrees.
-- Igloos have hollow ice-block domes and arched entrance tunnels; completed structures have physical collisions.
-- Construction reveals pieces progressively, with a scale/pop animation. Building colliders become active when construction completes. Santa is moved clear if completion would trap him.
-- During wall work, the elf walks to successive perimeter work points and hammers between travel legs.
-- Allied Santa/elf controller collisions are ignored so Santa standing on the site marker cannot permanently block the elf's route.
-- Existing snowman targets are moved out of construction plots at runtime.
-- Roof cannons automatically acquire nearby snowmen, turn/elevate, check line of sight and launch damaging snowballs. Current search range is 22 units and firing interval is 2.4 seconds.
-
-Prototype limits: Santa's outpost construction is free; the Dark Elf pays the mine and press costs described above. Wood gathering and wood/stone/coal balances are implemented. There is no save/load, building damage, build cancellation, production queue or full RTS unit-order system. Construction state resets on leaving Play mode. Worker travel uses direct routes through the designed clearings, not a general NavMesh/pathfinding system.
+Prototype limits: Santa's builds are free; there is no save/load, building damage, cancellation, demolition or full RTS unit-order system. Construction state resets on leaving Play. Workers use direct routes within the validated clear footprint, with no general obstacle pathfinding if characters or scenery move in later.
 
 ## Elf and crafting animation assets
 
@@ -401,8 +384,8 @@ All paths below are relative to `Assets/Scripts`.
 | SantaHarvesting.cs | Nearby-tree targeting, R-held chop progress, reach and obstacle checks. |
 | HarvestableTree.cs | Falling, stump, regrowth timing/animation and collider safety. |
 | SantaHealth.cs | Player health, hit feedback and clear base-courtyard respawn on knockout. |
-| `BaseBuilding/BaseBuildingGame.cs` | Runtime building startup, site markers/clearings, selection and construction UI. |
-| `BaseBuilding/FortBaseSite.cs` | Site prerequisites/state, jobs, wall layout, corner igloos and upgrades. |
+| `BaseBuilding/BaseBuildingGame.cs` | Dynamic footprint validation, ground-click placement, site selection and automatic-plan UI. |
+| `BaseBuilding/FortBaseSite.cs` | Automatic plan sequencing, jobs, wall layout, corner igloos and upgrades. |
 | `BaseBuilding/ElfBuilder.cs` | Worker travel, facing, crafting state and hammer visibility. |
 | `BaseBuilding/ConstructionReveal.cs` | Progressive visual assembly and collider activation. |
 | `BaseBuilding/FortCannon.cs` | Automatic roof-cannon targeting and fire. |
@@ -435,7 +418,7 @@ The project was compiled and exercised using a separate local Unity verification
 - 108 animated aim poses, with hand contact and no tested arm/head vertices inside the barrel core. Recorded maximum hand error was below one micrometre in those checks; this is a test result, not a guarantee for arbitrary future poses.
 - Eight movement/head-facing directions and idle state.
 - Fourteen targets, health/combat behaviour and foliage collisions.
-- Three independent base sites, distance/prerequisite/duplicate-order rejection.
+- Historical fixed-site construction checks: three independent sites, distance/prerequisite/duplicate-order rejection. Free placement and automatic plans supersede those controls and prerequisites.
 - Imported elf crafting loop, progressive construction and solid completed colliders.
 - Working cannon acquisition/fire, all four cannon upgrades and the four-igloo limit.
 - Actual CharacterController traversal through an igloo entrance and fort gate, and blocking at fort walls.

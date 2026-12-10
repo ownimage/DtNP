@@ -20,6 +20,7 @@ internal sealed class NorthPoleFortShowreel
         public Transform Body, Carrot;
         public float ShotTime, NoseRestore, StopDistance, WalkTime;
         public int Health = FullHealth;
+        public float Radius, Height;
     }
 
     sealed class Cannon
@@ -47,7 +48,8 @@ internal sealed class NorthPoleFortShowreel
     readonly RaycastHit[] rayHits = new RaycastHit[64];
     readonly Collider santaTarget;
     readonly Transform santaVisual;
-    static readonly float[] AttackLanes = { 135, 45, 225, 315, 135 };
+    static readonly float[] AttackLanes = { 135, 45, 225, 315 };
+    const float AttackerGap=.16f;
     FortBaseSite site;
     ConstructionReveal reveal;
     float clock, spawnDelay, recoil, santaProtection;
@@ -56,13 +58,13 @@ internal sealed class NorthPoleFortShowreel
     bool presenting;
     public string Status { get; private set; }
 
-    public NorthPoleFortShowreel(Transform stage, SantaPlayer santa, FortBaseSite liveSite,
+    public NorthPoleFortShowreel(Transform stage, SantaPlayer santa,
         Transform santaVisual)
     {
         this.stage = stage;
         this.santa = santa;
         this.santaVisual = santaVisual;
-        kit = liveSite.kit;
+        kit = Resources.Load<NorthPoleBaseKit>("NorthPoleBaseKit");
         snowmanPrefab = Resources.Load<GameObject>("Enemies/TexturedSnowman");
         var capsule = stage.gameObject.AddComponent<CapsuleCollider>();
         capsule.center = Vector3.up * 1.2f;
@@ -95,6 +97,9 @@ internal sealed class NorthPoleFortShowreel
         foreach (var target in Object.FindObjectsByType<SnowmanTarget>()) HideRenderers(target);
         HideRenderers(TopHatSnowmanSpawns.Instance);
         HideRenderers(BaseBuildingGame.Instance);
+        // Live bases no longer clear this demonstration plot at startup.
+        foreach(var tree in HarvestableTree.Trees)
+            if(tree!=null&&tree.ReservesGround(stage.position,10))HideRenderers(tree);
         // Pending projectiles from the paused game should not hang in the shot.
         foreach (var projectile in Object.FindObjectsByType<SnowmanNose>()) HideRenderers(projectile);
         foreach (var projectile in Object.FindObjectsByType<SnowRocket>()) HideRenderers(projectile);
@@ -225,26 +230,77 @@ internal sealed class NorthPoleFortShowreel
         spawnDelay -= dt;
         if (spawnDelay <= 0 && attackers.Count < 10 && snowmanPrefab != null)
         {
-            Spawn();
-            spawnDelay = 1.5f;
+            spawnDelay = Spawn()?1.5f:.2f;
         }
         foreach (var attacker in attackers) AdvanceAttacker(attacker, dt);
         foreach (var cannon in cannons) AdvanceCannon(cannon, dt);
         for (int i = shells.Count - 1; i >= 0; i--) AdvanceShell(i, dt);
     }
 
-    void Spawn()
+    bool Spawn()
     {
-        float angle = AttackLanes[wave % AttackLanes.Length] + ((wave / AttackLanes.Length) % 3 - 1) * 4;
-        wave++;
-        Vector3 radial = Quaternion.Euler(0, angle, 0) * Vector3.forward;
-        var actor = Object.Instantiate(snowmanPrefab, stage.position + radial * 9.8f, Quaternion.LookRotation(-radial), site.transform);
-        foreach (var controller in actor.GetComponentsInChildren<Collider>()) controller.enabled = false;
-        foreach (var input in actor.GetComponentsInChildren<SnowmanPlayer>()) input.enabled = false;
-        var attacker = new Attacker { Body = actor.transform, ShotTime = .7f, StopDistance = 7.3f + .4f * (wave % 3) };
-        foreach (var part in actor.GetComponentsInChildren<Transform>(true))
-            if (part.name == "Carrot nose") { attacker.Carrot = part; break; }
-        attackers.Add(attacker);
+        // Do not create another actor inside an occupied entrance to the demonstration.
+        var source=snowmanPrefab.GetComponent<CharacterController>();
+        float radius=Mathf.Max(.8f,source!=null?source.radius*snowmanPrefab.transform.localScale.x:.8f);
+        float height=Mathf.Max(radius*2,source!=null?source.height*snowmanPrefab.transform.localScale.y:2.24f);
+        var attacker=new Attacker { Radius=radius,Height=height,ShotTime=.7f,StopDistance=7.3f+.4f*(wave%3) };
+        Vector3 position=default,radial=default;bool found=false;
+        for(int attempt=0;attempt<12;attempt++)
+        {
+            int slot=(wave+attempt)%12;
+            float angle=AttackLanes[slot%4]+(slot/4-1)*12;
+            radial=Quaternion.Euler(0,angle,0)*Vector3.forward;
+            position=stage.position+radial*9.8f;
+            if(!CanOccupy(attacker,position))continue;
+            found=true;wave=slot+1;break;
+        }
+        if(!found)return false;
+        var actor=Object.Instantiate(snowmanPrefab,position,Quaternion.LookRotation(-radial),site.transform);
+        // Movement is explicitly advanced on unscaled time. Query only this set's solids,
+        // so hidden, paused live-level actors cannot obstruct or be pushed by the preview.
+        foreach(var collider in actor.GetComponentsInChildren<Collider>())collider.enabled=false;
+        foreach(var input in actor.GetComponentsInChildren<SnowmanPlayer>())input.enabled=false;
+        attacker.Body=actor.transform;
+        foreach(var part in actor.GetComponentsInChildren<Transform>(true))
+            if(part.name=="Carrot nose"){attacker.Carrot=part;break;}
+        attackers.Add(attacker);return true;
+    }
+    bool CanOccupy(Attacker actor,Vector3 point)
+    {
+        foreach(var other in attackers)
+        {
+            if(other==actor||other.Health<=0||other.Body==null)continue;
+            float clearance=actor.Radius+other.Radius+AttackerGap;
+            if(Vector3.ProjectOnPlane(point-other.Body.position,Vector3.up).sqrMagnitude<clearance*clearance)return false;
+        }
+        foreach(var solid in Physics.OverlapCapsule(point+Vector3.up*actor.Radius,
+            point+Vector3.up*(actor.Height-actor.Radius),actor.Radius,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(!solid.transform.IsChildOf(site.transform))continue;
+            bool character=false;
+            foreach(var other in attackers)if(other.Body!=null&&solid.transform.IsChildOf(other.Body)){character=true;break;}
+            if(!character)return false;
+        }
+        return true;
+    }
+    void MoveAttacker(Attacker actor,Vector3 direction,float distance)
+    {
+        // Small, collision-checked steps prevent tunnelling even at the maximum preview dt.
+        while(distance>.0001f)
+        {
+            float step=Mathf.Min(.06f,distance);distance-=step;
+            Vector3 next=actor.Body.position+direction*step;
+            if(CanOccupy(actor,next)){actor.Body.position=next;continue;}
+            Vector3 tangent=Vector3.Cross(Vector3.up,direction);
+            bool moved=false;
+            for(int side=0;side<2;side++)
+            {
+                next=actor.Body.position+(direction*.25f+tangent*(side==0?1:-1)).normalized*step;
+                if(!CanOccupy(actor,next))continue;
+                actor.Body.position=next;moved=true;break;
+            }
+            if(!moved)break;
+        }
     }
 
     bool Blocked(Vector3 from, Vector3 to, Transform ignore)
@@ -266,7 +322,7 @@ internal sealed class NorthPoleFortShowreel
         if (towards.magnitude > stop + .02f)
         {
             attacker.WalkTime += dt;
-            attacker.Body.position = Vector3.MoveTowards(attacker.Body.position, stage.position - towards.normalized * stop, 2.1f * dt);
+            MoveAttacker(attacker,towards.normalized,Mathf.Min(2.1f*dt,towards.magnitude-stop));
             attacker.Body.rotation = Quaternion.LookRotation(towards) * Quaternion.Euler(0,0,Mathf.Sin(attacker.WalkTime * 14) * 4);
         }
         else attacker.Body.rotation = Quaternion.LookRotation(towards);
