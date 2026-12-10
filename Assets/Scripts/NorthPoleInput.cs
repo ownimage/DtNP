@@ -16,7 +16,9 @@ public static class NorthPoleInput
     public static bool OrbitModifier => Held(Key.LeftAlt) || Held(Key.RightAlt);
     public static TouchControl PrimaryTouch => Touchscreen.current?.primaryTouch;
     public static bool TouchHeld => PrimaryTouch?.press.isPressed ?? false;
-    public static Vector2 PointerPosition => TouchHeld ? PrimaryTouch.position.ReadValue() : (Vector2)MousePosition;
+    public static Vector2 PointerPosition => TouchHeld || (PrimaryTouch?.press.wasReleasedThisFrame ?? false)
+        ? PrimaryTouch.position.ReadValue() : (Vector2)MousePosition;
+    internal static float TapSlop => 12 * NorthPoleGui.Scale;
     static ButtonControl MouseButton(int button)
     {
         var mouse = Mouse.current;
@@ -36,6 +38,7 @@ internal struct CameraDrag
     int? source;
     int touchId;
     Vector2 previous;
+    bool touchDragging;
     CameraDragMode mouseMode;
 
     public bool CapturesLeftMouse => source == 0;
@@ -74,6 +77,7 @@ internal struct CameraDrag
             {
                 source = -1;
                 touchId = touch.touchId.ReadValue();
+                touchDragging = false;
             }
             else if (!touching && NorthPoleInput.MousePressed(2)) source = 2;
             else if (!touching && modifier.HasValue && NorthPoleInput.MousePressed(0)) source = 0;
@@ -85,6 +89,11 @@ internal struct CameraDrag
         if (source == 0) mode = modifier ?? mouseMode;
         if (source == 2) mode = modifier ?? CameraDragMode.Move;
         delta = position - previous;
+        if (source == -1 && !touchDragging)
+        {
+            if (delta.sqrMagnitude <= NorthPoleInput.TapSlop * NorthPoleInput.TapSlop) return false;
+            touchDragging = true;
+        }
         previous = position;
         return canDrag && delta.sqrMagnitude > 0;
     }

@@ -48,6 +48,7 @@ In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected charact
 | + / - buttons or camera slider | Narrow / widen the live view. Use **Zoom in** and **Zoom out** in the showreels. |
 | M / Show or Hide minimap button | Toggle the minimap; camera controls remain available. |
 | Move mouse | Position the aiming cursor. |
+| Tap a snowman | Aim at it and fire one bazooka shot when ready. Dragging moves the camera. |
 | Hold left mouse button | Aim and repeatedly fire the bazooka. |
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
@@ -56,7 +57,7 @@ In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected charact
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa uses the keyboard for walking, jumping and harvesting, and the mouse for aiming and firing. Santa faces his travel direction while moving. He keeps the supplied firing pose while his legs animate for movement and jumping. Aiming turns and leans the character toward the target. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab pauses snowmen, the Dark Elf and his press; Santa, tree growth and allied outpost construction continue. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
+Santa uses the keyboard for walking, jumping and harvesting. Tap a snowman to fire when the bazooka is ready. Start and end the tap in the scene. Camera drags and taps on the interface do not shoot. Santa faces his travel direction while moving. He keeps the supplied firing pose while his legs animate for movement and jumping. Aiming turns and leans the character toward the target. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab pauses snowmen, the Dark Elf and his press; Santa, tree growth and allied outpost construction continue. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Overlay size
 

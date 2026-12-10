@@ -9,6 +9,8 @@ public class SantaBazooka : MonoBehaviour
     public int ShotsFired { get; private set; }
     float nextShot,pendingUntil;
     bool pendingShot,aimHeld,hasAim;
+    int? tapTouchId;
+    Vector2 tapStart;
     Vector3 aimPoint;
     Material rocketMaterial;
     SantaWeaponPose pose;
@@ -23,19 +25,52 @@ public class SantaBazooka : MonoBehaviour
     }
     void OnDestroy(){if(rocketMaterial!=null)Destroy(rocketMaterial);}
     void CancelAim(){pendingShot=false;hasAim=false;aimHeld=false;if(pose!=null)pose.ClearAimPoint();}
-    Vector3 CursorAim()
+    Vector3 CursorAim() => AimFromScreen(NorthPoleInput.MousePosition,out _);
+
+    Vector3 AimFromScreen(Vector2 position,out SnowmanTarget target)
     {
-        var camera=Camera.main;var ray=camera.ScreenPointToRay(NorthPoleInput.MousePosition);
+        var camera=Camera.main;var ray=camera.ScreenPointToRay(position);
+        target=null;
+        Transform hitTransform=null;
         float range=camera.orthographic?camera.farClipPlane:Range;
         Vector3 aim=ray.GetPoint(range);float nearest=float.PositiveInfinity;
         int count=Physics.RaycastNonAlloc(ray,aimHits,range,~(1<<2),QueryTriggerInteraction.Ignore);
         for(int i=0;i<count;i++)
         {
             if(aimHits[i].transform.IsChildOf(transform)||aimHits[i].distance>=nearest)continue;
-            nearest=aimHits[i].distance;aim=aimHits[i].point;
+            nearest=aimHits[i].distance;aim=aimHits[i].point;hitTransform=aimHits[i].transform;
         }
+        if(hitTransform!=null)target=hitTransform.GetComponentInParent<SnowmanTarget>();
         if(float.IsPositiveInfinity(nearest)&&new Plane(Vector3.up,Vector3.up).Raycast(ray,out float enter))aim=ray.GetPoint(enter);
         return aim;
+    }
+    bool HandleTouch(bool blocked)
+    {
+        var touch=NorthPoleInput.PrimaryTouch;
+        if(touch==null)return false;
+        bool held=touch.press.isPressed;
+        int id=touch.touchId.ReadValue();
+        Vector2 position=touch.position.ReadValue();
+        if(held&&touch.press.wasPressedThisFrame)
+        {
+            tapTouchId=!blocked&&!CameraDrag.HasModifier?id:null;
+            tapStart=position;
+        }
+        float tapSlop=NorthPoleInput.TapSlop;
+        if(blocked||CameraDrag.HasModifier||tapTouchId!=id||
+            (position-tapStart).sqrMagnitude>tapSlop*tapSlop)tapTouchId=null;
+        if(held)
+        {
+            CancelAim();
+            return true;
+        }
+        if(tapTouchId.HasValue&&touch.phase.ReadValue()==UnityEngine.InputSystem.TouchPhase.Ended)
+        {
+            Vector3 point=AimFromScreen(position,out var target);
+            if(target!=null)RequestShot(point);
+        }
+        tapTouchId=null;
+        return false;
     }
     // Retain a short click during a turn, but cancel it for UI/chopping or expiry.
     public void RequestShot(Vector3 point)
@@ -76,11 +111,18 @@ public class SantaBazooka : MonoBehaviour
     }
     void Update()
     {
-        if(NorthPoleHome.IsPaused)return;
-        if(Camera.main==null||Time.timeScale==0||muzzle==null||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel()){CancelAim();return;}
+        if(NorthPoleHome.IsPaused||Camera.main==null||Time.timeScale==0||muzzle==null||!Application.isFocused)
+        {
+            tapTouchId=null;
+            CancelAim();
+            return;
+        }
+        bool blocked=NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel();
+        if(HandleTouch(blocked))return;
+        if(blocked){CancelAim();return;}
         var cameraController=Camera.main.GetComponent<NorthPoleRtsCamera>();
-        if(NorthPoleInput.TouchHeld || (NorthPoleInput.MouseHeld(0) &&
-            (CameraDrag.HasModifier || (cameraController != null && cameraController.CapturesLeftMouse))))
+        if(NorthPoleInput.MouseHeld(0) &&
+            (CameraDrag.HasModifier || (cameraController != null && cameraController.CapturesLeftMouse)))
         {
             CancelAim();
             return;
@@ -103,6 +145,6 @@ public class SantaBazooka : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");
-        GUI.Label(new Rect(20,78,650,24),"Left mouse: fire • Right mouse: aim • Movement controls facing while walking");
+        GUI.Label(new Rect(20,78,650,24),"Tap snowman: fire | Left mouse: fire | Right mouse: aim");
     }
 }
