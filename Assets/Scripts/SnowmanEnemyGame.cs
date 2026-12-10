@@ -161,7 +161,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
             hats.SpawnInterval=GUI.HorizontalSlider(new Rect(0,114,cw,18),hats.SpawnInterval,1,60);
             GUI.Label(new Rect(0,144,cw,22),"Maximum portal snowmen: "+hats.PopulationLimit);
             hats.PopulationLimit=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,170,cw,18),hats.PopulationLimit,0,TopHatSnowmanSpawns.MaximumPopulation));
-            GUI.Label(new Rect(0,200,cw,62),"Independent amber portals. Zero points stops new spawns. Snowmen settings also control movement, tracking, attack range and pause.",new GUIStyle(GUI.skin.label){wordWrap=true});
+            GUI.Label(new Rect(0,200,cw,62),"Stone snowman spawners: rise, spin and walk out. Zero points stops arrivals. Snowmen settings control movement, tracking, range and pause.",new GUIStyle(GUI.skin.label){wordWrap=true});
             if(GUI.Button(new Rect(0,278,cw,28),"Reset portal defaults")){hats.PointCount=3;hats.SpawnInterval=20;hats.PopulationLimit=14;}
             GUI.EndScrollView();return;
         }
