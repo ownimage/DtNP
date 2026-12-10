@@ -131,7 +131,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     {
         if(NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
-        Vector2 p=NorthPoleGui.Mouse;
+        Vector2 p=NorthPoleGui.Pointer;
         return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
     }
     void OnGUI()

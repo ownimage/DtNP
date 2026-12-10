@@ -78,6 +78,13 @@ public class SantaBazooka : MonoBehaviour
     {
         if(NorthPoleHome.IsPaused)return;
         if(Camera.main==null||Time.timeScale==0||muzzle==null||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel()){CancelAim();return;}
+        var cameraController=Camera.main.GetComponent<NorthPoleRtsCamera>();
+        if(NorthPoleInput.TouchHeld || (NorthPoleInput.MouseHeld(0) &&
+            (CameraDrag.HasModifier || (cameraController != null && cameraController.CapturesLeftMouse))))
+        {
+            CancelAim();
+            return;
+        }
         aimHeld=NorthPoleInput.MouseHeld(0)||NorthPoleInput.MouseHeld(1);
         if(pendingShot&&Time.time>pendingUntil)pendingShot=false;
         if(!aimHeld&&!pendingShot){hasAim=false;if(pose!=null)pose.ClearAimPoint();return;}

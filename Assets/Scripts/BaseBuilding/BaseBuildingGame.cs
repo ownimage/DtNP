@@ -63,7 +63,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     public void Select(FortBaseSite site){Selected=site;selectedIgloo=0;}
     public static bool PointerOverPanel()
     {
-        return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Mouse);
+        return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);
     }
     static void MakeMarker(Transform site,NorthPoleBaseKit kit)
     {

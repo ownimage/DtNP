@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class NorthPoleShowreels : IDisposable
 {
-    internal const float ToolbarHeight = 88;
+    internal const float ToolbarHeight = 114;
 
     sealed class Tile
     {
@@ -12,14 +12,16 @@ public sealed class NorthPoleShowreels : IDisposable
         public readonly string AttackerResource;
         public readonly string BuildingResource;
         public readonly bool IsTreeShowreel;
+        public readonly bool IsFortShowreel;
         public NorthPoleCharacterViewer Viewer;
 
-        public Tile(string name, Func<Transform> actor, string attackerResource = null, bool treeShowreel = false)
+        public Tile(string name, Func<Transform> actor, string attackerResource = null, bool treeShowreel = false, bool fortShowreel = false)
         {
             Name = name;
             Actor = actor;
             AttackerResource = attackerResource;
             IsTreeShowreel = treeShowreel;
+            IsFortShowreel = fortShowreel;
         }
 
         public Tile(string name, string buildingResource)
@@ -46,7 +48,8 @@ public sealed class NorthPoleShowreels : IDisposable
             new Tile("Coal Mine", "Buildings/CoalMine"),
             new Tile("Stone Mine", "Buildings/StoneMine"),
             new Tile("Snow Press", "Buildings/SnowmanFactory"),
-            new Tile("Tree Harvesting", () => santa.transform, treeShowreel: true)
+            new Tile("Tree Harvesting", () => santa.transform, treeShowreel: true),
+            new Tile("Igloo Base", () => santa.transform, fortShowreel: true)
         };
     }
 
@@ -102,6 +105,13 @@ public sealed class NorthPoleShowreels : IDisposable
             }
             var actor = tiles[i].Actor();
             if (actor == null) continue;
+            if (tiles[i].IsFortShowreel)
+            {
+                var sites = BaseBuildingGame.Instance?.Sites;
+                if (sites != null && sites.Length > 0)
+                    tiles[i].Viewer = new NorthPoleCharacterViewer(actor, null, null, i, fortSite: sites[0]);
+                continue;
+            }
             if (tiles[i].IsTreeShowreel)
             {
                 if (pine == null)
@@ -130,6 +140,7 @@ public sealed class NorthPoleShowreels : IDisposable
 
     public void DrawViewer()
     {
+        current.Viewer.DrawHealthBars();
         var controls = new Rect(0, 0, NorthPoleGui.Width, ToolbarHeight);
         GUI.DrawTexture(controls, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0,
             new Color(.055f, .095f, .15f), 0, 0);
@@ -150,8 +161,16 @@ public sealed class NorthPoleShowreels : IDisposable
         }
         if (current.Viewer.CanRestart && GUI.Button(new Rect(restartX, 16, 122, 44), "Restart", navigation))
             restartRequested = true;
-        GUI.Label(new Rect(20, 61, NorthPoleGui.Width - 40, 24),
-            "Middle drag: pan    Alt + middle drag: orbit    Wheel: zoom    Q / E: rotate    Home: recenter",
+        if (current.Viewer.Status != null)
+            GUI.Label(new Rect(610, 23, NorthPoleGui.Width - 630, 34), current.Viewer.Status, navigation);
+        var viewer = current.Viewer;
+        if (GUI.Button(new Rect(20, 66, 190, 38), viewer.TouchOrbits ? "Touch drag: Orbit" : "Touch drag: Move", navigation))
+            viewer.TouchOrbits = !viewer.TouchOrbits;
+        if (GUI.Button(new Rect(220, 66, 105, 38), "Zoom in", navigation)) viewer.ZoomBy(.88f);
+        if (GUI.Button(new Rect(335, 66, 105, 38), "Zoom out", navigation)) viewer.ZoomBy(1 / .88f);
+        if (GUI.Button(new Rect(450, 66, 110, 38), "Recenter", navigation)) viewer.Recenter();
+        GUI.Label(new Rect(578, 73, NorthPoleGui.Width - 598, 26),
+            "Drag with Shift to move, Alt to orbit, or Ctrl to zoom",
             new GUIStyle(GUI.skin.label) { fontSize = 17 });
     }
 

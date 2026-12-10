@@ -15,22 +15,33 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     readonly NorthPoleAttackShowreel attack;
     readonly NorthPoleBuildingShowreel building;
     readonly NorthPoleTreeShowreel tree;
+    readonly NorthPoleFortShowreel fort;
     Vector3 focus;
-    Vector2 lastMouse;
+    CameraDrag drag;
     float yaw, pitch, zoom;
-    bool dragging;
+    public bool TouchOrbits { get; set; }
     bool portraitReady;
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null, FortBaseSite fortSite = null)
     {
-        string subject = treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
+        string subject = fortSite != null ? "Igloo Base" : treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
         stage = new GameObject(subject + " showreel set");
-        stage.transform.position = new Vector3(2000 + slot * 160, 0, 0);
+        stage.transform.position = fortSite != null ? fortSite.transform.position : new Vector3(2000 + slot * 160, 0, 0);
 
         Bounds bounds;
-        if (buildingPrefab != null)
+        if (fortSite != null)
+        {
+            var figure = new GameObject("Santa at the centre of the fort").transform;
+            figure.SetParent(stage.transform, false);
+            var santaBounds = CopyMeshes(actor, figure, true);
+            figure.localPosition = Vector3.up * (stage.transform.position.y - santaBounds.min.y);
+            fort = new NorthPoleFortShowreel(stage.transform, actor.GetComponent<SantaPlayer>(), fortSite, figure);
+            bounds = new Bounds(stage.transform.position + Vector3.up * 1.2f, new Vector3(17, 5, 17));
+            fort.PreparePortrait();
+        }
+        else if (buildingPrefab != null)
         {
             building = new NorthPoleBuildingShowreel(buildingPrefab, stage.transform);
             bounds = building.Bounds;
@@ -59,26 +70,29 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         center = bounds.center;
         framingDistance = Mathf.Max(2, bounds.extents.magnitude / Mathf.Sin(20 * Mathf.Deg2Rad) * 1.08f);
 
-        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.name = "Snow";
-        ground.transform.SetParent(stage.transform, false);
-        ground.transform.localScale = Vector3.one * 12;
-        var collider = ground.GetComponent<Collider>();
-        collider.enabled = false;
-        Object.Destroy(collider);
-        ground.GetComponent<MeshRenderer>().sharedMaterial = snow;
-
-        if (pine != null)
+        if (fort == null)
         {
-            for (int i = 0; i < 9; i++)
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Snow";
+            ground.transform.SetParent(stage.transform, false);
+            ground.transform.localScale = Vector3.one * 12;
+            var collider = ground.GetComponent<Collider>();
+            collider.enabled = false;
+            Object.Destroy(collider);
+            ground.GetComponent<MeshRenderer>().sharedMaterial = snow;
+
+            if (pine != null)
             {
-                var tree = new GameObject("Snow pine").transform;
-                tree.SetParent(stage.transform, false);
-                float angle = i * (360f / 9) + 12;
-                tree.localPosition = Quaternion.Euler(0, angle, 0) * (Vector3.forward * (12 + i % 3 * 2));
-                tree.localRotation = Quaternion.Euler(0, angle * 1.7f, 0);
-                tree.localScale = Vector3.one * (.65f + .12f * (i % 4));
-                CopyMeshes(pine, tree, false);
+                for (int i = 0; i < 9; i++)
+                {
+                    var tree = new GameObject("Snow pine").transform;
+                    tree.SetParent(stage.transform, false);
+                    float angle = i * (360f / 9) + 12;
+                    tree.localPosition = Quaternion.Euler(0, angle, 0) * (Vector3.forward * (12 + i % 3 * 2));
+                    tree.localRotation = Quaternion.Euler(0, angle * 1.7f, 0);
+                    tree.localScale = Vector3.one * (.65f + .12f * (i % 4));
+                    CopyMeshes(pine, tree, false);
+                }
             }
         }
 
@@ -162,7 +176,9 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public void FinishPortrait()
     {
-        if (portraitReady && camera.targetTexture == portrait) camera.enabled = false;
+        if (!portraitReady || camera.targetTexture != portrait || !camera.enabled) return;
+        camera.enabled = false;
+        fort?.Hide();
     }
 
     public void Open()
@@ -173,12 +189,18 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         attack?.Begin();
         building?.Restart();
         tree?.Restart();
+        fort?.Restart();
         camera.enabled = true;
     }
 
     public void Close()
     {
         attack?.Reset();
+        if (fort != null)
+        {
+            if (portraitReady) fort.Hide();
+            else fort.PreparePortrait();
+        }
         tree?.Restart();
         if (building != null)
         {
@@ -194,9 +216,9 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     {
         focus = center;
         yaw = building != null ? 145 : attack == null ? 18 : 7;
-        pitch = building != null ? 22 : 10;
+        pitch = fort != null ? 49 : building != null ? 22 : 10;
         zoom = 1;
-        dragging = false;
+        drag = default;
         PositionCamera();
     }
 
@@ -208,7 +230,9 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * Distance, rotation);
     }
 
-    public bool CanRestart => building != null || tree != null;
+    public bool CanRestart => building != null || tree != null || fort != null;
+    public string Status => fort?.Status;
+    public void DrawHealthBars() => fort?.DrawHealthBars(camera);
     public bool IsTreeShowreel => tree != null;
     public bool UsesDwarf => tree != null && tree.UsesDwarf;
     public bool CanUseDwarf => tree != null && tree.CanUseDwarf;
@@ -219,32 +243,31 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     {
         building?.Restart();
         tree?.Restart();
+        fort?.Restart();
     }
+
+    public void ZoomBy(float factor) => zoom = Mathf.Clamp(zoom * factor, .2f, 2f);
+
+    public void Recenter() => focus = center;
 
     public void UpdateView()
     {
         attack?.Advance(Time.unscaledDeltaTime);
         building?.Advance(Time.unscaledDeltaTime);
         tree?.Advance(Time.unscaledDeltaTime);
-        if (NorthPoleInput.Pressed(Key.Home)) focus = center;
+        fort?.Advance(Time.unscaledDeltaTime);
+        if (NorthPoleInput.Pressed(Key.Home)) Recenter();
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
 
-        bool overViewport = NorthPoleGui.Mouse.y > NorthPoleShowreels.ToolbarHeight;
+        bool overViewport = NorthPoleGui.Pointer.y > NorthPoleShowreels.ToolbarHeight;
         if (overViewport)
-            zoom = Mathf.Clamp(zoom * Mathf.Pow(.88f, NorthPoleInput.Scroll), .2f, 2f);
+            ZoomBy(Mathf.Pow(.88f, NorthPoleInput.Scroll));
 
-        Vector2 mouse = NorthPoleInput.MousePosition;
-        if (overViewport && NorthPoleInput.MousePressed(2))
+        if (drag.Read(!overViewport, TouchOrbits ? CameraDragMode.Orbit : CameraDragMode.Move, out var mode, out var delta))
         {
-            dragging = true;
-            lastMouse = mouse;
-        }
-        if (!NorthPoleInput.MouseHeld(2) || !Application.isFocused) dragging = false;
-        if (dragging && overViewport)
-        {
-            Vector2 delta = mouse - lastMouse;
-            if (NorthPoleInput.OrbitModifier)
+            if (mode == CameraDragMode.Zoom) ZoomBy(CameraDrag.ZoomFactor(delta));
+            else if (mode == CameraDragMode.Orbit)
             {
                 yaw = Mathf.Repeat(yaw + delta.x * .25f, 360);
                 pitch = Mathf.Clamp(pitch - delta.y * .25f, 1, NorthPoleRtsCamera.MaximumPitch);
@@ -256,18 +279,21 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
                 Ray from = camera.ScreenPointToRay(midpoint);
                 Ray to = camera.ScreenPointToRay(midpoint + delta);
                 if (plane.Raycast(from, out float a) && plane.Raycast(to, out float b))
-                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, building != null ? 8f : attack == null ? 2.5f : 5.5f);
+                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, building != null || fort != null ? 8f : attack == null ? 2.5f : 5.5f);
             }
         }
-        lastMouse = mouse;
         PositionCamera();
     }
 
     public void Dispose()
     {
         RenderPipelineManager.endCameraRendering -= PortraitRendered;
-        stage.SetActive(false);
-        Object.Destroy(stage);
+        fort?.Hide();
+        if (stage != null)
+        {
+            stage.SetActive(false);
+            Object.Destroy(stage);
+        }
         Object.Destroy(portrait);
         tree?.Dispose();
         foreach (var mesh in bakedMeshes) Object.Destroy(mesh);

@@ -8,10 +8,11 @@ public sealed class NorthPoleHome : MonoBehaviour
     static string restartingLevelPath;
     public static bool IsPaused => instance != null && instance.page != Page.Level;
     public static bool PointerOverButton => instance != null &&
-        (IsPaused || ExitButton.Contains(NorthPoleGui.Mouse));
+        (IsPaused || ExitButton.Contains(NorthPoleGui.Pointer));
 
     static Rect ExitButton => new Rect(728, 16, 180, 28);
     Page page;
+    bool levelStarted;
     Scene level;
     float previousTimeScale;
     bool previousAudioPause;
@@ -28,6 +29,7 @@ public sealed class NorthPoleHome : MonoBehaviour
         instance.showreels = new NorthPoleShowreels(santa);
         bool restarting = restartingLevelPath == instance.level.path;
         restartingLevelPath = null;
+        instance.levelStarted = restarting;
         if (!restarting) instance.OpenHome();
     }
 
@@ -125,9 +127,20 @@ public sealed class NorthPoleHome : MonoBehaviour
                 return;
             }
 
-            if (GUI.Button(action, "Continue level", button)) Resume();
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && levelStarted;
+            if (GUI.Button(action, "Continue level", button) && levelStarted) Resume();
+            GUI.enabled = enabled;
             action.y += 76;
-            if (GUI.Button(action, "Restart level", button)) Restart();
+            if (GUI.Button(action, levelStarted ? "Restart level" : "Start level", button))
+            {
+                if (levelStarted) Restart();
+                else
+                {
+                    levelStarted = true;
+                    Resume();
+                }
+            }
             action.y += 76;
             if (GUI.Button(action, "Showreels", button)) page = Page.Showreels;
             action.y += 76;
