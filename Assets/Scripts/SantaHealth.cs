@@ -15,8 +15,15 @@ public sealed class SantaHealth : MonoBehaviour
         HitsTaken++;Health=Mathf.Max(0,Health-amount);hitUntil=Time.time+.2f;
         protectedUntil=Time.time+1; // A crowd cannot drain Santa instantly.
         if(Health>0)return;
-        var controller=GetComponent<CharacterController>();controller.enabled=false;
-        transform.position=start;controller.enabled=true;Health=100;DisplayHealth=100;
+        var player=GetComponent<SantaPlayer>();
+        var bases=BaseBuildingGame.Instance;
+        Vector3 point=default;
+        bool found=bases!=null&&bases.TryRespawnPoint(out point);
+        if(!found)found=player.TryGroundPosition(start,out point);
+        if(found)player.Teleport(point);
+        var camera=Camera.main!=null?Camera.main.GetComponent<NorthPoleRtsCamera>():null;
+        if(camera!=null)camera.Recenter();
+        Health=100;DisplayHealth=100;
         respawnUntil=Time.time+3;protectedUntil=respawnUntil;
     }
     void Update(){DisplayHealth=Mathf.MoveTowards(DisplayHealth,Health,8*Time.deltaTime);}
@@ -38,7 +45,7 @@ public sealed class SantaHealth : MonoBehaviour
                 GUI.color=oldColor;
             }
         }
-        if(Time.time<respawnUntil)GUI.Box(new Rect(NorthPoleGui.Width/2-160,16,320,35),"Santa returned to the starting point.");
+        if(Time.time<respawnUntil)GUI.Box(new Rect(NorthPoleGui.Width/2-160,16,320,35),"Santa recovered with full health.");
         if(Time.time<hitUntil){var old=GUI.color;GUI.color=new Color(1,.1f,.05f,.13f);GUI.DrawTexture(new Rect(0,0,NorthPoleGui.Width,NorthPoleGui.Height),Texture2D.whiteTexture);GUI.color=old;}
     }
 }

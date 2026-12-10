@@ -14,6 +14,8 @@ Construction times are working time: 8 seconds per igloo, 12 seconds for walls, 
 
 Santa's movement, camera and bazooka controls are retained. Clicking the construction panel does not fire the bazooka. Igloo entrances and the fort gate are walkable.
 
+Santa respawn (2026-12-10): at zero health, Santa returns to clear ground in the centre of the nearest base with a completed igloo. An occupied centre uses a nearby clear courtyard spot; a blocked courtyard makes him try another base. Before any igloos are complete, he uses the nearest clear base clearing. He recovers full health and three seconds of protection, falling speed resets, and the camera follows him again. Construction and resources remain intact.
+
 For this prototype, builds are free, one construction job runs at each site at a time, and construction resets when Play mode ends.
 
 Works in the existing SantaExploration scene. NorthPoleBaseBuilding is also included as a separate starter scene.
