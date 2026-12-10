@@ -13,6 +13,7 @@ public sealed class NorthPoleShowreels : IDisposable
         public readonly string BuildingResource;
         public readonly bool IsTreeShowreel;
         public readonly bool IsFortShowreel;
+        public readonly bool IsStoneSpawnShowreel;
         public NorthPoleCharacterViewer Viewer;
 
         public Tile(string name, Func<Transform> actor, string attackerResource = null, bool treeShowreel = false, bool fortShowreel = false)
@@ -24,10 +25,11 @@ public sealed class NorthPoleShowreels : IDisposable
             IsFortShowreel = fortShowreel;
         }
 
-        public Tile(string name, string buildingResource)
+        public Tile(string name, string buildingResource, bool stoneSpawnShowreel = false)
         {
             Name = name;
             BuildingResource = buildingResource;
+            IsStoneSpawnShowreel = stoneSpawnShowreel;
         }
     }
 
@@ -48,6 +50,7 @@ public sealed class NorthPoleShowreels : IDisposable
             new Tile("Coal Mine", "Buildings/CoalMine"),
             new Tile("Stone Mine", "Buildings/StoneMine"),
             new Tile("Snow Press", "Buildings/SnowmanFactory"),
+            new Tile("Stone Snowman Spawn", "Buildings/StoneSnowman", stoneSpawnShowreel: true),
             new Tile("Tree Harvesting", () => santa.transform, treeShowreel: true),
             new Tile("Igloo Base", () => santa.transform, fortShowreel: true)
         };
@@ -99,7 +102,8 @@ public sealed class NorthPoleShowreels : IDisposable
             {
                 var model = Resources.Load<GameObject>(tiles[i].BuildingResource);
                 if (model != null)
-                    tiles[i].Viewer = new NorthPoleCharacterViewer(null, pine, snow, i, buildingPrefab: model);
+                    tiles[i].Viewer = new NorthPoleCharacterViewer(null, pine, snow, i, buildingPrefab: model,
+                        stoneSpawnShowreel: tiles[i].IsStoneSpawnShowreel);
                 else Debug.LogError("Showreel prefab missing: " + tiles[i].BuildingResource);
                 continue;
             }
@@ -145,7 +149,7 @@ public sealed class NorthPoleShowreels : IDisposable
         GUI.DrawTexture(controls, Texture2D.whiteTexture, ScaleMode.StretchToFill, false, 0,
             new Color(.055f, .095f, .15f), 0, 0);
         var navigation = new GUIStyle(GUI.skin.button) { fontSize = 20 };
-        var title = new GUIStyle(GUI.skin.label) { fontSize = 27, fontStyle = FontStyle.Bold };
+        var title = new GUIStyle(GUI.skin.label) { fontSize = current.Name.Length > 17 ? 22 : 27, fontStyle = FontStyle.Bold };
         if (GUI.Button(new Rect(20, 16, 184, 44), "Back to showreels", navigation)) requested = null;
         GUI.Label(new Rect(226, 14, 245, 48), current.Name, title);
         float restartX = 475;

@@ -42,9 +42,15 @@ public sealed class StoneSnowmanSpawn : MonoBehaviour
     }
     void Pose(float time)
     {
+        ShowDelivery(delivery.transform,Centre,Exit,transform.rotation,time);
+        if(time>=RiseSeconds)delivery.transform.position=Path(Mathf.Clamp01((time-RiseSeconds)/WalkSeconds));
+    }
+    // Shared pose sampler for the isolated, unscaled-time showreel.
+    internal static void ShowDelivery(Transform actor,Vector3 centre,Vector3 exit,Quaternion facing,float time)
+    {
         float rise=Mathf.Clamp01(time/RiseSeconds),walk=Mathf.Clamp01((time-RiseSeconds)/WalkSeconds);
-        delivery.transform.position=time<RiseSeconds?Centre-Vector3.up*Mathf.SmoothStep(3,0,rise):Path(walk);
-        delivery.transform.rotation=transform.rotation*Quaternion.Euler(0,time<RiseSeconds?720*Mathf.SmoothStep(0,1,rise):0,walk>0&&walk<1?Mathf.Sin(walk*48)*2:0);
+        actor.position=time<RiseSeconds?centre-Vector3.up*Mathf.SmoothStep(3,0,rise):Vector3.Lerp(centre,exit,walk);
+        actor.rotation=facing*Quaternion.Euler(0,time<RiseSeconds?720*Mathf.SmoothStep(0,1,rise):0,walk>0&&walk<1?Mathf.Sin(walk*48)*2:0);
     }
     public void Tick(float dt)
     {
