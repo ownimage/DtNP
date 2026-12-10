@@ -61,6 +61,27 @@ public sealed class BaseBuildingGame : MonoBehaviour
         }
     }
     public void Select(FortBaseSite site){Selected=site;selectedIgloo=0;}
+    public bool TryRespawnPoint(out Vector3 point)
+    {
+        point=default;
+        if(Player==null||Sites==null)return false;
+        Physics.SyncTransforms();
+        // Prefer the closest established outpost, then an unused clearing.
+        foreach(var site in Sites.Where(s=>s!=null&&s.gameObject.activeInHierarchy)
+            .OrderByDescending(s=>s.IglooCount>0)
+            .ThenBy(s=>Vector3.ProjectOnPlane(s.transform.position-Player.transform.position,Vector3.up).sqrMagnitude))
+        {
+            if(Player.TryGroundPosition(site.transform.position,out point))return true;
+            // Stay in the open courtyard, well inside the corner igloos and wall ring.
+            for(int ring=1;ring<=3;ring++)
+                for(int i=0;i<8;i++)
+                {
+                    Vector3 offset=Quaternion.Euler(0,i*45,0)*Vector3.forward*(ring*.75f);
+                    if(Player.TryGroundPosition(site.transform.position+offset,out point))return true;
+                }
+        }
+        return false;
+    }
     public static bool PointerOverPanel()
     {
         return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);

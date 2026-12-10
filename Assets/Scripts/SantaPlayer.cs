@@ -9,6 +9,37 @@ public class SantaPlayer : MonoBehaviour
     public bool IsMoving { get; private set; }
     public Vector3 MovementDirection { get; private set; }
 
+    public void Teleport(Vector3 point)
+    {
+        controller.enabled = false;
+        transform.position = point;
+        verticalVelocity = 0;
+        IsMoving = false;
+        MovementDirection = Vector3.zero;
+        controller.enabled = true;
+    }
+
+    // Test the full, scaled capsule above the snow, not an igloo roof or a rig pivot.
+    public bool TryGroundPosition(Vector3 point, out Vector3 position)
+    {
+        Vector3 scale = transform.lossyScale;
+        float radius = controller.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+        float halfHeight = Mathf.Max(radius, controller.height * Mathf.Abs(scale.y) * .5f);
+        Vector3 offset = transform.TransformVector(controller.center);
+        position = SnowmanEnemyGame.Ground(point);
+        position.y += .08f + halfHeight - offset.y;
+        Vector3 center = position + offset;
+        Vector3 segment = Vector3.up * (halfHeight - radius);
+        foreach (var obstacle in Physics.OverlapCapsule(center - segment, center + segment, radius,
+            ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (obstacle.transform.IsChildOf(transform) || Physics.GetIgnoreCollision(controller, obstacle)
+                || Physics.GetIgnoreLayerCollision(gameObject.layer, obstacle.gameObject.layer)) continue;
+            return false;
+        }
+        return true;
+    }
+
     void Awake()
     {
         controller = GetComponent<CharacterController>();
