@@ -6,6 +6,8 @@ using UnityEngine;
 public sealed class FortBaseSite : MonoBehaviour
 {
     public const float Radius=5.6f;
+    // Clearance for the current 2.55m Santa capsule and accepted terrain variation.
+    const float IglooHeightScale=1.18f;
     public string siteName;
     public NorthPoleBaseKit kit;
     public ElfBuilder Worker { get; private set; }
@@ -22,11 +24,32 @@ public sealed class FortBaseSite : MonoBehaviour
     public bool CanInteract => BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.Player!=null
         &&Vector3.Distance(BaseBuildingGame.Instance.Player.transform.position,transform.position)<10;
 
+    public int PlannedIgloos { get; private set; }
+    public int PlannedCannons { get; private set; }
+    public bool PlannedWalls { get; private set; }
+    bool automatic;
+    public bool SetPlan(int iglooTarget,int cannonTarget,bool walls)
+    {
+        if(iglooTarget<1||iglooTarget>4||cannonTarget<0||cannonTarget>iglooTarget)return false;
+        PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
+        PlannedCannons=Mathf.Max(PlannedCannons,cannonTarget);
+        PlannedWalls|=walls;automatic=true;return true;
+    }
+    void Update()
+    {
+        if(NorthPoleHome.IsPaused||!automatic||Busy)return;
+        if(IglooCount==0){BuildIgloo();return;}
+        for(int i=0;i<Mathf.Min(IglooCount,PlannedCannons);i++)
+            if(!HasCannon(i)){UpgradeCannon(i);return;}
+        if(PlannedWalls&&!HasWalls){BuildWalls();return;}
+        if(IglooCount<PlannedIgloos){BuildIgloo();return;}
+        JobName="Build plan complete";
+    }
     Vector3 Slot(int index) => transform.position+Quaternion.Euler(0,index*90,0)*Vector3.forward*Radius;
     Quaternion SlotRotation(int index) => Quaternion.Euler(0,index*90+180,0);
     public bool BuildIgloo()
     {
-        if(!CanInteract||Busy||IglooCount>=4||(IglooCount>0&&!HasWalls))return false;
+        if((!automatic&&!CanInteract)||Busy||IglooCount>=4)return false;
         int index=IglooCount;Vector3 location=Slot(index);
         BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
             ()=>CreateIgloo(index,HasWalls),8,model=>
@@ -37,7 +60,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool UpgradeCannon(int index)
     {
-        if(!CanInteract||Busy||index<0||index>=IglooCount||upgraded.Contains(index))return false;
+        if((!automatic&&!CanInteract)||Busy||index<0||index>=IglooCount||upgraded.Contains(index))return false;
         var igloo=igloos[index];Vector3 point=igloo.transform.position;
         BeginJob("Installing cannon on igloo "+(index+1),point+(transform.position-point).normalized*3.8f,point,
             ()=>CreateCannon(igloo),6,
@@ -46,8 +69,8 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool BuildWalls()
     {
-        if(!CanInteract||Busy||IglooCount==0||HasWalls)return false;
-        BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*4.75f,transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*Radius,
+        if((!automatic&&!CanInteract)||Busy||IglooCount==0||HasWalls)return false;
+        BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,45,0)*Vector3.forward*4.4f,transform.position+Quaternion.Euler(0,45,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {
                 HasWalls=true;
@@ -60,11 +83,18 @@ public sealed class FortBaseSite : MonoBehaviour
     internal GameObject CreateIgloo(int index,bool removeWalls)
     {
         if(removeWalls)RemoveWallsAt(index);
-        return Instantiate(kit.igloo,Slot(index),SlotRotation(index),transform);
+        var igloo=Instantiate(kit.igloo,Slot(index),SlotRotation(index),transform);
+        igloo.transform.localScale=Vector3.Scale(igloo.transform.localScale,new Vector3(1,IglooHeightScale,1));
+        return igloo;
     }
 
-    internal GameObject CreateCannon(GameObject igloo) =>
-        Instantiate(kit.cannon,igloo.transform.position+Vector3.up*3.02f,igloo.transform.rotation,igloo.transform);
+    internal GameObject CreateCannon(GameObject igloo)
+    {
+        var cannon=Instantiate(kit.cannon,igloo.transform.TransformPoint(Vector3.up*3.02f),igloo.transform.rotation,igloo.transform);
+        // Keep the cannon's original proportions on the raised roof.
+        cannon.transform.localScale=Vector3.Scale(kit.cannon.transform.localScale,new Vector3(1,1/IglooHeightScale,1));
+        return cannon;
+    }
 
     internal GameObject CreateWalls()
     {
@@ -76,6 +106,7 @@ public sealed class FortBaseSite : MonoBehaviour
             var wall=Instantiate(kit.wall,transform.position+Quaternion.Euler(0,angle,0)*Vector3.forward*Radius,
                 Quaternion.Euler(0,angle,0),ring.transform);wall.name="Wall "+angle;wallSections.Add(wall);
         }
+        for(int slot=1;slot<IglooCount;slot++)RemoveWallsAt(slot);
         return ring;
     }
 
@@ -116,9 +147,12 @@ public sealed class FortBaseSite : MonoBehaviour
             elapsed+=Time.deltaTime;Progress=Mathf.Clamp01(elapsed/duration);reveal.Reveal(Progress);yield return null;
             if(walkPerimeter&&section<3&&Progress>=(section+1)*.25f)
             {
-                section++;float angle=new[]{30f,100f,200f,280f}[section];
+                // Return through the courtyard so later walls never route through completed igloos.
+                Worker.GoTo(transform.position+Vector3.up*.05f,transform.position);
+                while(!Worker.Arrived)yield return null;
+                section++;float angle=new[]{45f,135f,225f,315f}[section];
                 Vector3 radial=Quaternion.Euler(0,angle,0)*Vector3.forward;
-                Worker.GoTo(transform.position+radial*4.75f+Vector3.up*.05f,transform.position+radial*Radius);
+                Worker.GoTo(transform.position+radial*4.4f+Vector3.up*.05f,transform.position+radial*Radius);
                 while(!Worker.Arrived)yield return null;
                 Worker.SetWorking(true);
             }
@@ -132,8 +166,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     void TeleportSanta(Vector3 point)
     {
-        var player=BaseBuildingGame.Instance.Player;var controller=player.GetComponent<CharacterController>();
-        controller.enabled=false;player.transform.position=point;controller.enabled=true;
+        BaseBuildingGame.Instance.Player.Teleport(point);
     }
     void OnGUI()
     {

@@ -1,24 +1,18 @@
 Defend the North Pole — Base-building prototype
 
-Walk toward an amber flag and press F to select that base site.
-Use the construction panel at the bottom left of the Game view.
+Left-click empty snow to open the base planner. The full 17-metre-wide footprint must fit on nearly level ground, away from trees (including regrowing trees), buildings, other characters, other bases and the world edge. Enemy mine sites, factory clearing and its exit lane remain reserved. A footprint ring and message indicate whether the location fits. Trees are not removed for placement.
 
-1. Build the first igloo. An elf arrives, walks to the job and hammers while the ice-block courses appear.
-2. Install a roof cannon on an igloo. Completed cannons automatically target nearby snowmen.
-3. Build circular fort walls. The elf works around the perimeter. A permanent entrance remains between the south and east igloos.
-4. Add the remaining corner igloos, up to four at each site. Each igloo can have its own cannon; use the numbered buttons to choose which one to upgrade.
+Choose Circular fort walls (optional), 1–4 igloos and 0–one roof cannon per igloo. Click Create base and build plan. There is no fixed number of bases. Each base gets its own elf, who completes the plan automatically even when Santa leaves. Different bases can build simultaneously, one job per base. Work times are 8 seconds per igloo, 12 seconds for walls and 6 seconds per cannon, plus travel.
 
-There are three sites: Holly Clearing, Aurora Ridge, and Frostpine Camp. Each has its own elf and construction progress. Return near a site to give it orders, or press F near another flag to change the selected site.
+The elf builds the first igloo, its requested cannon, walls if selected, then the remaining igloos and requested cannons. Multiple igloos do not require walls. Cannons fire automatically. Runtime igloos have extra headroom for Santa on uneven ground, with cannons aligned to their raised roofs; this is also reflected in the base showreel. Completed igloo entrances and the permanent fort gate are walkable; walls leave openings around all existing igloos.
 
-Construction times are working time: 8 seconds per igloo, 12 seconds for walls, and 6 seconds per cannon, plus the elf's travel time. The elf uses the imported Human Crafting hammering start, loop and stop animations on a Humanoid rig.
+Click an existing building or ground inside its footprint to select it, or press F for the nearest base. Increase counts or add walls, then click Extend automatic build plan. Confirmed plans cannot be reduced or cancelled; there is no demolition. Cancel placement or Escape dismisses an unconfirmed location. Builds are free and reset when Play ends. Workers use direct routes within the clear footprint; later moving obstructions may delay them.
 
-Santa's movement, camera and bazooka controls are retained. Clicking the construction panel does not fire the bazooka. Igloo entrances and the fort gate are walkable.
+Ground clicks used by the planner and construction-panel clicks do not fire the bazooka. Click snowmen to shoot. Camera modifier drags do not place bases. Base placement currently uses a mouse; touch retains snowman-fire and camera controls.
 
-Santa respawn (2026-12-10): at zero health, Santa returns to clear ground in the centre of the nearest base with a completed igloo. An occupied centre uses a nearby clear courtyard spot; a blocked courtyard makes him try another base. Before any igloos are complete, he uses the nearest clear base clearing. He recovers full health and three seconds of protection, falling speed resets, and the camera follows him again. Construction and resources remain intact.
+Santa respawn: at zero health, Santa returns to clear ground in the courtyard of the nearest created base with a completed igloo, then tries unfinished bases. With no suitable bases he tries his original start, or recovers in place if that is blocked. He recovers full health and three seconds of protection. Falling speed resets and the camera follows him again. Construction and resources remain intact.
 
-For this prototype, builds are free, one construction job runs at each site at a time, and construction resets when Play mode ends.
-
-Works in the existing SantaExploration scene. NorthPoleBaseBuilding is also included as a separate starter scene.
+Works in SantaExploration and NorthPoleBaseBuilding. Stop and restart Play to load these changes; existing standalone executables require rebuilding.
 
 Resources and settings: stand still near a pine and hold R for 2.5 seconds to gather 10 wood. The currency panel shows wood, stone and coal; Santa can collect wood; the Dark Elf mines stone and coal into his own separate balances. In F2 Settings, the Snowmen tab pauses/resumes snowmen, the Dark Elf and his press. The stone mine uses the supplied textured mesh. During its eight seconds of building work, it rises from below the snow and turns into place with swirling dust; it becomes solid at completion. The coal mine also uses its supplied textured mesh and the same rise, turn and swirling-dust construction animation. Once built, its tower wheel turns slowly, completing one revolution every 30 seconds; pausing enemies also stops the wheel. Both foundations sit slightly into the snow, with the coal entrance facing the worker's approach. Santa and the Dark Elf are a little taller than the snowmen. Santa's trousers and cuffs cover his animated legs continuously, and his boots stay grounded while walking, running and aiming.
 

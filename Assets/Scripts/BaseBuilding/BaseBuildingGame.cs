@@ -2,14 +2,34 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[DefaultExecutionOrder(100)]
 public sealed class BaseBuildingGame : MonoBehaviour
 {
     public static BaseBuildingGame Instance { get; private set; }
     public SantaPlayer Player { get; private set; }
     public FortBaseSite[] Sites { get; private set; }
     public FortBaseSite Selected { get; private set; }
-    int selectedIgloo;
+    NorthPoleBaseKit kit;
+    Vector3? candidate;
+    int plannedIgloos=1, plannedCannons;
+    bool plannedWalls=true;
+    string placementMessage="";
+    LineRenderer preview;
+    Material previewMaterial;
+    public bool ConsumingGroundClick { get; private set; }
+    public const float FootprintRadius=8.5f;
     Rect panel;
+    readonly Bounds[] industryPlots={
+        new Bounds(DarkElfIndustry.StoneSite+new Vector3(0,0,-.8f),new Vector3(7,1,9)),
+        new Bounds(DarkElfIndustry.CoalSite+new Vector3(.5f,0,-.8f),new Vector3(8,1,9)),
+        new Bounds(DarkElfIndustry.PressSite+new Vector3(0,0,-1.5f),new Vector3(11,1,13))
+    };
+    static bool OverlapsPlot(Vector3 point,float radius,Bounds plot)
+    {
+        float dx=point.x-Mathf.Clamp(point.x,plot.min.x,plot.max.x);
+        float dz=point.z-Mathf.Clamp(point.z,plot.min.z,plot.max.z);
+        return dx*dx+dz*dz<radius*radius;
+    }
     GUIStyle title,copy;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Initialize(){SceneManager.sceneLoaded-=Loaded;SceneManager.sceneLoaded+=Loaded;Spawn();}
@@ -22,45 +42,104 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void Awake()
     {
         Instance=this;Player=FindAnyObjectByType<SantaPlayer>();
-        var kit=Resources.Load<NorthPoleBaseKit>("NorthPoleBaseKit");
-        if(kit==null){Debug.LogError("North Pole base-building assets are missing");enabled=false;return;}
-        var points=new[]{new Vector3(0,0,-14),new Vector3(-14,0,13),new Vector3(14,0,13)};
-        var names=new[]{"Holly Clearing","Aurora Ridge","Frostpine Camp"};Sites=new FortBaseSite[points.Length];
-        for(int i=0;i<points.Length;i++)
-        {
-            var site=new GameObject(names[i]);site.transform.SetParent(transform);site.transform.position=points[i];
-            Sites[i]=site.AddComponent<FortBaseSite>();Sites[i].siteName=names[i];Sites[i].kit=kit;
-            MakeMarker(site.transform,kit);
-        }
-        // Tree trunks and branch colliders are disabled together, leaving space for each complete fort.
-        foreach(var tree in FindObjectsByType<CapsuleCollider>())
-            if(tree.name.Contains("Pine")&&Sites.Any(s=>Vector3.ProjectOnPlane(tree.transform.position-s.transform.position,Vector3.up).magnitude<10))
-                tree.gameObject.SetActive(false);
+        kit=Resources.Load<NorthPoleBaseKit>("NorthPoleBaseKit");
+        Sites=new FortBaseSite[0];
+        if(kit==null){Debug.LogError("North Pole base-building assets are missing");enabled=false;}
     }
-    void Start()
-    {
-        // Keep the existing snowman targets clear of the new construction plots.
-        var targets=FindObjectsByType<SnowmanTarget>();int i=0;
-        foreach(var target in targets)
-        {
-            if(!Sites.Any(s=>Vector3.Distance(s.transform.position,target.transform.position)<9))continue;
-            Vector3[] lanes={new Vector3(-7,0,0),new Vector3(7,0,0),new Vector3(0,0,7)};
-            Vector3 p=lanes[i%lanes.Length]+new Vector3((i/3-2)*1.4f,.1f,0);i++;
-            target.transform.position=p;
-        }
-    }
-    void OnDestroy(){if(Instance==this)Instance=null;}
+    void OnDestroy(){if(previewMaterial!=null)Destroy(previewMaterial);if(Instance==this)Instance=null;}
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
-        panel=new Rect(16,NorthPoleGui.Height-318,370,302);
+        panel=new Rect(16,NorthPoleGui.Height-342,390,326);
+        if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
+        if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))ClearCandidate();
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F))
         {
-            var closest=Sites.OrderBy(s=>(s.transform.position-Player.transform.position).sqrMagnitude).First();
-            if(closest.CanInteract){Selected=closest;selectedIgloo=0;}
+            var closest=Sites.Where(s=>s!=null).OrderBy(s=>(s.transform.position-Player.transform.position).sqrMagnitude).FirstOrDefault();
+            if(closest!=null)Select(closest);
+        }
+        if(!Application.isFocused||Camera.main==null||CameraDrag.HasModifier||
+            !NorthPoleInput.MousePressed(0)||PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel())return;
+        SelectAtRay(Camera.main.ScreenPointToRay(NorthPoleInput.MousePosition));
+    }
+    void SelectAtRay(Ray ray)
+    {
+        if(!Physics.Raycast(ray,out var hit,Camera.main.farClipPlane,~(1<<2),QueryTriggerInteraction.Ignore))return;
+        var existing=hit.collider.GetComponentInParent<FortBaseSite>();
+        if(existing!=null){Select(existing);ConsumingGroundClick=true;return;}
+        if(!IsGround(hit.collider))return;
+        ConsumingGroundClick=true;
+        var nearby=Sites.FirstOrDefault(s=>Vector3.ProjectOnPlane(s.transform.position-hit.point,Vector3.up).magnitude<FootprintRadius);
+        if(nearby!=null){Select(nearby);return;}
+        Selected=null;candidate=hit.point;
+        bool valid=CanPlaceBase(hit.point,out var center,out placementMessage);
+        candidate=center;
+        if(preview==null)
+        {
+            preview=new GameObject("Proposed base footprint").AddComponent<LineRenderer>();
+            preview.transform.SetParent(transform);preview.loop=true;preview.widthMultiplier=.12f;
+            preview.positionCount=64;previewMaterial=new Material(kit.marker);preview.sharedMaterial=previewMaterial;
+        }
+        previewMaterial.color=valid?Color.green:Color.red;
+        preview.gameObject.SetActive(true);
+        for(int i=0;i<64;i++)
+        {
+            Vector3 point=center+Quaternion.Euler(0,i*360f/64,0)*Vector3.forward*FootprintRadius;
+            preview.SetPosition(i,SnowmanEnemyGame.Ground(point)+Vector3.up*.1f);
         }
     }
-    public void Select(FortBaseSite site){Selected=site;selectedIgloo=0;}
+    static bool IsGround(Collider collider) => collider.GetComponent<NorthPoleLandscape>()!=null||collider.name=="Snowfield";
+    public bool CanPlaceBase(Vector3 point,out Vector3 center,out string reason)
+    {
+        center=SnowmanEnemyGame.Ground(point);reason="";
+        float r=FootprintRadius;
+        if(Mathf.Abs(center.x)+r>NorthPoleLandscape.Size/2-1||Mathf.Abs(center.z)+r>NorthPoleLandscape.Size/2-1)
+            reason="The full base must fit inside the snowfield.";
+        else if(Sites.Any(s=>s!=null&&Vector3.ProjectOnPlane(s.transform.position-point,Vector3.up).magnitude<r*2+1))
+            reason="Leave room between bases.";
+        // Reserve actual future structures, work points and the first three outlet metres.
+        // The much larger tree-free factory clearing/lane is traversable land, not a building plot.
+        else if(industryPlots.Any(plot=>OverlapsPlot(point,r,plot)))
+            reason="This footprint overlaps an enemy building or its working space.";
+        if(reason.Length>0)return false;
+        // Sample the entire footprint on the actual landscape collider, never a roof.
+        var landscape=FindAnyObjectByType<NorthPoleLandscape>();
+        var ground=landscape!=null?landscape.GetComponent<Collider>():null;
+        if(ground==null){reason="No snowfield found.";return false;}
+        for(float x=-r;x<=r;x+=1)
+        for(float z=-r;z<=r;z+=1)
+        {
+            if(x*x+z*z>r*r)continue;
+            if(!ground.Raycast(new Ray(center+new Vector3(x,30,z),Vector3.down),out var sample,60)||
+                Mathf.Abs(sample.point.y-center.y)>.3f||Vector3.Angle(sample.normal,Vector3.up)>8)
+            {reason="Choose more level ground for the whole base.";return false;}
+        }
+        // Reserve regrowing trees too, even when their colliders are temporarily off.
+        foreach(var tree in HarvestableTree.Trees)
+            if(tree!=null&&tree.gameObject.activeInHierarchy&&tree.ReservesGround(center,r))
+            {reason="Trees need to be outside the base footprint.";return false;}
+        foreach(var obstacle in Physics.OverlapCapsule(center+Vector3.up*.4f,center+Vector3.up*5,r,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(IsGround(obstacle)||obstacle.transform.IsChildOf(Player.transform))continue;
+            // Capsule end caps are deliberately conservative around tall scenery.
+            reason="The footprint overlaps "+obstacle.name+". Choose clear ground.";return false;
+        }
+        reason="Room for a base. Choose your plan below.";return true;
+    }
+    public FortBaseSite CreateBase(Vector3 point,int igloos,int cannons,bool walls)
+    {
+        if(igloos<1||igloos>4||cannons<0||cannons>igloos||!CanPlaceBase(point,out var center,out placementMessage))return null;
+        var root=new GameObject("Santa base "+(Sites.Length+1));root.transform.SetParent(transform);root.transform.position=center;
+        var site=root.AddComponent<FortBaseSite>();site.siteName=root.name;site.kit=kit;
+        Sites=Sites.Concat(new[]{site}).ToArray();MakeMarker(root.transform,kit);
+        site.SetPlan(igloos,cannons,walls);Select(site);return site;
+    }
+    void ClearCandidate(){candidate=null;if(preview!=null)preview.gameObject.SetActive(false);}
+    public void Select(FortBaseSite site)
+    {
+        ClearCandidate();Selected=site;
+        plannedIgloos=site.PlannedIgloos;plannedCannons=site.PlannedCannons;plannedWalls=site.PlannedWalls;
+    }
     public bool TryRespawnPoint(out Vector3 point)
     {
         point=default;
@@ -113,36 +192,42 @@ public sealed class BaseBuildingGame : MonoBehaviour
         if(title==null){title=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};copy=new GUIStyle(GUI.skin.label){wordWrap=true,fontSize=14};}
         GUI.Box(panel,GUIContent.none);GUILayout.BeginArea(new Rect(panel.x+14,panel.y+10,panel.width-28,panel.height-20));
         GUILayout.Label("NORTH POLE OUTPOSTS",title);
-        if(Selected==null)
+        if(Selected==null&&!candidate.HasValue)
         {
-            GUILayout.Label("Find an amber flag and press F to select a base site.",copy);
-            foreach(var site in Sites)GUILayout.Label(site.siteName+" — "+Mathf.RoundToInt(Vector3.Distance(Player.transform.position,site.transform.position))+" m",copy);
-            GUILayout.Space(8);GUILayout.Label("Each site supports four igloos, roof cannons, and a circular snow fort. An elf builds every upgrade.",copy);
+            GUILayout.Label("Click empty snow to plan a base wherever the full footprint fits. Click an existing base to select it, or press F for the nearest base.",copy);
+            GUILayout.Space(10);
+            GUILayout.Label("Choose walls, 1–4 igloos and roof cannons. An elf completes the whole plan automatically. Builds are free.",copy);
         }
         else
         {
-            var site=Selected;GUILayout.Label(site.siteName+"   •   Igloos "+site.IglooCount+" / 4",copy);
-            if(!site.CanInteract)GUILayout.Label("Return to this site to order construction. Press F near another flag to switch.",copy);
-            else GUILayout.Label(site.Worker!=null?site.Worker.Activity:"An elf will arrive with your first build order.",copy);
-            GUI.enabled=site.CanInteract&&!site.Busy&&site.IglooCount<4&&(site.IglooCount==0||site.HasWalls);
-            if(GUILayout.Button(site.IglooCount==0?"Build first igloo  •  8 seconds":"Add next corner igloo  •  8 seconds",GUILayout.Height(30)))site.BuildIgloo();
-            GUI.enabled=site.CanInteract&&!site.Busy&&site.IglooCount>0&&!site.HasWalls;
-            if(GUILayout.Button("Build circular fort walls  •  12 seconds",GUILayout.Height(30)))site.BuildWalls();
-            GUI.enabled=true;
-            if(site.IglooCount>0)
+            var site=Selected;
+            GUILayout.Label(site!=null?site.siteName+" • "+site.IglooCount+" igloos • "+site.CannonCount+" cannons":"NEW BASE",copy);
+            plannedWalls=GUILayout.Toggle(plannedWalls,"Circular fort walls");
+            if(site!=null&&site.PlannedWalls)plannedWalls=true;
+            GUILayout.Label("Igloos: "+plannedIgloos,copy);
+            plannedIgloos=GUILayout.SelectionGrid(plannedIgloos-1,new[]{"1","2","3","4"},4)+1;
+            plannedIgloos=Mathf.Max(plannedIgloos,site!=null?site.PlannedIgloos:1);
+            plannedCannons=Mathf.Clamp(plannedCannons,site!=null?site.PlannedCannons:0,plannedIgloos);
+            GUILayout.Label("Roof cannons: "+plannedCannons+" (one per igloo)",copy);
+            plannedCannons=GUILayout.SelectionGrid(plannedCannons,Enumerable.Range(0,plannedIgloos+1).Select(i=>i.ToString()).ToArray(),plannedIgloos+1);
+            if(site!=null)plannedCannons=Mathf.Max(plannedCannons,site.PlannedCannons);
+            bool valid=site!=null;
+            if(candidate.HasValue)
             {
-                selectedIgloo=Mathf.Clamp(selectedIgloo,0,site.IglooCount-1);
-                GUILayout.BeginHorizontal();GUILayout.Label("Upgrade igloo:");
-                for(int i=0;i<site.IglooCount;i++){if(GUILayout.Toggle(selectedIgloo==i,(i+1).ToString(),"Button"))selectedIgloo=i;}
-                GUILayout.EndHorizontal();
-                GUI.enabled=site.CanInteract&&!site.Busy&&!site.HasCannon(selectedIgloo);
-                if(GUILayout.Button(site.HasCannon(selectedIgloo)?"Cannon installed":"Install roof cannon  •  6 seconds",GUILayout.Height(30)))site.UpgradeCannon(selectedIgloo);
+                valid=CanPlaceBase(candidate.Value,out _,out placementMessage);
+                if(previewMaterial!=null)previewMaterial.color=valid?Color.green:Color.red;
+            }
+            GUILayout.Label(site!=null?site.JobName:placementMessage,copy);
+            GUI.enabled=valid;
+            if(GUILayout.Button(site==null?"Create base and build plan":"Extend automatic build plan",GUILayout.Height(30)))
+            {
+                if(site==null)CreateBase(candidate.Value,plannedIgloos,plannedCannons,plannedWalls);
+                else site.SetPlan(plannedIgloos,plannedCannons,plannedWalls);
             }
             GUI.enabled=true;
-            if(site.Busy)GUILayout.Label(site.JobName+"  "+Mathf.RoundToInt(site.Progress*100)+"%",copy);
-            else if(site.IglooCount>0&&!site.HasWalls)GUILayout.Label("Build the walls to unlock three more igloo corners.",copy);
+            if(site!=null)GUILayout.Label("Plan: "+site.PlannedIgloos+" igloos, "+site.PlannedCannons+" cannons"+(site.PlannedWalls?", walls":"")+(site.Busy?" • "+Mathf.RoundToInt(site.Progress*100)+"%":""),copy);
+            else if(GUILayout.Button("Cancel placement"))ClearCandidate();
         }
         GUILayout.EndArea();GUI.enabled=true;
     }
 }
-

@@ -23,6 +23,12 @@ public sealed class HarvestableTree : MonoBehaviour
     float Clock=>showreel?Time.unscaledTime:Time.time;
     readonly Collider[] occupants=new Collider[64];
 
+    public bool ReservesGround(Vector3 center,float radius)
+    {
+        float x=Mathf.Clamp(center.x,clearance.min.x,clearance.max.x);
+        float z=Mathf.Clamp(center.z,clearance.min.z,clearance.max.z);
+        return new Vector2(center.x-x,center.z-z).sqrMagnitude<radius*radius;
+    }
     void Awake()
     {
         fullScale=transform.localScale;upright=transform.localRotation;
