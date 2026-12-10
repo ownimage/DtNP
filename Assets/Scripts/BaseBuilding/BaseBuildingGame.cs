@@ -52,6 +52,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void OnDestroy(){if(Instance==this)Instance=null;}
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         panel=new Rect(16,NorthPoleGui.Height-318,370,302);
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F))
         {
@@ -62,7 +63,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     public void Select(FortBaseSite site){Selected=site;selectedIgloo=0;}
     public static bool PointerOverPanel()
     {
-        return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Mouse);
+        return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);
     }
     static void MakeMarker(Transform site,NorthPoleBaseKit kit)
     {
@@ -85,6 +86,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Sites==null)return;
         if(title==null){title=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};copy=new GUIStyle(GUI.skin.label){wordWrap=true,fontSize=14};}

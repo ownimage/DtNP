@@ -106,6 +106,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F2))ShowSettings=!ShowSettings;
         if(Player==null||EnemiesPaused)return;
     }
@@ -128,13 +129,14 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     }
     public static bool PointerOverPanel()
     {
-        if(NorthPoleMinimap.PointerOverPanel())return true;
+        if(NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
-        Vector2 p=NorthPoleGui.Mouse;
+        Vector2 p=NorthPoleGui.Pointer;
         return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(GUI.Button(Toggle,ShowSettings?"Hide settings  [F2]":"Settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;

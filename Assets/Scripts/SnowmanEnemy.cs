@@ -55,16 +55,24 @@ public sealed class SnowmanEnemy : MonoBehaviour
         if(Time.time<nextShot||!CanFire())return false;
         if(hatAttack!=null)return hatAttack.Begin();
         Vector3 aim=Game.Player.transform.position+Vector3.up*1.2f;
-        var shot=Instantiate(nose.gameObject,nose.position,Quaternion.FromToRotation(Vector3.up,(aim-nose.position).normalized));
-        shot.name="Flying carrot nose";shot.transform.localScale=nose.lossyScale;
-        shot.SetActive(true);shot.AddComponent<SnowmanNose>().Launch((aim-nose.position).normalized,transform);
+        Vector3 heading=(aim-nose.position).normalized;
+        CreateCarrotShot(nose,heading).Launch(heading,transform);
         NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,nose.position);
         nose.gameObject.SetActive(false);restoreNose=Time.time+.65f;
         nextShot=Time.time+2.8f;ShotsFired++;return true;
     }
+    internal static SnowmanNose CreateCarrotShot(Transform carrot,Vector3 heading)
+    {
+        var shot=Instantiate(carrot.gameObject,carrot.position,Quaternion.FromToRotation(Vector3.up,heading));
+        shot.name="Flying carrot nose";
+        shot.transform.localScale=carrot.lossyScale;
+        shot.SetActive(true);
+        return shot.AddComponent<SnowmanNose>();
+    }
     public void HatLaunched(){nextShot=Time.time+2.8f;ShotsFired++;}
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(FactoryExiting||Game==null||Game.Player==null||Game.EnemiesPaused)return;
         if(hatAttack==null&&nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();

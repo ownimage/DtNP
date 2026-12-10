@@ -7,8 +7,15 @@ public static class NorthPoleGui
     public static float Scale=>ScaleFor(Screen.width,Screen.height);
     public static float Width=>Screen.width/Scale;
     public static float Height=>Screen.height/Scale;
-    public static Vector2 MouseBottom=>new Vector2(NorthPoleInput.MousePosition.x,NorthPoleInput.MousePosition.y)/Scale;
-    public static Vector2 Mouse=>new Vector2(MouseBottom.x,Height-MouseBottom.y);
+    public static Vector2 MouseBottom=>(Vector2)NorthPoleInput.MousePosition/Scale;
+    public static Vector2 Pointer
+    {
+        get
+        {
+            Vector2 point=NorthPoleInput.PointerPosition/Scale;
+            return new Vector2(point.x,Height-point.y);
+        }
+    }
     public static Vector3 WorldToScreenPoint(Camera camera,Vector3 world)
     {var p=camera.WorldToScreenPoint(world);return new Vector3(p.x/Scale,p.y/Scale,p.z);}
     public static Scope Begin()=>new Scope(true);

@@ -29,11 +29,7 @@ public sealed class FortBaseSite : MonoBehaviour
         if(!CanInteract||Busy||IglooCount>=4||(IglooCount>0&&!HasWalls))return false;
         int index=IglooCount;Vector3 location=Slot(index);
         BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
-            ()=>
-            {
-                if(HasWalls)RemoveWallsAt(index);
-                return Instantiate(kit.igloo,location,SlotRotation(index),transform);
-            },8,model=>
+            ()=>CreateIgloo(index,HasWalls),8,model=>
             {
                 igloos.Add(model);MoveSantaClear(location,2.3f);
             });
@@ -44,7 +40,7 @@ public sealed class FortBaseSite : MonoBehaviour
         if(!CanInteract||Busy||index<0||index>=IglooCount||upgraded.Contains(index))return false;
         var igloo=igloos[index];Vector3 point=igloo.transform.position;
         BeginJob("Installing cannon on igloo "+(index+1),point+(transform.position-point).normalized*3.8f,point,
-            ()=>Instantiate(kit.cannon,point+Vector3.up*3.02f,igloo.transform.rotation,igloo.transform),6,
+            ()=>CreateCannon(igloo),6,
             model=>{model.GetComponent<FortCannon>().Activate();upgraded.Add(index);CannonCount++;});
         return true;
     }
@@ -52,18 +48,7 @@ public sealed class FortBaseSite : MonoBehaviour
     {
         if(!CanInteract||Busy||IglooCount==0||HasWalls)return false;
         BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*4.75f,transform.position+Quaternion.Euler(0,30,0)*Vector3.forward*Radius,
-            ()=>
-            {
-                var ring=new GameObject("Circular snow fort");ring.transform.SetParent(transform,false);
-                for(int i=0;i<48;i++)
-                {
-                    float angle=i*7.5f;
-                    if(Mathf.Abs(Mathf.DeltaAngle(angle,0))<22||Mathf.Abs(Mathf.DeltaAngle(angle,135))<15)continue;
-                    var wall=Instantiate(kit.wall,transform.position+Quaternion.Euler(0,angle,0)*Vector3.forward*Radius,
-                        Quaternion.Euler(0,angle,0),ring.transform);wall.name="Wall "+angle;wallSections.Add(wall);
-                }
-                return ring;
-            },12,model=>
+            CreateWalls,12,model=>
             {
                 HasWalls=true;
                 var player=BaseBuildingGame.Instance.Player;
@@ -72,6 +57,28 @@ public sealed class FortBaseSite : MonoBehaviour
             },true);
         return true;
     }
+    internal GameObject CreateIgloo(int index,bool removeWalls)
+    {
+        if(removeWalls)RemoveWallsAt(index);
+        return Instantiate(kit.igloo,Slot(index),SlotRotation(index),transform);
+    }
+
+    internal GameObject CreateCannon(GameObject igloo) =>
+        Instantiate(kit.cannon,igloo.transform.position+Vector3.up*3.02f,igloo.transform.rotation,igloo.transform);
+
+    internal GameObject CreateWalls()
+    {
+        var ring=new GameObject("Circular snow fort");ring.transform.SetParent(transform,false);
+        for(int i=0;i<48;i++)
+        {
+            float angle=i*7.5f;
+            if(Mathf.Abs(Mathf.DeltaAngle(angle,0))<22||Mathf.Abs(Mathf.DeltaAngle(angle,135))<15)continue;
+            var wall=Instantiate(kit.wall,transform.position+Quaternion.Euler(0,angle,0)*Vector3.forward*Radius,
+                Quaternion.Euler(0,angle,0),ring.transform);wall.name="Wall "+angle;wallSections.Add(wall);
+        }
+        return ring;
+    }
+
     void RemoveWallsAt(int slot)
     {
         foreach(var wall in wallSections)
@@ -130,6 +137,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Camera.main==null)return;Vector3 p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*.6f);
         if(p.z<0||Vector3.Distance(Camera.main.transform.position,transform.position)>45)return;

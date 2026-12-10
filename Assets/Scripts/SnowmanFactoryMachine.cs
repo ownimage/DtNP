@@ -44,12 +44,33 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
         var owner=GetComponentInParent<DarkElfStructure>();
         Vector3 start=owner.transform.position+Vector3.up*.96f;
         Vector3 end=SnowmanEnemyGame.Ground(owner.Output.position)+Vector3.up*.08f;
+        PositionDelivery(delivery.transform,start,end,distance);
+    }
+
+    static void PositionDelivery(Transform actor,Vector3 start,Vector3 end,float distance)
+    {
         Vector3 p=Vector3.Lerp(start,end,distance);
         // Stay on the conveyor, then descend its end onto the snow.
         p.y=distance<.72f?start.y:Mathf.Lerp(start.y,end.y,Mathf.SmoothStep(0,1,(distance-.72f)/.28f));
-        delivery.transform.position=p;
-        delivery.transform.rotation=Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
+        actor.position=p;
+        actor.rotation=Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
     }
+    internal void ShowDelivery(Transform actor, Vector3 start, Vector3 end, float time)
+    {
+        if(time<6)
+        {
+            DeliveryPose(time);
+            PositionDelivery(actor,start,end,Mathf.Clamp01((time-3)/3));
+        }
+        else SettlingPose(Mathf.Min(8,6.1f+time-6));
+    }
+
+    void SettlingPose(float time)
+    {
+        Sample(time);
+        if(ram!=null)ram.localPosition=ramRest+Vector3.up*Mathf.SmoothStep(.35f,0,(time-6.1f)/1.9f);
+    }
+
     void Sample(float time){PoseTime=time;if(Cycle!=null)Cycle.SampleAnimation(gameObject,time);}
     public void Tick(float dt)
     {
@@ -76,7 +97,7 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
             }
             return;
         }
-        if(finish>=0){finish=Mathf.Min(8,finish+Mathf.Max(0,dt));Sample(finish);if(ram!=null)ram.localPosition=ramRest+Vector3.up*Mathf.SmoothStep(.35f,0,(finish-6.1f)/1.9f);if(finish>=8)finish=-1;}
+        if(finish>=0){finish=Mathf.Min(8,finish+Mathf.Max(0,dt));SettlingPose(finish);if(finish>=8)finish=-1;}
         else if(powered)
         {
             Sample(progress*6.1f);
@@ -87,5 +108,5 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
         }
     }
     static Vector3 GroundEnd(DarkElfStructure owner)=>SnowmanEnemyGame.Ground(owner.Output.position)+Vector3.up*.08f;
-    void Update(){Tick(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
 }

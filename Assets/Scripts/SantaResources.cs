@@ -19,10 +19,11 @@ public sealed class SantaResources : MonoBehaviour
     public static Rect Panel => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),16,338,50);
     public static bool PointerOverPanel()
     {
-        return SnowmanEnemyGame.Instance!=null&&Panel.Contains(NorthPoleGui.Mouse);
+        return SnowmanEnemyGame.Instance!=null&&Panel.Contains(NorthPoleGui.Pointer);
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         GUI.Box(Panel,"SANTA'S RESOURCES");
         GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+Wood);

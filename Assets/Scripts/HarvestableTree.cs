@@ -19,6 +19,8 @@ public sealed class HarvestableTree : MonoBehaviour
     Bounds clearance;
     GameObject stump;
     float cutAt,animationAt;
+    bool showreel;
+    float Clock=>showreel?Time.unscaledTime:Time.time;
     readonly Collider[] occupants=new Collider[64];
 
     void Awake()
@@ -31,6 +33,19 @@ public sealed class HarvestableTree : MonoBehaviour
         for(int i=0;i<colliders.Length;i++){solid[i]=colliders[i].enabled;if(solid[i])clearance.Encapsulate(colliders[i].bounds);}
         Trees.Add(this);enabled=false;
     }
+    internal void ConfigureShowreel()
+    {
+        showreel=true;
+        Trees.Remove(this);
+    }
+
+    internal void ResetShowreel()
+    {
+        transform.localRotation=upright;transform.localScale=fullScale;
+        SetVisuals(true);State=TreeState.Standing;enabled=false;
+        if(stump!=null)stump.SetActive(false);
+    }
+
     public bool Fell(SantaResources inventory,Vector3 cutter)
     {
         if(inventory==null||!Fell(cutter))return false;
@@ -39,7 +54,7 @@ public sealed class HarvestableTree : MonoBehaviour
     public bool Fell(Vector3 cutter)
     {
         if(!CanHarvest)return false;
-        State=TreeState.Falling;enabled=true;cutAt=animationAt=Time.time;
+        State=TreeState.Falling;enabled=true;cutAt=animationAt=Clock;
         Vector3 away=Vector3.ProjectOnPlane(transform.position-cutter,Vector3.up).normalized;
         if(away.sqrMagnitude<.1f)away=Vector3.forward;
         fallen=Quaternion.AngleAxis(80,transform.parent!=null?transform.parent.InverseTransformDirection(Vector3.Cross(Vector3.up,away)):Vector3.Cross(Vector3.up,away))*upright;
@@ -63,24 +78,25 @@ public sealed class HarvestableTree : MonoBehaviour
     void SetVisuals(bool show){for(int i=0;i<visuals.Length;i++)visuals[i].enabled=show&&visible[i];}
     void Update()
     {
+        if (!showreel&&NorthPoleHome.IsPaused) return;
         if(State==TreeState.Falling)
         {
-            float t=Mathf.Clamp01((Time.time-animationAt)/.65f);
+            float t=Mathf.Clamp01((Clock-animationAt)/.65f);
             transform.localRotation=Quaternion.Slerp(upright,fallen,t*t);
             if(t<1)return;
             SetVisuals(false);transform.localRotation=upright;State=TreeState.Waiting;
         }
         if(State==TreeState.Waiting)
         {
-            float delay=SnowmanEnemyGame.Instance!=null?SnowmanEnemyGame.Instance.TreeRegrowthSeconds:60;
-            if(Time.time-cutAt<delay||HasOccupant())return;
-            animationAt=Time.time;State=TreeState.Growing;SetVisuals(true);transform.localScale=fullScale*.03f;
+            float delay=showreel?2:SnowmanEnemyGame.Instance!=null?SnowmanEnemyGame.Instance.TreeRegrowthSeconds:60;
+            if(Clock-cutAt<delay||(!showreel&&HasOccupant()))return;
+            animationAt=Clock;State=TreeState.Growing;SetVisuals(true);transform.localScale=fullScale*.03f;
         }
         if(State==TreeState.Growing)
         {
-            float t=Mathf.Clamp01((Time.time-animationAt)/GrowDuration);
+            float t=Mathf.Clamp01((Clock-animationAt)/GrowDuration);
             transform.localScale=fullScale*Mathf.Lerp(.03f,1,Mathf.SmoothStep(0,1,t));
-            if(t<1||HasOccupant())return;
+            if(t<1||(!showreel&&HasOccupant()))return;
             for(int i=0;i<colliders.Length;i++)colliders[i].enabled=solid[i];
             stump.SetActive(false);State=TreeState.Standing;enabled=false;
         }

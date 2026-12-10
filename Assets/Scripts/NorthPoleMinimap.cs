@@ -20,11 +20,11 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         }
     }
     public Rect Map => new Rect(Panel.x+10,Panel.y+28,Panel.width-20,Panel.width-20);
-    public Rect Controls => new Rect(Visible?Panel.xMax+8:16,112,164,154);
+    public Rect Controls => new Rect(Visible?Panel.xMax+8:16,112,164,190);
     public static bool PointerOverPanel()
     {
         if(Instance==null)return false;
-        Vector2 mouse=NorthPoleGui.Mouse;
+        Vector2 mouse=NorthPoleGui.Pointer;
         return Instance.Controls.Contains(mouse)||(Instance.Visible&&Instance.Panel.Contains(mouse));
     }
     public static Vector2 WorldToMap(Vector3 point) => new Vector2(point.x/NorthPoleLandscape.Size+.5f,.5f-point.z/NorthPoleLandscape.Size);
@@ -43,6 +43,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.M))Visible=!Visible;
         if(Time.time<nextRefresh)return;
         nextRefresh=Time.time+.15f;enemies=FindObjectsByType<SnowmanTarget>();EnemyMarkerCount=enemies.Length;
@@ -129,6 +130,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(controller==null||terrain==null)return;
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
@@ -139,10 +141,12 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         if(GUI.Button(new Rect(x,y+32,width,28),"Follow Evil Dwarf"))controller.FollowEvilDwarf();
         GUI.enabled=wasEnabled;
         GUI.Label(new Rect(x,y+62,width,20),controller.FollowingSanta?"Following Santa":controller.FollowingEvilDwarf?"Following Evil Dwarf":"Free camera");
-        if(GUI.Button(new Rect(x,y+86,24,22),"+"))controller.SetZoom(controller.Zoom-4);
-        controller.SetZoom(GUI.HorizontalSlider(new Rect(x+30,y+90,width-60,18),controller.Zoom,NorthPoleRtsCamera.MinimumZoom,NorthPoleRtsCamera.MaximumZoom));
-        if(GUI.Button(new Rect(x+width-24,y+86,24,22),"-"))controller.SetZoom(controller.Zoom+4);
+        if(GUI.Button(new Rect(x,y+82,36,30),"+"))controller.SetZoom(controller.Zoom-4);
+        controller.SetZoom(GUI.HorizontalSlider(new Rect(x+42,y+90,width-84,18),controller.Zoom,NorthPoleRtsCamera.MinimumZoom,NorthPoleRtsCamera.MaximumZoom));
+        if(GUI.Button(new Rect(x+width-36,y+82,36,30),"-"))controller.SetZoom(controller.Zoom+4);
         if(GUI.Button(new Rect(x,y+116,width,24),Visible?"Hide minimap  [M]":"Show minimap  [M]"))Visible=!Visible;
+        if(GUI.Button(new Rect(x,y+146,width,32),controller.TouchOrbits?"Touch drag: Orbit":"Touch drag: Move"))
+            controller.TouchOrbits=!controller.TouchOrbits;
         if(!Visible)return;
         Fill(Panel,new Color(.035f,.075f,.11f,.95f));
         GUI.Label(new Rect(Panel.x+10,Panel.y+4,Panel.width-20,22),"NORTH POLE     N ↑");

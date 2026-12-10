@@ -2,7 +2,27 @@
 
 ## Starting the game
 
-Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Stop and restart Play after changing runtime gameplay scripts. This project now uses the Input System package exclusively; after updating, allow package installation to finish and restart Unity to activate the new backend. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Updated: 2026-12-10. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Both Santa scenes start on the home page with the level paused. Choose **Start level** to begin. **Continue level** becomes available once you have started. Stop and restart Play after changing runtime gameplay scripts. Restart Unity after updating to apply the touch input setting. Tap on-screen buttons, sliders and the minimap directly, or use a mouse. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent amber portals after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+
+## Home and showreels
+
+Click **Exit to home page** beside the controls summary in either Santa scene. The level and its audio pause while you browse.
+
+| Button | Action |
+| --- | --- |
+| Start level | Begin the first run. |
+| Continue level | Resume a level you have already started. |
+| Restart level | Start the current scene again, resetting progress and session settings. |
+| Exit to Windows | Close the standalone game or stop Play mode in Unity. |
+| Showreels | Browse characters, the Coal Mine, the Stone Mine, the Snow Press and Tree Harvesting. Click a tile to open its snowy 3D viewer. |
+
+In the viewer, tap **Zoom in**, **Zoom out** or **Recenter**. Drag the scene with one finger to move the view. Tap **Touch drag: Move** to switch finger dragging to orbit and tilt. The keyboard and mouse camera controls below also work in the viewer. Click **Back to showreels** to return to the tiles, then **Back to home** to leave the gallery. The snowmen start about seven metres from Santa and repeat their attacks automatically. Snowman fires its carrot nose, and Top Hat Snowman grows a second hat and launches it. Santa recoils on impact. The level stays paused throughout.
+
+The **Coal Mine** and **Stone Mine** rise over eight seconds. The **Snow Press** rises over twelve seconds, then repeatedly produces Top Hat Snowmen that walk out of the factory. Click **Restart** in any of these three viewers to replay construction from the beginning.
+
+In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected character chops the pine and waits while it regrows, then repeats. Use **Restart** to replay the cycle from a standing tree.
+
+**Igloo Base** takes place at Holly Clearing in the current game scene. Watch an empty clearing become a walled base with four igloos and four roof cannons. Each igloo gets its roof cannon before the next igloo starts. Santa stays in the centre as carrot snowmen attack and the cannons return fire. Health bars above Santa and the snowmen show the damage they take. **Restart** clears the demonstration fort and starts it again.
 
 ## Controls
 
@@ -17,22 +37,27 @@ Updated: 2026-12-06. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scen
 | Q / E | Rotate the overhead RTS camera left / right. |
 | Mouse wheel over the world | Zoom the orthographic camera in / out. |
 | Alt + middle mouse drag | Orbit horizontally and tilt the camera around its current focus. |
-| Middle mouse drag | Pan to inspect another area. |
+| Middle mouse drag | Move the camera to inspect another area. |
+| Ctrl + finger or left-mouse drag | Drag up to zoom in or down to zoom out. |
+| Shift + finger or left-mouse drag | Move the camera across the scene. |
+| Alt + finger or left-mouse drag | Drag left/right to turn and up/down to tilt the view. |
+| One-finger drag over the scene | Move the camera. Tap **Touch drag: Move** to switch to **Touch drag: Orbit**, and tap again to switch back. |
 | Home / Follow Santa button | Recenter the camera and resume following Santa. |
 | Follow Evil Dwarf button | Continuously follow the Dark Elf (Evil Dwarf) as he moves and works. |
-| Minimap click | Move the camera to that part of the world. |
-| + / - buttons or camera slider | Narrow / widen the view without lens distortion. |
+| Minimap tap or click | Move the camera to that part of the world. |
+| + / - buttons or camera slider | Narrow / widen the live view. Use **Zoom in** and **Zoom out** in the showreels. |
 | M / Show or Hide minimap button | Toggle the minimap; camera controls remain available. |
 | Move mouse | Position the aiming cursor. |
+| Tap a snowman | Aim at it and fire one bazooka shot when ready. Dragging moves the camera. |
 | Hold left mouse button | Aim and repeatedly fire the bazooka. |
 | Hold right mouse button | Aim without firing. |
 | F near an amber flag | Select the nearest base site within 10 units. |
-| Left-click construction buttons | Order construction or choose an igloo to upgrade. |
+| Tap or click construction buttons | Order construction or choose an igloo to upgrade. |
 | F2 / Settings button | Show or hide Snowmen, Dark Elf, General and Portals settings. |
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
 
-Santa faces his travel direction while moving. He keeps the supplied firing pose while his legs animate for movement and jumping. Aiming turns and leans the character toward the target. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab pauses snowmen, the Dark Elf and his press; Santa, tree growth and allied outpost construction continue. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
+Santa uses the keyboard for walking, jumping and harvesting. Tap a snowman to fire when the bazooka is ready. Start and end the tap in the scene. Camera drags and taps on the interface do not shoot. Santa faces his travel direction while moving. He keeps the supplied firing pose while his legs animate for movement and jumping. Aiming turns and leans the character toward the target. When stationary, aiming turns him into a firing stance. A shot briefly waits for the turn to finish, so it leaves the barrel in the new direction. Short clicks are retained for up to 0.4 seconds while turning; holding fire continues firing once aligned. Clicks on the construction, settings, currency, camera or minimap panels do not fire the bazooka. Scrolling over those panels does not zoom the camera; use the camera slider/buttons or scroll over the world. The numbered igloo selectors are on-screen buttons, not keyboard shortcuts. The Snowmen tab pauses snowmen, the Dark Elf and his press; Santa, tree growth and allied outpost construction continue. There are currently no full-game pause, inventory management, save/load, manual cannon-fire or RTS unit-order controls.
 
 ## Overlay size
 

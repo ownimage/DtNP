@@ -25,8 +25,8 @@ using UnityEngine.InputSystem.LowLevel;
         try {
             if(EditorApplication.timeSinceStartup-start>180)throw new Exception("timeout");
             if(done&&!EditorApplication.isPlaying&&!EditorApplication.isPlayingOrWillChangePlaymode){int i=SessionState.GetInt(Index,0)+1;if(i<Scenes.Length){SessionState.SetInt(Index,i);Next();}else{SessionState.SetBool(Active,false);Debug.Log("CAMERA_INPUT_ALL_OK");EditorApplication.Exit(0);}return;}
-            if(done||!EditorApplication.isPlaying||Time.timeSinceLevelLoad<2)return;
-            Check(new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]).FindProperty("activeInputHandler").intValue==1,"new Input System backend only");
+            if(done||!EditorApplication.isPlaying||Time.unscaledTime<2)return;
+            Check(new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]).FindProperty("activeInputHandler").intValue==2,"both input backends configured for IMGUI touch compatibility");
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;var keyboard=InputSystem.AddDevice<Keyboard>();var mouse=InputSystem.AddDevice<Mouse>();
             var pos=new Vector2(Screen.width*.5f,Screen.height*.5f);
             Send(keyboard,mouse,pos,false,Key.W,Key.LeftShift,Key.Space,Key.F,Key.F2,Key.M,Key.R);
@@ -37,6 +37,9 @@ using UnityEngine.InputSystem.LowLevel;
             Send(keyboard,mouse,pos,false);
             var c=Camera.main.GetComponent<NorthPoleRtsCamera>();
             if(SessionState.GetInt(Index,0)<2){
+                var home=UnityEngine.Object.FindAnyObjectByType<NorthPoleHome>();
+                if(NorthPoleHome.IsPaused)
+                    typeof(NorthPoleHome).GetMethod("Resume",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(home,null);
                 Check(c!=null&&c.FollowingSanta&&Mathf.Approximately(c.Pitch,55),"Santa startup follow/default pitch");
                 c.SetZoom(-100);Late(c);Check(c.Zoom==2&&Camera.main.orthographicSize==2,"close zoom 2 applied");c.SetZoom(999);Check(c.Zoom==80,"wide zoom clamp");c.SetZoom(4);
                 InputSystem.QueueStateEvent(mouse,new MouseState{position=pos,scroll=new Vector2(0,1)});typeof(InputSystem).GetMethod("Update",BindingFlags.Static|BindingFlags.NonPublic,null,new[]{typeof(InputUpdateType)},null).Invoke(null,new object[]{InputUpdateType.Dynamic});Late(c);Check(Mathf.Abs(c.Zoom-3.52f)<.001f,"injected wheel proportional close zoom");
@@ -44,7 +47,7 @@ using UnityEngine.InputSystem.LowLevel;
                 InputSystem.QueueStateEvent(mouse,new MouseState{position=ui,scroll=new Vector2(0,1)});typeof(InputSystem).GetMethod("Update",BindingFlags.Static|BindingFlags.NonPublic,null,new[]{typeof(InputUpdateType)},null).Invoke(null,new object[]{InputUpdateType.Dynamic});Late(c);Check(c.Zoom==uiZoom,"UI scrolling does not zoom world");
                 float uiYaw=c.Yaw;Send(keyboard,mouse,ui,true,Key.LeftAlt);Late(c);Send(keyboard,mouse,ui+new Vector2(5,5),true,Key.LeftAlt);Late(c);Check(c.Yaw==uiYaw,"UI drag does not start orbit");Send(keyboard,mouse,pos,false);Late(c);
                 float yaw=c.Yaw;Send(keyboard,mouse,pos,true,Key.LeftAlt);Late(c);Send(keyboard,mouse,pos+new Vector2(120,80),true,Key.LeftAlt);Late(c);
-                Check(Mathf.Abs(Mathf.DeltaAngle(yaw,c.Yaw)-30)<.01f&&Mathf.Abs(c.Pitch-35)<.01f&&c.FollowingSanta,"injected Alt-middle drag yaw/tilt retains follow yaw="+c.Yaw+" initial="+yaw+" pitch="+c.Pitch+" follow="+c.FollowingSanta+" ui="+SnowmanEnemyGame.PointerOverPanel()+" drag="+typeof(NorthPoleRtsCamera).GetField("dragging",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(c)+" mouse="+NorthPoleInput.MousePosition+" alt="+NorthPoleInput.OrbitModifier);
+                Check(Mathf.Abs(Mathf.DeltaAngle(yaw,c.Yaw)-30)<.01f&&Mathf.Abs(c.Pitch-35)<.01f&&c.FollowingSanta,"injected Alt-middle drag yaw/tilt retains follow yaw="+c.Yaw+" initial="+yaw+" pitch="+c.Pitch+" follow="+c.FollowingSanta+" ui="+SnowmanEnemyGame.PointerOverPanel()+" mouse="+NorthPoleInput.MousePosition+" alt="+NorthPoleInput.OrbitModifier);
                 c.Orbit(new Vector2(2880,10000));Check(c.Pitch==20&&c.Yaw>=0&&c.Yaw<360,"full orbit wraps and shallow tilt clamps");c.Orbit(new Vector2(0,-10000));Check(c.Pitch==85,"overhead tilt clamp");
                 Send(keyboard,mouse,pos,false);Late(c);Send(keyboard,mouse,pos,true);Late(c);Send(keyboard,mouse,pos+new Vector2(60,0),true);Late(c);Check(!c.FollowingSanta,"plain middle drag pans out of follow");
                 Send(keyboard,mouse,pos,false,Key.Home);Late(c);Check(c.FollowingSanta,"injected Home recentres");

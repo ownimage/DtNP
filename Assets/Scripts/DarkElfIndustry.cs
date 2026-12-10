@@ -72,7 +72,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         }
         Physics.SyncTransforms();
     }
-    void Update(){Tick(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     public void Tick(float dt)
     {
         if(game==null||game.Player==null)return;
@@ -215,6 +215,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Camera.main==null)return;
         var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*2.9f);

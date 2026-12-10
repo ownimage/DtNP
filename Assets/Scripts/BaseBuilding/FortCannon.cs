@@ -11,6 +11,7 @@ public sealed class FortCannon : MonoBehaviour
     public void Activate() { Operational=true; }
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         if(!Operational)return;
         if(Time.time>=nextSearch)
         {
@@ -23,21 +24,32 @@ public sealed class FortCannon : MonoBehaviour
         }
         if(target==null)return;
         Vector3 aim=target.transform.position+Vector3.up*1.1f;
-        Vector3 flat=Vector3.ProjectOnPlane(aim-turret.position,Vector3.up);
-        if(flat.sqrMagnitude<.1f)return;
-        turret.rotation=Quaternion.RotateTowards(turret.rotation,Quaternion.LookRotation(flat),160*Time.deltaTime);
-        barrel.rotation=Quaternion.LookRotation(aim-barrel.position);
-        if(Time.time<nextShot||Vector3.Angle(turret.forward,flat)>5)return;
+        if(!AimAt(aim,Time.deltaTime)||Time.time<nextShot)return;
         if(Physics.Raycast(muzzle.position,(aim-muzzle.position).normalized,out var hit,22,~(1<<2),QueryTriggerInteraction.Ignore)
             &&hit.collider.GetComponentInParent<SnowmanTarget>()==target)
         {
             nextShot=Time.time+2.4f;ShotsFired++;
-            var shot=GameObject.CreatePrimitive(PrimitiveType.Sphere);shot.name="Igloo cannon snowball";
-            shot.transform.position=muzzle.position;shot.transform.localScale=Vector3.one*.24f;
-            var c=shot.GetComponent<Collider>();c.enabled=false;Destroy(c);
-            shot.GetComponent<Renderer>().sharedMaterial=projectileMaterial;
+            var shot=CreateShot();
             shot.AddComponent<SnowRocket>().Launch((aim-muzzle.position).normalized,transform,NorthPoleAudio.Shot.Cannon);
             NorthPoleAudio.Play(NorthPoleAudio.Shot.Cannon,muzzle.position);
         }
+    }
+
+    internal bool AimAt(Vector3 aim,float seconds)
+    {
+        Vector3 flat=Vector3.ProjectOnPlane(aim-turret.position,Vector3.up);
+        if(flat.sqrMagnitude<.01f)return false;
+        turret.rotation=Quaternion.RotateTowards(turret.rotation,Quaternion.LookRotation(flat),160*seconds);
+        barrel.rotation=Quaternion.LookRotation(aim-barrel.position);
+        return Vector3.Angle(turret.forward,flat)<=5;
+    }
+
+    internal GameObject CreateShot()
+    {
+        var shot=GameObject.CreatePrimitive(PrimitiveType.Sphere);shot.name="Igloo cannon snowball";
+        shot.transform.position=muzzle.position;shot.transform.localScale=Vector3.one*.24f;
+        var collider=shot.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
+        shot.GetComponent<Renderer>().sharedMaterial=projectileMaterial;
+        return shot;
     }
 }

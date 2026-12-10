@@ -14,11 +14,13 @@ public sealed class BuildingEmergence : MonoBehaviour
     float height, radius;
     Collider[] solids;
     ParticleSystem dust;
+    bool showreel;
     Material dustMaterial;
     Texture2D dustTexture;
 
-    public void Begin(Transform model)
+    public void Begin(Transform model, bool useUnscaledTime = false)
     {
+        showreel = useUnscaledTime;
         visual = model; restingPosition = model.localPosition; restingRotation = model.localRotation;
         var renderers = model.GetComponentsInChildren<Renderer>();
         var bounds = new Bounds(model.position, Vector3.zero);
@@ -46,7 +48,7 @@ public sealed class BuildingEmergence : MonoBehaviour
     {
         var go = new GameObject("Swirling construction dust"); go.transform.SetParent(transform, false);
         dust = go.AddComponent<ParticleSystem>(); dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        var main = dust.main; main.loop = true; main.playOnAwake = false; main.maxParticles = 100;
+        var main = dust.main; main.useUnscaledTime = showreel; main.loop = true; main.playOnAwake = false; main.maxParticles = 100;
         main.startLifetime = new ParticleSystem.MinMaxCurve(.65f, 1.2f); main.startSize = new ParticleSystem.MinMaxCurve(.45f, .9f);
         main.startSpeed = .15f; main.startColor = new Color(.55f, .47f, .36f, .8f); main.simulationSpace = ParticleSystemSimulationSpace.Local;
         var emission = dust.emission; emission.rateOverTime = 55;
@@ -78,7 +80,7 @@ public sealed class BuildingEmergence : MonoBehaviour
     }
     void Update()
     {
-        if (dust == null) return;
+        if (dust == null || showreel) return;
         bool paused = SnowmanEnemyGame.Instance != null && SnowmanEnemyGame.Instance.EnemiesPaused;
         if (paused) { if (dust.isPlaying) dust.Pause(); }
         else if (dust.isPaused) dust.Play();

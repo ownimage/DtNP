@@ -16,14 +16,21 @@ public sealed class TopHatAttack : MonoBehaviour
     // Inactive press templates are disabled before their AI is initialized.
     void Awake(){if(Hat!=null)restScale=Hat.localScale;}
     public void Initialize(SnowmanEnemy actor){enemy=actor;restScale=Hat.localScale;}
-    public bool Begin()
+    public bool Begin()=>enemy!=null&&BeginWindup();
+    internal bool BeginWindup()
     {
-        if(Attacking||Hat==null||enemy==null)return false;
+        if(Attacking||Hat==null)return false;
         elapsed=0;Attacking=true;return true;
     }
     public void Advance(float dt)
     {
         if(!Attacking||enemy==null||enemy.Game==null||enemy.Game.EnemiesPaused)return;
+        AdvanceWindup(dt,ReleaseAtPlayer);
+    }
+
+    internal void AdvanceWindup(float dt,System.Func<Transform,bool> release)
+    {
+        if(!Attacking)return;
         elapsed+=Mathf.Max(0,dt);
         if(elapsed<SquashTime){SetHeight(Mathf.Lerp(1,Squashed,Mathf.SmoothStep(0,1,elapsed/SquashTime)));return;}
         if(ExtraHat==null)
@@ -36,19 +43,23 @@ public sealed class TopHatAttack : MonoBehaviour
         ExtraHat.localRotation=Hat.localRotation;ExtraHat.localScale=Hat.localScale;
         ExtraHat.localPosition=Hat.localPosition+Hat.localRotation*Vector3.up*(HatHeight*height);
         if(elapsed<SquashTime+GrowTime+HoldTime)return;
-        // Recheck at release: Santa can move behind cover during the visible windup.
-        Vector3 origin=ExtraHat.position;
-        if(enemy.CanFireFrom(origin))
-        {
-            Vector3 direction=(enemy.Game.Player.transform.position+Vector3.up*1.2f-origin).normalized;
-            var shot=ExtraHat.gameObject;shot.transform.SetParent(null,true);
-            // Keep the supplied hat orientation at release; spin the complete hat in flight.
-            shot.AddComponent<SnowmanNose>().Launch(direction,transform,true);
-            NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,origin);
-            enemy.HatLaunched();Emissions++;ExtraHat=null;
-        }
+        if(release(ExtraHat))ExtraHat=null;
         ResetPose();
     }
+
+    bool ReleaseAtPlayer(Transform hat)
+    {
+        // Santa can move behind cover during the visible windup.
+        Vector3 origin=hat.position;
+        if(!enemy.CanFireFrom(origin))return false;
+        Vector3 direction=(enemy.Game.Player.transform.position+Vector3.up*1.2f-origin).normalized;
+        hat.SetParent(null,true);
+        hat.gameObject.AddComponent<SnowmanNose>().Launch(direction,transform,true);
+        NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,origin);
+        enemy.HatLaunched();Emissions++;
+        return true;
+    }
+
     void SetHeight(float amount){Hat.localScale=new Vector3(restScale.x,restScale.y*amount,restScale.z);}
     public void ResetPose()
     {
@@ -56,6 +67,6 @@ public sealed class TopHatAttack : MonoBehaviour
         if(ExtraHat!=null)Destroy(ExtraHat.gameObject);
         ExtraHat=null;Attacking=false;elapsed=0;
     }
-    void Update(){Advance(Time.deltaTime);}
+    void Update(){if (NorthPoleHome.IsPaused) return; Advance(Time.deltaTime);}
     void OnDisable(){if(Hat!=null)ResetPose();}
 }

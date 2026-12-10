@@ -17,6 +17,7 @@ public class SantaPlayer : MonoBehaviour
 
     void Update()
     {
+        if (NorthPoleHome.IsPaused) return;
         Move(NorthPoleInput.Movement,
             NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift), NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Space), Time.deltaTime);
     }
@@ -46,6 +47,7 @@ public class SantaPlayer : MonoBehaviour
 
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         GUI.Box(new Rect(16, 16, 700, 58), "DEFEND THE NORTH POLE \u2014 RTS VIEW\nWASD: move  \u2022  Shift: run  \u2022  Q / E: rotate  \u2022  Wheel: zoom\nMiddle drag: pan  \u2022  Alt + middle drag: orbit  \u2022  Home: follow Santa  \u2022  M: minimap");
     }

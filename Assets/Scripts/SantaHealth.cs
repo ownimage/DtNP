@@ -22,6 +22,7 @@ public sealed class SantaHealth : MonoBehaviour
     void Update(){DisplayHealth=Mathf.MoveTowards(DisplayHealth,Health,8*Time.deltaTime);}
     void OnGUI()
     {
+        if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Camera.main!=null)
         {

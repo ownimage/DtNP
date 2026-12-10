@@ -14,8 +14,9 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
     public const float MinimumPitch=20, MaximumPitch=85, Distance=72;
     public float Pitch { get; private set; } = 55;
     Vector3 desiredFocus;
-    Vector2 lastMouse;
-    bool dragging;
+    CameraDrag drag;
+    internal bool TouchOrbits { get; set; }
+    internal bool CapturesLeftMouse => drag.CapturesLeftMouse;
     Camera view;
 
     public void Configure(Transform target)
@@ -63,23 +64,21 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         transform.position=Focus-transform.forward*Distance;
         view.orthographicSize=Zoom;
     }
-    void OnApplicationFocus(bool focused){if(!focused)dragging=false;}
+    void OnApplicationFocus(bool focused){if(!focused)drag=default;}
     void LateUpdate()
     {
+        if (NorthPoleHome.IsPaused) { drag=default; return; }
         if(Target==null||view==null)return;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Home))Recenter();
         Rotate(((NorthPoleInput.Held(UnityEngine.InputSystem.Key.E)?1:0)-(NorthPoleInput.Held(UnityEngine.InputSystem.Key.Q)?1:0))*60*Time.deltaTime);
         bool overUi=SnowmanEnemyGame.PointerOverPanel()||BaseBuildingGame.PointerOverPanel();
         if(!overUi)SetZoom(Zoom*Mathf.Pow(.88f,NorthPoleInput.Scroll));
-        Vector2 mouse=NorthPoleInput.MousePosition;
-        if(NorthPoleInput.MousePressed(2)&&!overUi){dragging=true;lastMouse=mouse;}
-        if(dragging&&NorthPoleInput.MouseHeld(2)&&!overUi)
+        if(drag.Read(overUi,TouchOrbits?CameraDragMode.Orbit:CameraDragMode.Move,out var mode,out var delta))
         {
-            if(NorthPoleInput.OrbitModifier)Orbit(mouse-lastMouse);
-            else PanByScreenDelta(mouse-lastMouse);
+            if(mode==CameraDragMode.Zoom)SetZoom(Zoom*CameraDrag.ZoomFactor(delta));
+            else if(mode==CameraDragMode.Orbit)Orbit(delta);
+            else PanByScreenDelta(delta);
         }
-        if(!NorthPoleInput.MouseHeld(2))dragging=false;
-        lastMouse=mouse;
         if(followedTarget!=null)desiredFocus=GroundFocus(followedTarget.position);
         Focus=Vector3.Lerp(Focus,desiredFocus,1-Mathf.Exp(-8*Time.deltaTime));
         ApplyPose();
