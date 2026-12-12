@@ -16,5 +16,9 @@
         "Color"
       ]
     }
-  ]
+  ],
+  "visualTriangles": 24709,
+  "collisionTriangles": 102,
+  "customization": "White base removed; trunk bottom capped and lower collision hull narrowed",
+  "trunkBottom": -0.458
 }

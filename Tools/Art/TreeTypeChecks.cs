@@ -16,12 +16,14 @@ public static class TreeTypeChecks
         var source = Resources.Load<GameObject>(NorthPoleTreeType.Resource);
         Require(source != null && AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/SnowPine.prefab") != null, "new tree and preserved original prefab");
         var filter = source.GetComponentInChildren<MeshFilter>(); var collision = source.GetComponentInChildren<MeshCollider>();
-        Require(filter.sharedMesh.triangles.Length / 3 == 28947 && collision.sharedMesh.triangles.Length / 3 == 124, "native replacement tree surface and collision");
+        Require(filter.sharedMesh.triangles.Length / 3 == 24709 && collision.sharedMesh.triangles.Length / 3 == 102, "trimmed tree surface and collision");
+        Require(filter.sharedMesh.vertices.Where(v=>v.y < -.45f).All(v=>Mathf.Abs(v.x)<.08f && Mathf.Abs(v.z)<.08f), "white base removed from lower visual mesh");
+        Require(collision.sharedMesh.vertices.Where(v=>v.y < -.45f).All(v=>Mathf.Abs(v.x)<.08f && Mathf.Abs(v.z)<.08f), "wide base removed from lower collision hull");
         var trees = UnityEngine.Object.FindObjectsByType<NorthPoleTreeType>();
         Require(trees.Length > 600, "central and outer forests switched: " + trees.Length);
         Require(trees.All(t => t.GetComponent<HarvestableTree>() != null), "all live trees registered for harvest");
         Require(!UnityEngine.Object.FindObjectsByType<MeshFilter>().Any(f => f.sharedMesh != null && f.sharedMesh.name == "Trunk"), "no original tree surface left visible");
-        Require(trees.All(t => t.GetComponentsInChildren<Collider>().Length == 1 && t.GetComponentInChildren<MeshCollider>().sharedMesh == collision.sharedMesh), "all trees use supplied hull without old branch boxes");
+        Require(trees.All(t => t.GetComponentsInChildren<Collider>().Length == 1 && t.GetComponentInChildren<MeshCollider>().sharedMesh == collision.sharedMesh), "all trees use trimmed hull without old branch boxes");
         var tree = trees.OrderByDescending(t => t.transform.position.sqrMagnitude).First().GetComponent<HarvestableTree>();
         var home = UnityEngine.Object.FindAnyObjectByType<NorthPoleHome>(); var inventory = SnowmanEnemyGame.Instance.Player.GetComponent<SantaResources>();
         var scale = tree.transform.localScale; var rotation = tree.transform.localRotation; var reservation = tree.GroundReservation;
