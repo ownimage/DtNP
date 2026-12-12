@@ -16,6 +16,8 @@ public sealed class SantaHarvesting : MonoBehaviour
         foreach(var trunk in FindObjectsByType<CapsuleCollider>())
             if(trunk.name.Contains("Pine")&&trunk.GetComponent<HarvestableTree>()==null)
                 trunk.gameObject.AddComponent<HarvestableTree>();
+        foreach(var tree in FindObjectsByType<NorthPoleTreeType>())
+            if(tree.GetComponent<HarvestableTree>()==null)tree.gameObject.AddComponent<HarvestableTree>();
     }
     public bool CanReach(HarvestableTree tree)
     {

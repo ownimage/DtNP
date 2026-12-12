@@ -1,0 +1,20 @@
+{
+  "source": "Tree_mesh.glb",
+  "sha256": "9cf592238fa4ce14b472b817dc23f4e3db81edcd9b199dd63d4d68a25360de8d",
+  "collision": "Tree_mesh_collision.glb",
+  "bones": [],
+  "textures": [
+    {
+      "file": "BaseColor.png",
+      "connections": [
+        "Base Color"
+      ]
+    },
+    {
+      "file": "Map_1.png",
+      "connections": [
+        "Color"
+      ]
+    }
+  ]
+}

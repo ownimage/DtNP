@@ -14,6 +14,7 @@ public sealed class NorthPoleShowreels : IDisposable
         public readonly bool IsTreeShowreel;
         public readonly bool IsFortShowreel;
         public readonly bool IsStoneSpawnShowreel;
+        public readonly bool IsChristmasShowreel;
         public NorthPoleCharacterViewer Viewer;
 
         public Tile(string name, Func<Transform> actor, string attackerResource = null, bool treeShowreel = false, bool fortShowreel = false)
@@ -25,11 +26,12 @@ public sealed class NorthPoleShowreels : IDisposable
             IsFortShowreel = fortShowreel;
         }
 
-        public Tile(string name, string buildingResource, bool stoneSpawnShowreel = false)
+        public Tile(string name, string buildingResource, bool stoneSpawnShowreel = false, bool christmasShowreel = false)
         {
             Name = name;
             BuildingResource = buildingResource;
             IsStoneSpawnShowreel = stoneSpawnShowreel;
+            IsChristmasShowreel = christmasShowreel;
         }
     }
 
@@ -47,6 +49,9 @@ public sealed class NorthPoleShowreels : IDisposable
             new Tile("Evil Dwarf", () => DarkElfIndustry.Instance == null ? null : DarkElfIndustry.Instance.transform),
             new Tile("Snowman", () => santa.transform, "Enemies/TexturedSnowman"),
             new Tile("Top Hat Snowman", () => santa.transform, "Enemies/TopHatSnowman"),
+            new Tile("Gingerbread_house", "Christmas/Gingerbread_house", christmasShowreel: true),
+            new Tile("Gingerbread_man", "Christmas/Gingerbread_man", christmasShowreel: true),
+            new Tile("Santas_Workshop", "Christmas/Santas_Workshop", christmasShowreel: true),
             new Tile("Coal Mine", "Buildings/CoalMine"),
             new Tile("Stone Mine", "Buildings/StoneMine"),
             new Tile("Snow Press", "Buildings/SnowmanFactory"),
@@ -103,7 +108,7 @@ public sealed class NorthPoleShowreels : IDisposable
                 var model = Resources.Load<GameObject>(tiles[i].BuildingResource);
                 if (model != null)
                     tiles[i].Viewer = new NorthPoleCharacterViewer(null, pine, snow, i, buildingPrefab: model,
-                        stoneSpawnShowreel: tiles[i].IsStoneSpawnShowreel);
+                        stoneSpawnShowreel: tiles[i].IsStoneSpawnShowreel, christmasShowreel: tiles[i].IsChristmasShowreel);
                 else Debug.LogError("Showreel prefab missing: " + tiles[i].BuildingResource);
                 continue;
             }

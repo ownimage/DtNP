@@ -38,6 +38,7 @@ public sealed class NorthPoleLandscape : MonoBehaviour
 
     void Build(GameObject original, Scene scene)
     {
+        NorthPoleTreeType.ReplaceOriginals(scene);
         var material = original.GetComponent<Renderer>().sharedMaterial;
         original.SetActive(false);
         int row = Cells + 1;
@@ -77,10 +78,10 @@ public sealed class NorthPoleLandscape : MonoBehaviour
                 ? new Vector3(1, 24, Size + 2) : new Vector3(Size + 2, 24, 1);
         }
 
-        // Reuse the original pine art without changing prefab/material assets.
+        // Copy the active second tree type; preserve the original source assets.
         GameObject pine = null;
         foreach (var root in scene.GetRootGameObjects())
-            if (root.name == "Snow Pine" || root.name.StartsWith("SnowPine")) { pine = root; break; }
+            if (root.activeSelf && (root.name == "Snow Pine" || root.name.StartsWith("SnowPine"))) { pine = root; break; }
         if (pine != null)
         {
             var random = new System.Random(2412);
