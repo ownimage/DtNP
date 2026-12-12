@@ -26,7 +26,7 @@ using UnityEngine.InputSystem.LowLevel;
             if(EditorApplication.timeSinceStartup-start>180)throw new Exception("timeout");
             if(done&&!EditorApplication.isPlaying&&!EditorApplication.isPlayingOrWillChangePlaymode){int i=SessionState.GetInt(Index,0)+1;if(i<Scenes.Length){SessionState.SetInt(Index,i);Next();}else{SessionState.SetBool(Active,false);Debug.Log("CAMERA_INPUT_ALL_OK");EditorApplication.Exit(0);}return;}
             if(done||!EditorApplication.isPlaying||Time.unscaledTime<2)return;
-            Check(new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]).FindProperty("activeInputHandler").intValue==2,"both input backends configured for IMGUI touch compatibility");
+            Check(new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]).FindProperty("activeInputHandler").intValue==1,"Input System only; deprecated Input Manager disabled");
             InputSystem.settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;InputSystem.settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;var keyboard=InputSystem.AddDevice<Keyboard>();var mouse=InputSystem.AddDevice<Mouse>();
             var pos=new Vector2(Screen.width*.5f,Screen.height*.5f);
             Send(keyboard,mouse,pos,false,Key.W,Key.LeftShift,Key.Space,Key.F,Key.F2,Key.M,Key.R);
