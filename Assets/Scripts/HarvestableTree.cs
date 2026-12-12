@@ -29,6 +29,9 @@ public sealed class HarvestableTree : MonoBehaviour
         float z=Mathf.Clamp(center.z,clearance.min.z,clearance.max.z);
         return new Vector2(center.x-x,center.z-z).sqrMagnitude<radius*radius;
     }
+    public Bounds GroundReservation => clearance;
+    public bool ReservesGround(Bounds footprint) => footprint.min.x < clearance.max.x && footprint.max.x > clearance.min.x &&
+        footprint.min.z < clearance.max.z && footprint.max.z > clearance.min.z;
     void Awake()
     {
         fullScale=transform.localScale;upright=transform.localRotation;

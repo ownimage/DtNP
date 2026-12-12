@@ -8,7 +8,8 @@ public sealed class DarkElfStructure : MonoBehaviour
     public Kind Type { get; private set; }
     public bool Complete => emergence!=null?emergence.Complete:reveal!=null&&reveal.Complete;
     public Transform Output { get; private set; }
-    public Vector3 WorkPoint => SnowmanEnemyGame.Ground(transform.position+Vector3.back*4.4f);
+    public string ProductionStatus { get; set; } = "";
+    public Vector3 WorkPoint => SnowmanEnemyGame.Ground(transform.TransformPoint(Vector3.back*4.4f));
     // Construction stays outside the rotating emergence. Mining uses the
     // completed mine's working face instead of the old shared 4.4m offset.
     // Coal is worked at its east rock bank, clear of the empty south rail apron.
@@ -18,10 +19,11 @@ public sealed class DarkElfStructure : MonoBehaviour
         {
             var box=GetComponentInChildren<BoxCollider>();
             if(box==null)return transform.position+MiningOutward*2;
-            return Type==Kind.CoalMine?new Vector3(box.bounds.max.x,transform.position.y,box.bounds.center.z+.5f):new Vector3(box.bounds.center.x,transform.position.y,box.bounds.min.z);
+            var local=box.center+(Type==Kind.CoalMine?new Vector3(box.size.x*.5f,0,.5f):new Vector3(0,0,-box.size.z*.5f));
+            var point=box.transform.TransformPoint(local);point.y=transform.position.y;return point;
         }
     }
-    Vector3 MiningOutward => Type==Kind.CoalMine?Vector3.right:Vector3.back;
+    Vector3 MiningOutward => transform.TransformDirection(Type==Kind.CoalMine?Vector3.right:Vector3.back);
     public Vector3 MiningPoint => SnowmanEnemyGame.Ground(MiningTarget+MiningOutward*(Type==Kind.CoalMine?.65f:.85f));
     ConstructionReveal reveal;
     BuildingEmergence emergence;
@@ -32,11 +34,22 @@ public sealed class DarkElfStructure : MonoBehaviour
     bool powered;
     float phase,stamp;
     Material stone,timber,metal,brass,snow,coal,fire;
-    public static DarkElfStructure Create(Kind kind,Vector3 position)
+    public static DarkElfStructure Create(Kind kind,Vector3 position) => Create(kind,position,Quaternion.identity);
+    public static DarkElfStructure Create(Kind kind,Vector3 position,Quaternion rotation)
     {
         var root=new GameObject(kind==Kind.StoneMine?"Dark Elf stone mine":kind==Kind.CoalMine?"Dark Elf coal mine":"Coal-powered snowman press");
-        root.transform.position=SnowmanEnemyGame.Ground(position);
+        root.transform.position=SnowmanEnemyGame.Ground(position);root.transform.rotation=rotation;
         var structure=root.AddComponent<DarkElfStructure>();structure.Type=kind;structure.BuildVisual();return structure;
+    }
+    public void AddWhiteFoundation(float radius,float height,Vector2 center,float top)
+    {
+        transform.position=new Vector3(transform.position.x,top,transform.position.z);
+        var pad=GameObject.CreatePrimitive(PrimitiveType.Cylinder);pad.name="White levelling foundation";pad.transform.SetParent(transform,false);
+        pad.transform.localPosition=new Vector3(center.x,-height*.5f,center.y);pad.transform.localScale=new Vector3(radius*2,height*.5f,radius*2);
+        var rounded=pad.GetComponent<Collider>();rounded.enabled=false;Destroy(rounded);
+        pad.AddComponent<MeshCollider>().sharedMesh=pad.GetComponent<MeshFilter>().sharedMesh;
+        pad.GetComponent<Renderer>().sharedMaterial=Material("White foundation",new Color(.94f,.97f,1));
+        Output.localPosition=Vector3.back*Mathf.Max(4.9f,radius-center.y+.9f);
     }
     Material Material(string name,Color color)
     {
@@ -147,7 +160,8 @@ public sealed class DarkElfStructure : MonoBehaviour
         if(Camera.main==null)return;var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*(Type==Kind.SnowmanPress?6:emergence!=null?4.7f:4));
         if(p.z<0||p.x<0||p.x>NorthPoleGui.Width||p.y<0||p.y>NorthPoleGui.Height)return;
         string name=Type==Kind.StoneMine?"Stone mine":Type==Kind.CoalMine?"Coal mine":"Coal-powered snowman press";
-        GUI.Box(new Rect(p.x-115,NorthPoleGui.Height-p.y,230,22),name+(Complete?"":" — building"));
+        GUI.Box(new Rect(p.x-165,NorthPoleGui.Height-p.y,330,Type==Kind.SnowmanPress&&ProductionStatus.Length>0?52:22),
+            name+(Complete?"":" — building")+(Type==Kind.SnowmanPress&&ProductionStatus.Length>0?"\n"+ProductionStatus:""),new GUIStyle(GUI.skin.box){wordWrap=true});
     }
     void OnDestroy(){foreach(var material in materials)if(material!=null)Destroy(material);}
 }

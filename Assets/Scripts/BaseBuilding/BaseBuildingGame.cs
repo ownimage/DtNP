@@ -37,7 +37,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     static void Spawn()
     {
         if(FindAnyObjectByType<SantaPlayer>()!=null&&FindAnyObjectByType<BaseBuildingGame>()==null)
-            new GameObject("North Pole — Base Building").AddComponent<BaseBuildingGame>();
+            new GameObject("North Pole â€” Base Building").AddComponent<BaseBuildingGame>();
     }
     void Awake()
     {
@@ -49,7 +49,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void OnDestroy(){if(previewMaterial!=null)Destroy(previewMaterial);if(Instance==this)Instance=null;}
     void Update()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
         panel=new Rect(16,NorthPoleGui.Height-342,390,326);
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))ClearCandidate();
@@ -93,6 +93,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     {
         center=SnowmanEnemyGame.Ground(point);reason="";
         float r=FootprintRadius;
+        if(EvilDwarfBuilding.ReservesGround(point,r)){reason="This footprint overlaps a dwarf construction site.";return false;}
         if(Mathf.Abs(center.x)+r>NorthPoleLandscape.Size/2-1||Mathf.Abs(center.z)+r>NorthPoleLandscape.Size/2-1)
             reason="The full base must fit inside the snowfield.";
         else if(Sites.Any(s=>s!=null&&Vector3.ProjectOnPlane(s.transform.position-point,Vector3.up).magnitude<r*2+1))
@@ -163,7 +164,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     }
     public static bool PointerOverPanel()
     {
-        return Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);
+        return !NorthPoleHome.PlayingEvilDwarf&&Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);
     }
     static void MakeMarker(Transform site,NorthPoleBaseKit kit)
     {
@@ -186,7 +187,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Sites==null)return;
         if(title==null){title=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};copy=new GUIStyle(GUI.skin.label){wordWrap=true,fontSize=14};}
@@ -196,12 +197,12 @@ public sealed class BaseBuildingGame : MonoBehaviour
         {
             GUILayout.Label("Click empty snow to plan a base wherever the full footprint fits. Click an existing base to select it, or press F for the nearest base.",copy);
             GUILayout.Space(10);
-            GUILayout.Label("Choose walls, 1–4 igloos and roof cannons. An elf completes the whole plan automatically. Builds are free.",copy);
+            GUILayout.Label("Choose walls, 1â€“4 igloos and roof cannons. An elf completes the whole plan automatically. Builds are free.",copy);
         }
         else
         {
             var site=Selected;
-            GUILayout.Label(site!=null?site.siteName+" • "+site.IglooCount+" igloos • "+site.CannonCount+" cannons":"NEW BASE",copy);
+            GUILayout.Label(site!=null?site.siteName+" â€¢ "+site.IglooCount+" igloos â€¢ "+site.CannonCount+" cannons":"NEW BASE",copy);
             plannedWalls=GUILayout.Toggle(plannedWalls,"Circular fort walls");
             if(site!=null&&site.PlannedWalls)plannedWalls=true;
             GUILayout.Label("Igloos: "+plannedIgloos,copy);
@@ -225,7 +226,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
                 else site.SetPlan(plannedIgloos,plannedCannons,plannedWalls);
             }
             GUI.enabled=true;
-            if(site!=null)GUILayout.Label("Plan: "+site.PlannedIgloos+" igloos, "+site.PlannedCannons+" cannons"+(site.PlannedWalls?", walls":"")+(site.Busy?" • "+Mathf.RoundToInt(site.Progress*100)+"%":""),copy);
+            if(site!=null)GUILayout.Label("Plan: "+site.PlannedIgloos+" igloos, "+site.PlannedCannons+" cannons"+(site.PlannedWalls?", walls":"")+(site.Busy?" â€¢ "+Mathf.RoundToInt(site.Progress*100)+"%":""),copy);
             else if(GUILayout.Button("Cancel placement"))ClearCandidate();
         }
         GUILayout.EndArea();GUI.enabled=true;

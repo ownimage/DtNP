@@ -74,6 +74,16 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         return point;
     }
 
+    public string PressExitBlocked(Transform outlet)
+    {
+        if(outlet==null)return "Press outlet missing";
+        Vector3 point=Ground(outlet.position)+Vector3.up*.08f;
+        if(Player!=null&&Vector3.Distance(point,Player.transform.position)<8)return "Waiting for Santa to move away from the exit";
+        if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore)||
+            Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-outlet.forward,3,~(1<<2),QueryTriggerInteraction.Ignore))
+            return "Exit blocked - clear the outlet and its approach";
+        return "";
+    }
     public bool TrySpawn(int index)
     {
         if(!producing||SpawnPoints.Length==0||EnemiesPaused||index<0||index>=PopulationLimit||index>=slots.Count)return false;
@@ -86,9 +96,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         // Every snowman emerges from the machine's one physical outlet.
         // If it is occupied, wait rather than moving the birth position.
         Vector3 point=Ground(outlet.position)+Vector3.up*.08f;
-        if(Vector3.Distance(point,Player.transform.position)<8)return false;
-        if(Physics.CheckCapsule(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,~(1<<2),QueryTriggerInteraction.Ignore))return false;
-        if(Physics.CapsuleCast(point+Vector3.up*.65f,point+Vector3.up*1.8f,.65f,-forward,3,~(1<<2),QueryTriggerInteraction.Ignore))return false;
+        if(PressExitBlocked(outlet).Length>0)return false;
         var model=Instantiate(template,point,Quaternion.LookRotation(-forward),transform);
         model.name="Press top hat snowman "+(index+1);
         foreach(Transform part in model.GetComponentsInChildren<Transform>(true))part.gameObject.layer=0;
@@ -129,7 +137,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     }
     public static bool PointerOverPanel()
     {
-        if(NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
+        if(EvilDwarfBuilding.PointerOverPanel()||NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
         Vector2 p=NorthPoleGui.Pointer;
         return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));

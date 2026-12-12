@@ -2,7 +2,32 @@
 
 ## Starting the game
 
-Updated: 2026-12-10. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Both Santa scenes start on the home page with the level paused. Choose **Start level** to begin. **Continue level** becomes available once you have started. Stop and restart Play after changing runtime gameplay scripts. Restart Unity after updating to apply the touch input setting. Tap on-screen buttons, sliders and the minimap directly, or use a mouse. Only Santa and the Dark Elf are present at the start; top hat snowmen appear after the Dark Elf completes and fuels his factory. Regular carrot snowmen start arriving from three independent stone snowman spawners after 20 seconds. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+Updated: 2026-12-12. Open `Assets/Scenes/SantaExploration.unity` or `Assets/Scenes/NorthPoleBaseBuilding.unity` in Unity. Wait for imports and compilation, press Play, then click inside the Game view to give it keyboard focus. Both Santa scenes start on the home page with the level paused. Choose **Start level** to begin. **Continue level** becomes available once you have started. Stop and restart Play after changing runtime gameplay scripts. Restart Unity after updating to apply Input System-only handling and disable the deprecated Input Manager. Tap on-screen buttons, sliders and the minimap directly, or use a mouse. Only Santa and the Dark Elf are present at the start; in Santa mode, top hat snowmen appear after the Dark Elf completes and fuels his factory. In Santa mode, regular carrot snowmen start arriving from three independent stone snowman spawners after 20 seconds. Evil Dwarf mode starts with no spawners; you must pay to place them. The older `SnowmanExploration` scene has movement and camera controls, but no Santa combat or base building.
+
+## Choose your character
+
+On the home page choose **Play as Santa** or **Play as Evil Dwarf**, then **Start level**. A new choice takes effect with **Restart level**; **Continue level** resumes your existing character and progress.
+
+As **Evil Dwarf**, use WASD or the arrow keys to move relative to the camera, and hold Left Shift to run. Stand still within 4.5 units of a reachable tree and hold **R** for 2.5 seconds to chop it for 10 dwarf wood. The existing axe animation, falling trees and regrowth are used. **Home** follows the dwarf. Camera pan, rotation and zoom remain available. His automatic industry stops in this mode. Use the construction menu below to build; hold R near a completed mine to work it. Direct dwarf combat is not yet implemented.
+
+While you play Evil Dwarf, **Santa acts on these orders automatically**: find a site for the first base and start a full build, then find a second site and start a full build, then do the same for a third. He walks to each clear, level site and commissions an elf to build walls, four igloos and four roof cannons. Construction can overlap between sites. He skips blocked routes and searches again if no suitable site is available.
+
+When playing **Santa**, follow the same three-base objective yourself. Click clear snow, select circular walls, **4** igloos and **4** roof cannons, then **Create base and build plan**. Repeat at a second and third valid site. Builds are free and the assigned elves finish the plans automatically.
+
+## Evil Dwarf construction
+
+Evil Dwarf mode starts with **no snowman spawn points** and zero resources. Each chopped tree gives **10 wood**. Click or tap empty snow to open the construction menu. Every option shows its cost and whether your balance is sufficient.
+
+| Building | Cost | Construction / output |
+| --- | --- | --- |
+| Snowman spawn point | **20 wood** (two trees) | Placed immediately; regular carrot snowmen begin after the configured interval (20 seconds by default). Maximum 12 points. |
+| Stone Mine | **30 wood** | Eight seconds to emerge. Stand near its working face and hold R for five seconds to gain 10 stone. |
+| Coal Mine | **40 wood** | Eight seconds to emerge. Stand near its working face and hold R for five seconds to gain 5 coal. |
+| Snowman Press | **40 stone + 20 coal** | Twelve seconds to emerge. Each Top Hat Snowman then consumes 2 coal from your balance. |
+
+Choose a building, then move the pointer or touch a proposed location. The full textured building appears in its final pose alongside the footprint. The main outline follows the model’s rectangular footprint with a 0.15-metre edge margin (Stone Mine about 3.4 × 3.1 metres, Coal Mine 5.3 × 5.2, Snowman Press 9.1 × 7.0); the thinner outline marks the mining access or snowman exit corridor. **Green** means both areas have room; **red** means one is blocked or unsuitable. Click or tap the location to confirm. On touch, drag to inspect the world without placing; a separate tap confirms. **Right-click** to lock the position and enter rotation mode; move the mouse left/right to turn the preview, then **left-click** to build at that position and rotation. Right-click again or choose **Move preview** to reposition it while keeping its angle. Touch users can **hold either Alt key and drag a finger left/right over the world** to rotate the building at its fixed location. The camera stays still during that gesture. Release the finger and Alt, then tap separately to build. Releasing Alt midway stops turning but consumes the rest of that touch, so it cannot accidentally build or pan. The gesture must start outside UI panels. **Rotate −15° / Rotate +15°** buttons remain available. Choose **Cancel** or press Escape to cancel. Selecting an unaffordable option still lets you inspect its footprint; it cannot be placed until you have enough resources. The panel separately shows affordability: outline colour describes space only. Nothing is charged on failure or cancellation. Resources are deducted once when construction starts.
+
+Keep the building outline on reasonably level snow and all outlines clear of trees, characters, other buildings and Santa's planned forts. The Snowman Press automatically adds a **white cylindrical levelling base** when snow varies by more than 0.12 metres from the centre. Its preview shows the raised press, white base and circular base outline. The base is included in the existing price, supports a total height up to **1.5 metres**, and reserves its own actual space. The press stays upright on the level top; the snow is not flattened. Its outlet moves beyond the base and follows the chosen rotation. Steeper ground is rejected with the required height shown. Other buildings retain the 0.35-metre terrain-variation limit, with the reason displayed live. Felled trees reserve their regrowth space. Buildings emerge automatically; the dwarf does not need to remain beside the site. Several mines and presses can be built. Presses share the press population cap and your coal balance; spawn points share their separate population cap. Enemy pause freezes construction and production; the home page pauses the session. Settings cannot grant free spawn points in Evil Dwarf mode. The resource panel shows the playable dwarf's balances.
 
 ## Home and showreels
 
@@ -44,7 +69,8 @@ In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected charact
 | Shift + finger or left-mouse drag | Move the camera across the scene. |
 | Alt + finger or left-mouse drag | Drag left/right to turn and up/down to tilt the view. |
 | One-finger drag over the scene | Move the camera. Tap **Touch drag: Move** to switch to **Touch drag: Orbit**, and tap again to switch back. |
-| Home / Follow Santa button | Recenter the camera and resume following Santa. |
+| Home | Recenter and follow your playable character. |
+| Follow Santa button | Follow Santa, including when he is autonomous. |
 | Follow Evil Dwarf button | Continuously follow the Dark Elf (Evil Dwarf) as he moves and works. |
 | Minimap tap or click | Move the camera to that part of the world. |
 | + / - buttons or camera slider | Narrow / widen the live view. Use **Zoom in** and **Zoom out** in the showreels. |
@@ -70,7 +96,7 @@ All information overlays use a **1920x1080 reference layout** and scale uniforml
 
 Santa scenes use a high, angled **orthographic RTS camera**. It starts following Santa from above and afar. Zoom changes the visible area rather than widening a perspective lens, so it has no wide-angle distortion. Use the mouse wheel over the world, or the **+ / - buttons and zoom slider** beside the minimap. The default size is 24, adjustable from 2 (close detail) to 80 (wider). Wheel zoom is proportional for finer control close up.
 
-**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa [Home]** or press **Home** to return to him and resume following. The **Follow Evil Dwarf** button directly below Follow Santa continuously tracks the Dark Elf as he moves and works. The status label shows who is being followed. Panning or clicking the map leaves either follow mode; Home always returns to Santa. The dwarf button is disabled if he is unavailable. Hold **Alt + middle-drag** over the world to orbit around the current focus: horizontal dragging rotates through 360 degrees and vertical dragging tilts between 20 and 85 degrees. Orbiting retains the current follow target. Q/E also rotate around the current focus. Walking remains relative to the camera's facing direction.
+**Middle-drag** to pan, or **left-click the minimap** to inspect a distant location. This moves the camera, not Santa. Click **Follow Santa** to track Santa, or press **Home** to follow your playable character. The **Follow Evil Dwarf** button directly below Follow Santa continuously tracks the Dark Elf as he moves and works. The status label shows who is being followed. Panning or clicking the map leaves either follow mode; Home returns to the playable character. The dwarf button is disabled if he is unavailable. Hold **Alt + middle-drag** over the world to orbit around the current focus: horizontal dragging rotates through 360 degrees and vertical dragging tilts between 20 and 85 degrees. Orbiting retains the current follow target. Q/E also rotate around the current focus. Walking remains relative to the camera's facing direction.
 
 The minimap is visible at the upper left on starting Play. It shows the complete **440 × 440 unit world**, with north (+Z) at the top. **Green** marks Santa, **gold** marks base sites, **purple** marks the Dark Elf, **red** marks live snowmen and **blue** marks the completed snowman press and **orange** marks regular snowman spawners. Completed bases have a cyan centre. A bold white outline with dark edging shows the edges of the visible screen. An outlined cyan box marks the camera end of the line; the arrow at the other end points to the middle of the top screen edge. Both update live as you orbit, pan or zoom. Enemy markers update as enemies move, die or respawn; this is an overview with all enemies visible, without fog of war.
 
@@ -119,7 +145,7 @@ For an attack, the original hat squashes into a thin brim over 0.25 seconds. A s
 
 ## The Dark Elf's economy and snowman press
 
-The Dark Elf has his **own wood, stone and coal balances**, all starting at zero. They are separate from Santa's currency panel. Open **F2 > Dark Elf** to see his current task, resources, trees cut, work progress and total snowmen made. **Find Dark Elf on camera** pans the camera to him; Home returns to Santa.
+The Dark Elf has his **own wood, stone and coal balances**, all starting at zero. They are separate from Santa's currency panel. Open **F2 > Dark Elf** to see his current task, resources, trees cut, work progress and total snowmen made. **Find Dark Elf on camera** pans the camera to him; Home returns to the playable character.
 
 He follows this sequence automatically:
 
@@ -175,3 +201,5 @@ Open **F2 > General** for the two shared audio sliders: **Music volume** and **S
 ## Keeping this guide current
 
 Update this file whenever controls, UI labels, construction rules/times, scene startup or player-visible behaviour changes. Check the actual scripts and current gameplay; do not document planned features as available.
+
+The minimap’s **Follow Santa** button tracks Santa in either character mode, including when he is building bases autonomously. **Follow Evil Dwarf** tracks the dwarf. **Home** returns the camera to your playable character. Choosing another follow target stays active until you pan, select a different target or press Home.

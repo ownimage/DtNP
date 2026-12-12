@@ -111,7 +111,7 @@ public class SantaBazooka : MonoBehaviour
     }
     void Update()
     {
-        if(NorthPoleHome.IsPaused||Camera.main==null||Time.timeScale==0||muzzle==null||!Application.isFocused)
+        if((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)||Camera.main==null||Time.timeScale==0||muzzle==null||!Application.isFocused)
         {
             tapTouchId=null;
             CancelAim();
@@ -135,14 +135,14 @@ public class SantaBazooka : MonoBehaviour
     }
     void LateUpdate()
     {
-        if(NorthPoleHome.IsPaused||!hasAim||muzzle==null)return;
+        if((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)||!hasAim||muzzle==null)return;
         // The RTS camera moves in LateUpdate; use its finished pose for aiming.
         if(aimHeld&&Camera.main!=null)aimPoint=CursorAim();
         AimAt(aimPoint,Time.deltaTime);TryFire();
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");
         GUI.Label(new Rect(20,78,650,24),"Tap snowman: fire | Click snow: plan base | Left mouse on enemy: fire | Right mouse: aim");

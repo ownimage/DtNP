@@ -135,7 +135,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         if(controller==null||terrain==null)return;
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
         float x=Controls.x+8,y=Controls.y+8,width=Controls.width-16;
-        if(GUI.Button(new Rect(x,y,width,28),"Follow Santa  [Home]"))controller.Recenter();
+        if(GUI.Button(new Rect(x,y,width,28),"Follow Santa"))controller.FollowSanta();
         bool wasEnabled=GUI.enabled;
         GUI.enabled=wasEnabled&&DarkElfIndustry.Instance!=null;
         if(GUI.Button(new Rect(x,y+32,width,28),"Follow Evil Dwarf"))controller.FollowEvilDwarf();

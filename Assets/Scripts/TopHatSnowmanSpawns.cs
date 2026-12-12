@@ -15,9 +15,10 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
     readonly List<float> clocks=new List<float>();
     readonly List<SnowmanEnemy> enemies=new List<SnowmanEnemy>();
     GameObject stonePrefab;
+    bool playerMode;
     public IReadOnlyList<Transform> Points => points;
     public int AliveCount { get { enemies.RemoveAll(e=>e==null);return enemies.Count; } }
-    public int PointCount {get=>pointCount;set {int n=Mathf.Clamp(value,0,MaximumPoints);if(n==pointCount)return;pointCount=n;if(game!=null)RebuildPoints();}}
+    public int PointCount {get=>pointCount;set {int n=Mathf.Clamp(value,0,MaximumPoints);if(playerMode && n>points.Count)return;if(n==pointCount)return;pointCount=n;if(game!=null)RebuildPoints();}}
     public float SpawnInterval {get=>interval;set=>interval=Mathf.Clamp(value,1,60);}
     public int PopulationLimit
     {
@@ -34,7 +35,7 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
         if(prefab==null){Debug.LogError("Portal textured snowman prefab missing: run Import Textured Snowman.");return;}
         stonePrefab=Resources.Load<GameObject>("Buildings/StoneSnowman");
         if(stonePrefab==null){Debug.LogError("Stone snowman spawn prefab missing: run Import Stone Snowman Spawn Point.");return;}
-        RebuildPoints();
+        if(NorthPoleHome.PlayingEvilDwarf)ConfigurePlayerMode();else RebuildPoints();
     }
     void RebuildPoints()
     {
@@ -62,6 +63,21 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
             points.Add(point);clocks.Add(0);
             Physics.SyncTransforms();
         }
+    }
+    public void ConfigurePlayerMode()
+    {
+        if(playerMode)return;
+        playerMode=true;pointCount=0;RebuildPoints();
+    }
+    public bool AddPlayerPoint(Vector3 position) => AddPlayerPoint(position,Quaternion.identity);
+    public bool AddPlayerPoint(Vector3 position,Quaternion rotation)
+    {
+        ConfigurePlayerMode();
+        if(stonePrefab==null||points.Count>=MaximumPoints)return false;
+        var point=Instantiate(stonePrefab,SnowmanEnemyGame.Ground(position)-Vector3.up*.12f,rotation,transform).transform;
+        point.name="Player stone snowman spawn point "+(points.Count+1);
+        point.gameObject.AddComponent<StoneSnowmanSpawn>();points.Add(point);clocks.Add(0);pointCount=points.Count;
+        Physics.SyncTransforms();return true;
     }
     public static bool Clear(Vector3 p)=>!Physics.CheckCapsule(p+Vector3.up*.65f,p+Vector3.up*1.8f,.68f,~(1<<2),QueryTriggerInteraction.Ignore);
     static bool ClearSite(Vector3 p)
@@ -99,6 +115,6 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
             if(TrySpawnAt(i))clocks[i]=0;
         }
     }
-    void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
+    void Update(){if(NorthPoleHome.PlayingEvilDwarf)ConfigurePlayerMode();if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     void OnDestroy(){if(Instance==this)Instance=null;}
 }

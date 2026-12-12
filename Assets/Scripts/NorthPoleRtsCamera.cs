@@ -35,7 +35,8 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         point.x=Mathf.Clamp(point.x,-half,half);point.z=Mathf.Clamp(point.z,-half,half);
         return SnowmanEnemyGame.Ground(point)+Vector3.up*1.2f;
     }
-    public void Recenter(){followedTarget=Target;if(Target!=null)desiredFocus=GroundFocus(Target.position);}
+    public void FollowSanta(){followedTarget=Target;if(Target!=null)desiredFocus=GroundFocus(Target.position);}
+    public void Recenter(){if(NorthPoleHome.PlayingEvilDwarf && FollowEvilDwarf())return;FollowSanta();}
     public bool FollowEvilDwarf()
     {
         var dwarf=DarkElfIndustry.Instance;
@@ -73,7 +74,8 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         Rotate(((NorthPoleInput.Held(UnityEngine.InputSystem.Key.E)?1:0)-(NorthPoleInput.Held(UnityEngine.InputSystem.Key.Q)?1:0))*60*Time.deltaTime);
         bool overUi=SnowmanEnemyGame.PointerOverPanel()||BaseBuildingGame.PointerOverPanel();
         if(!overUi)SetZoom(Zoom*Mathf.Pow(.88f,NorthPoleInput.Scroll));
-        if(drag.Read(overUi,TouchOrbits?CameraDragMode.Orbit:CameraDragMode.Move,out var mode,out var delta))
+        if(EvilDwarfBuilding.CapturesTouchRotation)drag=default;
+        else if(drag.Read(overUi,TouchOrbits?CameraDragMode.Orbit:CameraDragMode.Move,out var mode,out var delta))
         {
             if(mode==CameraDragMode.Zoom)SetZoom(Zoom*CameraDrag.ZoomFactor(delta));
             else if(mode==CameraDragMode.Orbit)Orbit(delta);

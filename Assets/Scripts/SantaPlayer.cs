@@ -49,8 +49,60 @@ public class SantaPlayer : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.PlayingEvilDwarf) { BuildThreeBases(Time.deltaTime); return; }
         Move(NorthPoleInput.Movement,
             NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift), NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Space), Time.deltaTime);
+    }
+
+    DarkElfNavigator baseNavigator;
+    Vector3? nextBase;
+    int searchIndex;
+    float searchAgain;
+    readonly System.Collections.Generic.HashSet<Vector2Int> unreachableBases = new System.Collections.Generic.HashSet<Vector2Int>();
+    void BuildThreeBases(float dt)
+    {
+        var building=BaseBuildingGame.Instance;
+        if(building==null)return;
+        if(baseNavigator==null)baseNavigator=new DarkElfNavigator(transform,controller);
+        IsMoving=false;MovementDirection=Vector3.zero;
+        if(building.Sites.Length<3)
+        {
+            if(!nextBase.HasValue && Time.time>=searchAgain)
+            {
+                // Search a deterministic square spiral, a few footprints per frame.
+                for(int attempt=0;attempt<4;attempt++)
+                {
+                    int index=searchIndex++;
+                    int ring=Mathf.CeilToInt((Mathf.Sqrt(index+1)-1)/2);
+                    int side=Mathf.Max(1,ring*2), offset=index-(2*ring-1)*(2*ring-1);
+                    int edge=offset/side, along=offset%side;
+                    var cell=edge==0?new Vector2Int(-ring+along,-ring):edge==1?new Vector2Int(ring,-ring+along):edge==2?new Vector2Int(ring-along,ring):new Vector2Int(-ring,ring-along);
+                    if(ring>48){searchIndex=0;searchAgain=Time.time+5;break;}
+                    if(unreachableBases.Contains(cell))continue;
+                    if(building.CanPlaceBase(new Vector3(cell.x*4,0,cell.y*4),out var center,out _))
+                    {nextBase=center;break;}
+                }
+            }
+            if(nextBase.HasValue)
+            {
+                var before=transform.position;
+                if(baseNavigator.MoveTo(nextBase.Value,dt,6,.6f))
+                {
+                    building.CreateBase(nextBase.Value,4,4,true);
+                    nextBase=null;searchIndex=0;
+                }
+                else if(baseNavigator.Failed)
+                {
+                    unreachableBases.Add(new Vector2Int(Mathf.RoundToInt(nextBase.Value.x/4),Mathf.RoundToInt(nextBase.Value.z/4)));
+                    nextBase=null;
+                }
+                MovementDirection=Vector3.ProjectOnPlane(transform.position-before,Vector3.up)/Mathf.Max(dt,.001f);
+                IsMoving=MovementDirection.sqrMagnitude>.01f;
+            }
+            else baseNavigator.Stand(dt);
+        }
+        else baseNavigator.Stand(dt);
+        if(animator!=null){animator.SetFloat("Speed",IsMoving?2:0,.12f,dt);animator.SetBool("Airborne",!controller.isGrounded);}
     }
 
     public void Move(Vector2 input, bool running, bool jumping, float deltaTime)
@@ -78,8 +130,9 @@ public class SantaPlayer : MonoBehaviour
 
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
+        GUI.Label(new Rect(16, 82, 700, 65), NorthPoleHome.SantaObjective, new GUIStyle(GUI.skin.box) { wordWrap = true });
         GUI.Box(new Rect(16, 16, 700, 58), "DEFEND THE NORTH POLE \u2014 RTS VIEW\nWASD: move  \u2022  Shift: run  \u2022  Q / E: rotate  \u2022  Wheel: zoom\nMiddle drag: pan  \u2022  Alt + middle drag: orbit  \u2022  Home: follow Santa  \u2022  M: minimap");
     }
 }
