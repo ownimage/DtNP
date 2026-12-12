@@ -53,6 +53,7 @@ public sealed class NorthPoleHome : MonoBehaviour
 
     void Resume()
     {
+        if(PlayingEvilDwarf)TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();
         Time.timeScale = previousTimeScale;
         AudioListener.pause = previousAudioPause;
         page = Page.Level;

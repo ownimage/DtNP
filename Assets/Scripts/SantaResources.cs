@@ -25,9 +25,10 @@ public sealed class SantaResources : MonoBehaviour
     {
         if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
-        GUI.Box(Panel,"SANTA'S RESOURCES");
-        GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+Wood);
-        GUI.Label(new Rect(Panel.x+120,Panel.y+25,100,22),"Stone  "+Stone);
-        GUI.Label(new Rect(Panel.x+228,Panel.y+25,100,22),"Coal  "+Coal);
+        var dwarf = NorthPoleHome.PlayingEvilDwarf ? DarkElfIndustry.Instance : null;
+        GUI.Box(Panel,dwarf != null ? "EVIL DWARF'S RESOURCES" : "SANTA'S RESOURCES");
+        GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+(dwarf != null ? dwarf.Wood : Wood));
+        GUI.Label(new Rect(Panel.x+120,Panel.y+25,100,22),"Stone  "+(dwarf != null ? dwarf.Stone : Stone));
+        GUI.Label(new Rect(Panel.x+228,Panel.y+25,100,22),"Coal  "+(dwarf != null ? dwarf.Coal : Coal));
     }
 }

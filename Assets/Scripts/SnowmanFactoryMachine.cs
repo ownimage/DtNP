@@ -44,23 +44,23 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
         var owner=GetComponentInParent<DarkElfStructure>();
         Vector3 start=owner.transform.position+Vector3.up*.96f;
         Vector3 end=SnowmanEnemyGame.Ground(owner.Output.position)+Vector3.up*.08f;
-        PositionDelivery(delivery.transform,start,end,distance);
+        PositionDelivery(delivery.transform,start,end,distance,owner.transform.rotation);
     }
 
-    static void PositionDelivery(Transform actor,Vector3 start,Vector3 end,float distance)
+    static void PositionDelivery(Transform actor,Vector3 start,Vector3 end,float distance,Quaternion rotation)
     {
         Vector3 p=Vector3.Lerp(start,end,distance);
         // Stay on the conveyor, then descend its end onto the snow.
         p.y=distance<.72f?start.y:Mathf.Lerp(start.y,end.y,Mathf.SmoothStep(0,1,(distance-.72f)/.28f));
         actor.position=p;
-        actor.rotation=Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
+        actor.rotation=rotation*Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
     }
     internal void ShowDelivery(Transform actor, Vector3 start, Vector3 end, float time)
     {
         if(time<6)
         {
             DeliveryPose(time);
-            PositionDelivery(actor,start,end,Mathf.Clamp01((time-3)/3));
+            PositionDelivery(actor,start,end,Mathf.Clamp01((time-3)/3),transform.rotation);
         }
         else SettlingPose(Mathf.Min(8,6.1f+time-6));
     }

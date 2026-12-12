@@ -93,6 +93,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     {
         center=SnowmanEnemyGame.Ground(point);reason="";
         float r=FootprintRadius;
+        if(EvilDwarfBuilding.ReservesGround(point,r)){reason="This footprint overlaps a dwarf construction site.";return false;}
         if(Mathf.Abs(center.x)+r>NorthPoleLandscape.Size/2-1||Mathf.Abs(center.z)+r>NorthPoleLandscape.Size/2-1)
             reason="The full base must fit inside the snowfield.";
         else if(Sites.Any(s=>s!=null&&Vector3.ProjectOnPlane(s.transform.position-point,Vector3.up).magnitude<r*2+1))

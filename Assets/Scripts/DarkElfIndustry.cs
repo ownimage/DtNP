@@ -49,6 +49,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     public void Initialize(SnowmanEnemyGame encounter)
     {
         game=encounter;
+        gameObject.AddComponent<EvilDwarfBuilding>();
         ClearBuildingTrees();
         foreach(var actor in FindObjectsByType<CharacterController>())if(actor!=body)Physics.IgnoreCollision(body,actor);
         History.Add("Started: wood 0, stone 0, coal 0");
@@ -114,6 +115,20 @@ public sealed class DarkElfIndustry : MonoBehaviour
         }
         Animate();
     }
+    public bool CanAfford(int wood,int stone,int coal) => Wood>=wood&&Stone>=stone&&Coal>=coal;
+    public bool Spend(int wood,int stone,int coal)
+    {
+        if(wood<0||stone<0||coal<0||!CanAfford(wood,stone,coal))return false;
+        Wood-=wood;Stone-=stone;Coal-=coal;return true;
+    }
+    public void RecordPlayerBuilding(DarkElfStructure building)
+    {
+        if(building.Type==DarkElfStructure.Kind.StoneMine)StoneMine=building;
+        else if(building.Type==DarkElfStructure.Kind.CoalMine)CoalMine=building;
+        else Press=building;
+    }
+    public void RecordPlayerSnowman(){SnowmenMade++;}
+    public void AddMineral(bool coal){if(coal)Coal+=5;else Stone+=10;}
     float playerFallSpeed;
     void TickPlayer(float dt)
     {
@@ -126,9 +141,16 @@ public sealed class DarkElfIndustry : MonoBehaviour
         if(body.isGrounded&&playerFallSpeed<0)playerFallSpeed=-2;
         playerFallSpeed+=Physics.gravity.y*dt;
         body.Move((direction*(NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift)?RunSpeed:5)+Vector3.up*playerFallSpeed)*dt);
-        if(direction.sqrMagnitude>.01f){Face(transform.position+direction,dt);tree=null;Progress=0;}
+        if(direction.sqrMagnitude>.01f){GetComponent<EvilDwarfBuilding>()?.StopMining();Face(transform.position+direction,dt);tree=null;Progress=0;}
         else
         {
+            var playerBuilding=GetComponent<EvilDwarfBuilding>();
+            if(playerBuilding!=null&&playerBuilding.Mine(dt,out var workTarget))
+            {
+                tree=null;Progress=0;working=true;FaceWork(workTarget,dt);
+                if(animator!=null){animator.SetBool("Working",true);animator.SetFloat("Speed",0);}
+                return;
+            }
             HarvestableTree nearest=null;float best=4.5f*4.5f;
             foreach(var candidate in HarvestableTree.Trees)
             {
@@ -254,7 +276,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         if(NorthPoleHome.PlayingEvilDwarf)
-            GUI.Box(new Rect(16,16,700,65),"EVIL DWARF — WASD / arrows: move • Shift: run • Hold R near a tree: chop\nHome: follow Evil Dwarf • Q / E: rotate • Wheel: zoom\nWood: "+Wood+" • Trees cut: "+TreesCut+" • Chop: "+Mathf.RoundToInt(Progress*100)+"%");
+            GUI.Box(new Rect(16,16,700,65),"EVIL DWARF — WASD / arrows: move • Shift: run • Hold R: chop / mine\nClick / tap snow to build • Home: follow Evil Dwarf\nWood: "+Wood+" • Stone: "+Stone+" • Coal: "+Coal+" • Chop: "+Mathf.RoundToInt(Progress*100)+"%");
         if(Camera.main==null)return;
         var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*2.9f);
         if(p.z>0&&p.x>0&&p.x<NorthPoleGui.Width&&p.y>0&&p.y<NorthPoleGui.Height)GUI.Box(new Rect(p.x-90,NorthPoleGui.Height-p.y,180,22),Evading?"Dark Elf â€” escaping":"Dark Elf");

@@ -74,7 +74,8 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         Rotate(((NorthPoleInput.Held(UnityEngine.InputSystem.Key.E)?1:0)-(NorthPoleInput.Held(UnityEngine.InputSystem.Key.Q)?1:0))*60*Time.deltaTime);
         bool overUi=SnowmanEnemyGame.PointerOverPanel()||BaseBuildingGame.PointerOverPanel();
         if(!overUi)SetZoom(Zoom*Mathf.Pow(.88f,NorthPoleInput.Scroll));
-        if(drag.Read(overUi,TouchOrbits?CameraDragMode.Orbit:CameraDragMode.Move,out var mode,out var delta))
+        if(EvilDwarfBuilding.CapturesTouchRotation)drag=default;
+        else if(drag.Read(overUi,TouchOrbits?CameraDragMode.Orbit:CameraDragMode.Move,out var mode,out var delta))
         {
             if(mode==CameraDragMode.Zoom)SetZoom(Zoom*CameraDrag.ZoomFactor(delta));
             else if(mode==CameraDragMode.Orbit)Orbit(delta);

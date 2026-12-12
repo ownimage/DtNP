@@ -37,3 +37,15 @@ Overlay and portal health update (2026-12-05): all information panels, controls,
 
 2026-12-12: Three-base objective
 As Santa, find three valid sites in turn and start a full build at each: circular walls, four igloos and four roof cannons. Click clear snow, choose those settings, then Create base and build plan. In Evil Dwarf mode Santa performs this sequence automatically while you move and chop trees (hold R). Existing elves finish each free plan; builds may overlap.
+
+Evil Dwarf construction (2026-12-12)
+Start with no snowman spawn points. Click/tap snow, select a building, then click/tap its green footprint to confirm. The main outline fits the actual model with a 0.15-unit edge margin; a thin outline marks mining access or the snowman exit. Red means insufficient room; affordability is shown separately. Cancel/Escape cancels without charge. Right-click locks the position for rotation; move the mouse to turn, then left-click to build at that rotation. Right-click again or Move preview repositions it. Hold either Alt key and drag a finger horizontally over the world to rotate the fixed preview without orbiting the camera. Release, then tap separately to confirm. The gesture must start outside UI. Rotate -15 / +15 buttons also work with touch. A touch drag pans instead of placing.
+Spawn point: 20 wood (two trees), immediate, first output after 20 seconds by default, maximum 12.
+Stone Mine: 30 wood, eight seconds construction; hold R near the completed working face for five seconds for 10 stone.
+Coal Mine: 40 wood, eight seconds construction; hold R near the completed working face for five seconds for 5 coal.
+Snowman Press: 40 stone + 20 coal, twelve seconds construction; 2 coal per Top Hat Snowman.
+Only successful placement charges resources. Space is reserved during automatic construction; multiple buildings are allowed. Pause freezes construction/production. Santa mode retains its existing autonomous dwarf and initial three spawners.
+
+Building preview / press levelling (2026-12-12)
+The final textured building is shown with the footprint and chosen rotation. Preview colliders and gameplay are disabled. Mining faces, exits, construction and snowman delivery follow the selected angle.
+On uneven snow the press gets a white cylinder base at no additional cost. It levels the machine without changing the snow. The preview includes the base and its circular outline. Maximum foundation height: 1.5 metres; rejected terrain shows the required height. The outlet extends beyond the base, with its access lane rotated too. Other buildings keep their 0.35-metre ground-variation limit.
