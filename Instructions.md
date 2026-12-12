@@ -49,7 +49,7 @@ The **Coal Mine** and **Stone Mine** rise over eight seconds. The **Snow Press**
 
 In **Stone Snowman Spawn**, watch a regular snowman rise from underground while spinning twice over 2.8 seconds, then walk through the giant stone snowman's front tunnel over four seconds. It walks clear, disappears, and the sequence repeats automatically. **Restart** replays the rise immediately while keeping your camera view. This preview runs while the level is paused and does not create enemies in the live game.
 
-The game now uses **Tree_02**, the supplied textured snowy tree, for all level trees and showreel scenery. The original tree remains available as `Assets/Prefabs/SnowPine.prefab`; existing scene assets are preserved and switch to Tree_02 when Play starts. Chopping still yields 10 wood, and the new tree retains falling, brown stumps and regrowth.
+The game now uses **Tree_02**, the latest supplied textured snowy-tree model, for all level trees and showreel scenery. The original tree remains available as `Assets/Prefabs/SnowPine.prefab`; existing scene assets are preserved and switch to Tree_02 when Play starts. Chopping still yields 10 wood, and the new tree retains falling, brown stumps and regrowth.
 
 In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected character chops the pine and waits while it regrows, then repeats. Use **Restart** to replay the cycle from a standing tree.
 

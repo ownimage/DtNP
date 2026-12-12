@@ -10,6 +10,14 @@ using UnityEngine.Rendering;
 public static class ChristmasModelImport
 {
     public const string Root = "Assets/ImportedChristmas/";
+    [MenuItem("Tools/Defend the North Pole/Import Tree 02")]
+    public static void BuildTree()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
+        BuildModel("Tree_02");
+        AssetDatabase.SaveAssets();
+        Debug.Log("TREE_02_IMPORT_OK");
+    }
     [MenuItem("Tools/Defend the North Pole/Import Christmas Models")]
     public static void Build()
     {

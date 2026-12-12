@@ -16,7 +16,7 @@ public static class TreeTypeChecks
         var source = Resources.Load<GameObject>(NorthPoleTreeType.Resource);
         Require(source != null && AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/SnowPine.prefab") != null, "new tree and preserved original prefab");
         var filter = source.GetComponentInChildren<MeshFilter>(); var collision = source.GetComponentInChildren<MeshCollider>();
-        Require(filter.sharedMesh.triangles.Length / 3 == 29629 && collision.sharedMesh.triangles.Length / 3 == 124, "native supplied tree surface and collision");
+        Require(filter.sharedMesh.triangles.Length / 3 == 28947 && collision.sharedMesh.triangles.Length / 3 == 124, "native replacement tree surface and collision");
         var trees = UnityEngine.Object.FindObjectsByType<NorthPoleTreeType>();
         Require(trees.Length > 600, "central and outer forests switched: " + trees.Length);
         Require(trees.All(t => t.GetComponent<HarvestableTree>() != null), "all live trees registered for harvest");

@@ -85,5 +85,5 @@ def extract(name, source, collision=None):
 extract('Gingerbread_house','Gingerbreadhouse_mesh.glb','Gingerbreadhouse_mesh_collision.glb')
 extract('Gingerbread_man','Gingerbreadman_mesh.fbx','Gingerbreadman_mesh_collision.fbx')
 extract('Santas_Workshop','SantaWorkshop_mesh.glb','SantaWorkshop_meshcollision.glb')
-extract('Tree_02','Tree_mesh.glb','Tree_mesh_collision.glb')
+extract('Tree_02','Textured_mesh.glb','Textured_mesh_collision.glb')
 
