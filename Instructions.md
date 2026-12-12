@@ -39,13 +39,17 @@ Click **Exit to home page** beside the controls summary in either Santa scene. T
 | Continue level | Resume a level you have already started. |
 | Restart level | Start the current scene again, resetting progress and session settings. |
 | Exit to Windows | Close the standalone game or stop Play mode in Unity. |
-| Showreels | Browse characters, the Coal Mine, the Stone Mine, the Snow Press, Stone Snowman Spawn, Tree Harvesting and Igloo Base. Click a tile to open its snowy 3D viewer. |
+| Showreels | Browse characters, Gingerbread_house, Gingerbread_man, Santas_Workshop, the Coal Mine, the Stone Mine, the Snow Press, Stone Snowman Spawn, Tree Harvesting and Igloo Base. Click a tile to open its snowy 3D viewer. |
 
 In the viewer, tap **Zoom in**, **Zoom out** or **Recenter**. Drag the scene with one finger to move the view. Tap **Touch drag: Move** to switch finger dragging to orbit and tilt. The keyboard and mouse camera controls below also work in the viewer. Click **Back to showreels** to return to the tiles, then **Back to home** to leave the gallery. The snowmen start about seven metres from Santa and repeat their attacks automatically. Snowman fires its carrot nose, and Top Hat Snowman grows a second hat and launches it. Santa recoils on impact. The level stays paused throughout.
+
+**Gingerbread_house** and **Santas_Workshop** show the supplied textured buildings on their own snowy sets. **Gingerbread_man** walks around a four-metre-radius circular route at 0.75 metres per second, with his arms lowered diagonally away from his body and alternating forward/back arm swings using his supplied rig. The camera follows him automatically. Normal pan, orbit and zoom controls remain available and retain your chosen offset while tracking him; **Recenter** or **Home** centres the view on his current position. These are gallery models; they do not spawn in the level or add construction options. **Restart** returns him to the route start and resets the walk while keeping your camera angle, zoom and offset relative to him. The usual orbit, move, zoom and recenter controls work in all three viewers.
 
 The **Coal Mine** and **Stone Mine** rise over eight seconds. The **Snow Press** rises over twelve seconds, then repeatedly produces Top Hat Snowmen that walk out of the factory. Click **Restart** in any of these three viewers to replay construction from the beginning.
 
 In **Stone Snowman Spawn**, watch a regular snowman rise from underground while spinning twice over 2.8 seconds, then walk through the giant stone snowman's front tunnel over four seconds. It walks clear, disappears, and the sequence repeats automatically. **Restart** replays the rise immediately while keeping your camera view. This preview runs while the level is paused and does not create enemies in the live game.
+
+The game now uses **Tree_02**, the latest supplied textured snowy-tree model with its white ground base removed, for all level trees and showreel scenery. The original tree remains available as `Assets/Prefabs/SnowPine.prefab`; existing scene assets are preserved and switch to Tree_02 when Play starts. Chopping still yields 10 wood, and the new tree retains falling, brown stumps and regrowth.
 
 In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected character chops the pine and waits while it regrows, then repeats. Use **Restart** to replay the cycle from a standing tree.
 

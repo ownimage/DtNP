@@ -1,0 +1,20 @@
+{
+  "source": "Gingerbreadhouse_mesh.glb",
+  "sha256": "ade8f24b2cf4853b90e5d01517370b68d4170fa4b722781bccd60db28f46ffdb",
+  "collision": "Gingerbreadhouse_mesh_collision.glb",
+  "bones": [],
+  "textures": [
+    {
+      "file": "BaseColor.png",
+      "connections": [
+        "Base Color"
+      ]
+    },
+    {
+      "file": "Map_1.png",
+      "connections": [
+        "Color"
+      ]
+    }
+  ]
+}

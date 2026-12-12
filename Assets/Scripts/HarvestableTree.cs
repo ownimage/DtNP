@@ -74,6 +74,7 @@ public sealed class HarvestableTree : MonoBehaviour
             stump.transform.position=transform.position+Vector3.up*.16f;stump.transform.localScale=new Vector3(.45f,.16f,.45f);
             stump.transform.SetParent(transform.parent,true);
             foreach(var renderer in visuals)if(renderer.name=="Trunk"){stump.GetComponent<Renderer>().sharedMaterial=renderer.sharedMaterial;break;}
+            if(TryGetComponent<NorthPoleTreeType>(out var type)&&type.StumpMaterial!=null)stump.GetComponent<Renderer>().sharedMaterial=type.StumpMaterial;
             var c=stump.GetComponent<Collider>();c.enabled=false;Destroy(c);
         }
         stump.SetActive(true);return true;

@@ -58,7 +58,9 @@ public sealed class DarkElfIndustry : MonoBehaviour
     {
         // Include mature foliage and branch-collider extents, not just trunks.
         // Keep the factory apron and its southbound lane permanently tree-free.
-        foreach(var trunk in FindObjectsByType<CapsuleCollider>())
+        var treeRoots=FindObjectsByType<CapsuleCollider>().Where(c=>c.name.Contains("Pine")).Select(c=>c.transform)
+            .Concat(FindObjectsByType<NorthPoleTreeType>().Select(t=>t.transform)).Distinct();
+        foreach(var trunk in treeRoots)
         {
             if(!trunk.name.Contains("Pine"))continue;
             var bounds=new Bounds(trunk.transform.position,Vector3.zero);
@@ -193,6 +195,9 @@ public sealed class DarkElfIndustry : MonoBehaviour
                 navigator.SetWorkTree(candidate);
                 var trunk=candidate.GetComponent<CapsuleCollider>();
                 float trunkRadius=trunk!=null?trunk.radius*Mathf.Max(trunk.transform.lossyScale.x,trunk.transform.lossyScale.z):.7f;
+                if(candidate.GetComponent<NorthPoleTreeType>()!=null)
+                    foreach(var part in candidate.GetComponentsInChildren<Collider>())
+                        if(part.enabled)trunkRadius=Mathf.Max(trunkRadius,new Vector2(part.bounds.center.x-candidate.transform.position.x,part.bounds.center.z-candidate.transform.position.z).magnitude+Mathf.Max(part.bounds.extents.x,part.bounds.extents.z));
                 float distance=trunkRadius+body.radius*Mathf.Max(transform.lossyScale.x,transform.lossyScale.z)+.06f;
                 for(int i=0;i<16;i++)
                 {

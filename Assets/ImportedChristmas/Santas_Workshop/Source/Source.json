@@ -1,0 +1,20 @@
+{
+  "source": "SantaWorkshop_mesh.glb",
+  "sha256": "6d4d0b9a8bb8464a6f43f25677c80fc896a07d96cc1e583697ba16de35184e5c",
+  "collision": "SantaWorkshop_meshcollision.glb",
+  "bones": [],
+  "textures": [
+    {
+      "file": "BaseColor.png",
+      "connections": [
+        "Base Color"
+      ]
+    },
+    {
+      "file": "Map_1.png",
+      "connections": [
+        "Color"
+      ]
+    }
+  ]
+}

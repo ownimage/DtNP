@@ -21,6 +21,8 @@ internal sealed class NorthPoleTreeShowreel : IDisposable
         var treeRoot = new GameObject("Showreel pine").transform;
         treeRoot.SetParent(stage, false);
         Bounds = copyMeshes(pine, treeRoot, false);
+        if(pine.TryGetComponent<NorthPoleTreeType>(out var sourceType))
+            treeRoot.gameObject.AddComponent<NorthPoleTreeType>().StumpMaterial=sourceType.StumpMaterial;
         tree = treeRoot.gameObject.AddComponent<HarvestableTree>();
         tree.ConfigureShowreel();
 

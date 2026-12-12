@@ -1,0 +1,24 @@
+{
+  "source": "Textured_mesh.glb",
+  "sha256": "dec86bc526d7e3149d85cf886fe97a87964fc0c684161b9a564e637f67d14350",
+  "collision": "Textured_mesh_collision.glb",
+  "bones": [],
+  "textures": [
+    {
+      "file": "BaseColor.png",
+      "connections": [
+        "Base Color"
+      ]
+    },
+    {
+      "file": "Map_1.png",
+      "connections": [
+        "Color"
+      ]
+    }
+  ],
+  "visualTriangles": 24709,
+  "collisionTriangles": 102,
+  "customization": "White base removed; trunk bottom capped and lower collision hull narrowed",
+  "trunkBottom": -0.458
+}

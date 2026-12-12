@@ -17,6 +17,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     readonly NorthPoleTreeShowreel tree;
     readonly NorthPoleFortShowreel fort;
     readonly NorthPoleStoneSpawnShowreel stoneSpawn;
+    readonly NorthPoleChristmasShowreel christmas;
     Vector3 focus;
     CameraDrag drag;
     float yaw, pitch, zoom;
@@ -25,7 +26,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public Texture Portrait => portraitReady ? portrait : null;
 
-    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null, bool fortShowreel = false, bool stoneSpawnShowreel = false)
+    public NorthPoleCharacterViewer(Transform actor, Transform pine, Material snow, int slot, GameObject attacker = null, GameObject buildingPrefab = null, bool treeShowreel = false, Transform dwarf = null, bool fortShowreel = false, bool stoneSpawnShowreel = false, bool christmasShowreel = false)
     {
         string subject = fortShowreel ? "Igloo Base" : treeShowreel ? "Tree harvesting" : (buildingPrefab ?? attacker)?.name ?? actor.name;
         stage = new GameObject(subject + " showreel set");
@@ -46,6 +47,11 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         {
             stoneSpawn = new NorthPoleStoneSpawnShowreel(buildingPrefab, stage.transform);
             bounds = stoneSpawn.Bounds;
+        }
+        else if (christmasShowreel)
+        {
+            christmas = new NorthPoleChristmasShowreel(buildingPrefab, stage.transform);
+            bounds = christmas.Bounds;
         }
         else if (buildingPrefab != null)
         {
@@ -108,7 +114,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(.55f, .72f, .85f);
         camera.nearClipPlane = .05f;
-        camera.farClipPlane = 72;
+        camera.farClipPlane = Mathf.Max(72, framingDistance * 4);
         camera.fieldOfView = 40;
         camera.depth = 20;
         camera.allowHDR = false;
@@ -186,24 +192,27 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.enabled = false;
         fort?.Hide();
         stoneSpawn?.Hide();
+        christmas?.Hide();
     }
 
     public void Open()
     {
         camera.targetTexture = null;
         camera.ResetAspect();
-        ResetView();
         attack?.Begin();
         building?.Restart();
         tree?.Restart();
         fort?.Restart();
         stoneSpawn?.Restart();
+        christmas?.Restart();
+        ResetView();
         camera.enabled = true;
     }
 
     public void Close()
     {
         attack?.Reset();
+        if (portraitReady) christmas?.Hide();
         if (fort != null)
         {
             if (portraitReady) fort.Hide();
@@ -227,15 +236,16 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     void ResetView()
     {
-        focus = center;
+        focus = ViewCenter;
         yaw = building != null ? 145 : attack == null ? 18 : 7;
-        pitch = fort != null ? 49 : building != null ? 22 : stoneSpawn != null ? 14 : 10;
+        pitch = fort != null ? 49 : building != null ? 22 : stoneSpawn != null ? 14 : christmas != null && !christmas.Walking ? 22 : 10;
         zoom = 1;
         drag = default;
         PositionCamera();
     }
 
     float Distance => framingDistance * zoom / Mathf.Min(1, camera.aspect);
+    Vector3 ViewCenter => center + (christmas?.Displacement ?? Vector3.zero);
 
     void PositionCamera()
     {
@@ -243,8 +253,8 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         camera.transform.SetPositionAndRotation(focus - rotation * Vector3.forward * Distance, rotation);
     }
 
-    public bool CanRestart => building != null || tree != null || fort != null || stoneSpawn != null;
-    public string Status => stoneSpawn?.Status ?? fort?.Status;
+    public bool CanRestart => building != null || tree != null || fort != null || stoneSpawn != null || christmas != null;
+    public string Status => christmas != null && christmas.Walking ? "Following Gingerbread_man" : stoneSpawn?.Status ?? fort?.Status;
     public void DrawHealthBars() => fort?.DrawHealthBars(camera);
     public bool IsTreeShowreel => tree != null;
     public bool UsesDwarf => tree != null && tree.UsesDwarf;
@@ -254,15 +264,19 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
 
     public void Restart()
     {
+        var previousCenter = ViewCenter;
         building?.Restart();
         tree?.Restart();
         fort?.Restart();
         stoneSpawn?.Restart();
+        christmas?.Restart();
+        focus += ViewCenter - previousCenter;
+        PositionCamera();
     }
 
     public void ZoomBy(float factor) => zoom = Mathf.Clamp(zoom * factor, .2f, 2f);
 
-    public void Recenter() => focus = center;
+    public void Recenter() => focus = ViewCenter;
 
     public void UpdateView()
     {
@@ -271,6 +285,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         tree?.Advance(Time.unscaledDeltaTime);
         fort?.Advance(Time.unscaledDeltaTime);
         stoneSpawn?.Advance(Time.unscaledDeltaTime);
+        AdvanceChristmas(Time.unscaledDeltaTime);
         if (NorthPoleInput.Pressed(Key.Home)) Recenter();
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
@@ -294,10 +309,18 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
                 Ray from = camera.ScreenPointToRay(midpoint);
                 Ray to = camera.ScreenPointToRay(midpoint + delta);
                 if (plane.Raycast(from, out float a) && plane.Raycast(to, out float b))
-                    focus = center + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - center, building != null || fort != null || stoneSpawn != null ? 8f : attack == null ? 2.5f : 5.5f);
+                    focus = ViewCenter + Vector3.ClampMagnitude(focus + from.GetPoint(a) - to.GetPoint(b) - ViewCenter, building != null || fort != null || stoneSpawn != null ? 8f : attack == null ? 2.5f : 5.5f);
             }
         }
         PositionCamera();
+    }
+
+    void AdvanceChristmas(float seconds)
+    {
+        var previousCenter = ViewCenter;
+        christmas?.Advance(seconds);
+        // Follow translation without overwriting the user's pan, orbit or zoom.
+        focus += ViewCenter - previousCenter;
     }
 
     public void Dispose()

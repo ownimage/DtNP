@@ -1,0 +1,32 @@
+{
+  "source": "Gingerbreadman_mesh.fbx",
+  "sha256": "c785750a9313fa8b47202c24adf95d3b4494f8bcf82054f2196dc0b48264aecf",
+  "collision": "Gingerbreadman_mesh_collision.fbx",
+  "bones": [
+    "mixamorig:Hips",
+    "mixamorig:LeftUpLeg",
+    "mixamorig:LeftLeg",
+    "mixamorig:RightUpLeg",
+    "mixamorig:RightLeg",
+    "mixamorig:Spine",
+    "mixamorig:LeftForeArm",
+    "mixamorig:LeftHand",
+    "mixamorig:RightForeArm",
+    "mixamorig:RightHand",
+    "mixamorig:Spine1",
+    "mixamorig:Neck",
+    "mixamorig:Head"
+  ],
+  "textures": [
+    {
+      "file": "BaseColor.png",
+      "connections": [
+        "Base Color"
+      ]
+    },
+    {
+      "file": "Map_1.png",
+      "connections": []
+    }
+  ]
+}
