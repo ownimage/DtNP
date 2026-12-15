@@ -37,6 +37,57 @@ public static class FreeBaseChecks
         png.ReadPixels(new Rect(0,0,1400,1000),0,0);png.Apply();System.IO.File.WriteAllBytes(label+"-"+SessionState.GetInt(Index,0)+".png",png.EncodeToPNG());
         RenderTexture.active=null;camera.targetTexture=previous;rt.Release();Object.DestroyImmediate(rt);Object.DestroyImmediate(png);
     }
+    static void CheckVolley()
+    {
+        var kit = Resources.Load<NorthPoleBaseKit>("NorthPoleBaseKit");
+        var point = Vector3.up * 100;
+        var dummy = new GameObject("Isolated volley target");
+        dummy.transform.position = point + Vector3.forward * 12;
+        dummy.AddComponent<SnowmanTarget>();
+        var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        body.transform.SetParent(dummy.transform, false);
+        body.transform.localPosition = Vector3.up * 1.1f;
+        for (int level = 1; level <= 4; level++)
+        {
+            var gun = Object.Instantiate(kit.cannon, point, Quaternion.identity).GetComponent<FortCannon>();
+            gun.Activate();
+            while (gun.Level < level)
+            {
+                int before = gun.Level;
+                var part = (GameObject)Call(gun, "BeginUpgrade");
+                var reveal = part.AddComponent<ConstructionReveal>();
+                reveal.Begin();
+                reveal.Reveal(.5f);
+                Check(gun.Level == before && Call(gun, "BeginUpgrade") == null, "pending barrel cannot shoot or duplicate");
+                reveal.Reveal(1);
+                Call(gun, "FinishUpgrade");
+                Check(gun.Level == before + 1, "one barrel per job");
+            }
+            Physics.SyncTransforms();
+            Call(gun, "Update");
+            Check(gun.ShotsFired == level, "one volley at L" + level);
+            var origins = new System.Collections.Generic.HashSet<Vector3>();
+            foreach (var shot in Object.FindObjectsByType<SnowRocket>())
+            {
+                if (Vector3.Distance(point, shot.transform.position) > 4) continue;
+                origins.Add(shot.transform.position);
+                Object.DestroyImmediate(shot.gameObject);
+            }
+            Check(origins.Count == level, "distinct live projectile origins at L" + level);
+            for (int i = 0; i < level; i++)
+                Check(origins.Contains((Vector3)Call(gun, "Origin", i)), "shot leaves its own barrel");
+            Call(gun, "AnimateVolley", .15f);
+            Check(gun.barrel.localPosition.z < 0, "barrels recoil");
+            Call(gun, "AnimateVolley", .4f);
+            Check(gun.barrel.localPosition.sqrMagnitude < .00001f, "volley animation settles");
+            Call(gun, "Update");
+            Check(gun.ShotsFired == level, "cooldown holds after volley");
+            if (level == 4) Check(Call(gun, "BeginUpgrade") == null, "no fifth barrel");
+            Object.DestroyImmediate(gun.gameObject);
+        }
+        Object.DestroyImmediate(dummy);
+    }
+
     static void CheckBaseShowreel(BaseBuildingGame game)
     {
         var gallery=new NorthPoleShowreels(game.Player);gallery.Update();object tile=null;
@@ -49,12 +100,14 @@ public static class FreeBaseChecks
         {
             Check(Mathf.Abs(igloo.transform.localScale.y-1.18f)<.001f,"showreel uses resized igloo");
             var cannon=igloo.GetComponentInChildren<FortCannon>();
-            Check(cannon!=null&&Mathf.Abs(cannon.transform.position.y-igloo.transform.TransformPoint(Vector3.up*3.02f).y)<.001f&&Mathf.Abs(cannon.transform.lossyScale.y-1)<.001f,"showreel cannon matches raised roof without stretching");
+            Check(cannon!=null&&cannon.Level==4&&Mathf.Abs(cannon.transform.position.y-igloo.transform.TransformPoint(Vector3.up*3.02f).y)<.001f&&Mathf.Abs(cannon.transform.lossyScale.y-1)<.001f,"showreel cannon matches raised roof without stretching");
         }
         Render((Camera)Field(viewer,"camera"),"base-showreel");
-        Call(reel,"Restart");for(int i=0;i<400;i++)Call(reel,"Advance",.1f);
+        Call(reel,"Restart");for(int i=0;i<500;i++)Call(reel,"Advance",.1f);
         igloos=(System.Collections.Generic.List<GameObject>)Field(reel,"igloos");
         Check(igloos.Count==4&&Mathf.Abs(igloos[3].transform.localScale.y-1.18f)<.001f,"showreel construction sequence also uses resized igloos");
+        foreach (var igloo in igloos)
+            Check(igloo.GetComponentInChildren<FortCannon>().Level == 4, "reel finishes with four barrels per roof");
         // Stress the crowd without cannon deaths removing congestion.
         ((System.Collections.IList)Field(reel,"cannons")).Clear();
         for(int frame=0;frame<1200;frame++)
@@ -94,6 +147,7 @@ public static class FreeBaseChecks
                 Check(game.Sites.Length==0,"no predefined bases");
                 CheckBaseShowreel(game);
                 var home=Object.FindAnyObjectByType<NorthPoleHome>();typeof(NorthPoleHome).GetMethod("Resume",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(home,null);
+                CheckVolley();
                 Check(!Clear(game,new Vector3(219,0,0)),"edge rejected");
                 Check(!Clear(game,DarkElfIndustry.PressSite)&&!Clear(game,DarkElfIndustry.StoneSite)&&!Clear(game,DarkElfIndustry.CoalSite),"future industry and exit reserved");
                 Check(Clear(game,Vector3.zero),"empty central ground is buildable instead of reserved as factory lane");
@@ -132,13 +186,21 @@ public static class FreeBaseChecks
                 Check(full.Worker!=open.Worker&&full.Worker!=null&&open.Worker!=null,"independent workers complete plans");
                 Check(full.GetComponentsInChildren<FortCannon>().Length==4,"no duplicate cannons");
                 Check(game.TryRespawnPoint(out var respawn)&&game.Player.TryGroundPosition(respawn,out _),"dynamic bases supply clear respawn courtyard");
+                Check(full.CannonLevel(3)==1,"ordinary plan defaults to L1");
+                Check(!full.SetPlan(4,4,true,new[]{4,3,2,5})&&!full.SetPlan(4,4,true,new[]{0,2,3,4})&&full.PlannedLevel(0)==1,"invalid level plans rejected atomically");
+                int[] levels={1,2,3,4};
+                Check(full.SetPlan(4,4,true,levels),"independent planned levels");
+                levels[3]=1;
+                Check(full.SetPlan(4,4,true,levels)&&full.PlannedLevel(3)==4,"no plan aliasing or downgrades");
                 Check(open.SetPlan(4,2,true),"existing base accepts extension and late walls");
                 Check(!open.SetPlan(5,2,true)&&!open.SetPlan(4,5,true),"invalid extension rejected");
                 phase=2;return;
             }
             if(phase==2)
             {
-                if(open.Busy||open.IglooCount<4||open.CannonCount<2||!open.HasWalls)return;
+                if(full.Busy||full.CannonLevel(3)<4||open.Busy||open.IglooCount<4||open.CannonCount<2||!open.HasWalls)return;
+                for(int i=0;i<4;i++)Check(full.CannonLevel(i)==i+1,"requested cannon level on roof "+i);
+                Check(full.CannonCount==4&&!full.UpgradeCannon(3)&&full.GetComponentsInChildren<FortCannon>().Length==4,"L4 cap with no extra turret");
                 Check(open.CannonCount==2&&open.IglooCount==4,"extension completes exactly requested plan");
                 Physics.SyncTransforms();
                 var player=game.Player;

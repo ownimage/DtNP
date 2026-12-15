@@ -108,6 +108,8 @@ public static class BaseBuildingAssets
             }
             Row(root,"Igloo arch ring "+depth,geo,depth%2==0?iceBlue:ice);
         }
+        // Preserve the hollow collider meshes under the sculpted skin.
+        foreach(var piece in root.GetComponentsInChildren<MeshFilter>()) ApplyFrost(piece);
         return SavePrefab(root,"Igloo");
     }
     static void AddBox(Geometry g,Vector3 c,Vector3 size)
@@ -125,20 +127,44 @@ public static class BaseBuildingAssets
         var collider=root.AddComponent<BoxCollider>();collider.center=new Vector3(0,.86f,0);collider.size=new Vector3(.77f,1.72f,.57f);
         return SavePrefab(root,"FortWall");
     }
+    static void ApplyFrost(MeshFilter piece, string materialName = "Peppermint")
+    {
+        const string path = Folder + "/Frost/";
+        piece.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(path + piece.name + ".asset");
+        var paint = AssetDatabase.LoadAssetAtPath<Material>(path + materialName + ".mat");
+        if (!piece.sharedMesh || !paint)
+            throw new Exception("Missing art for " + piece.name + ". Run Tools/Art/build_frost_fort.py in Blender.");
+        piece.GetComponent<MeshRenderer>().sharedMaterial = paint;
+    }
+    static Transform FrostPart(Transform parent, string name)
+    {
+        var child = new GameObject(name);
+        child.transform.SetParent(parent, false);
+        child.AddComponent<MeshRenderer>();
+        ApplyFrost(child.AddComponent<MeshFilter>(), "Gilt steel");
+        return child.transform;
+    }
     static GameObject BuildCannon(Material shot)
     {
-        var root=new GameObject("Igloo roof cannon");
-        Shape(root.transform,"Roof mounting pad",PrimitiveType.Cylinder,new Vector3(0,.12f,0),new Vector3(1.35f,.12f,1.35f),wood);
-        Shape(root.transform,"Brass swivel",PrimitiveType.Cylinder,new Vector3(0,.3f,0),new Vector3(.8f,.1f,.8f),gold);
-        var turret=new GameObject("Rotating turret").transform;turret.SetParent(root.transform,false);turret.localPosition=Vector3.up*.5f;
-        for(int s=-1;s<=1;s+=2)Shape(turret,"Carriage cheek",PrimitiveType.Cube,new Vector3(s*.33f,0,0),new Vector3(.16f,.5f,.75f),red);
-        var barrel=new GameObject("Elevating barrel").transform;barrel.SetParent(turret,false);barrel.localPosition=Vector3.up*.15f;
-        Shape(barrel,"Cannon barrel",PrimitiveType.Cylinder,new Vector3(0,0,.35f),new Vector3(.38f,.7f,.38f),black,Quaternion.Euler(90,0,0));
-        Shape(barrel,"Muzzle rim",PrimitiveType.Cylinder,new Vector3(0,0,1.02f),new Vector3(.49f,.06f,.49f),gold,Quaternion.Euler(90,0,0));
-        Shape(barrel,"Dark muzzle bore",PrimitiveType.Cylinder,new Vector3(0,0,1.085f),new Vector3(.32f,.005f,.32f),black,Quaternion.Euler(90,0,0));
-        var muzzle=new GameObject("Muzzle").transform;muzzle.SetParent(barrel,false);muzzle.localPosition=Vector3.forward*1.18f;
-        var cannon=root.AddComponent<FortCannon>();cannon.turret=turret;cannon.barrel=barrel;cannon.muzzle=muzzle;cannon.projectileMaterial=shot;
-        var collider=root.AddComponent<BoxCollider>();collider.center=new Vector3(0,.25f,0);collider.size=new Vector3(1.35f,.5f,1.35f);
+        var root = new GameObject("Igloo roof cannon");
+        FrostPart(root.transform, "Turntable");
+        var turret = new GameObject("Rotating turret").transform;
+        turret.SetParent(root.transform, false);
+        turret.localPosition = Vector3.up * 1.07f;
+        FrostPart(turret, "Enamel carriage");
+        var cannon = root.AddComponent<FortCannon>();
+        cannon.turret = turret;
+        FrostPart(turret, "Pivot drum");
+        cannon.barrel = new GameObject("Elevating barrel").transform;
+        cannon.barrel.SetParent(turret, false);
+        cannon.firstBarrel = FrostPart(cannon.barrel, "Gilt barrel");
+        cannon.muzzle = new GameObject("Muzzle").transform;
+        cannon.muzzle.SetParent(cannon.barrel, false);
+        cannon.muzzle.localPosition = Vector3.forward * 1.65f;
+        cannon.projectileMaterial = shot;
+        var collider = root.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0,.25f,0);
+        collider.size = new Vector3(1.35f,.5f,1.35f);
         return SavePrefab(root,"RoofCannon");
     }
     static GameObject SavePrefab(GameObject root,string name)

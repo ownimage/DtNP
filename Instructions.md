@@ -53,7 +53,7 @@ The game now uses **Tree_02**, the latest supplied textured snowy-tree model wit
 
 In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected character chops the pine and waits while it regrows, then repeats. Use **Restart** to replay the cycle from a standing tree.
 
-**Igloo Base** takes place at Holly Clearing in the current game scene. Watch an empty clearing become a walled base with four igloos and four roof cannons. Each igloo gets its roof cannon before the next igloo starts. The demonstration shares the live igloo headroom and roof-cannon placement. Santa stays in the centre as carrot snowmen attack and the cannons return fire. Health bars above Santa and the snowmen show the damage they take. **Restart** clears the demonstration fort and starts it again.
+**Igloo Base** takes place at Holly Clearing in the current game scene. Watch an empty clearing become a walled base with four igloos and four roof cannons. Each igloo gets its brass-trimmed roof cannon before the next igloo starts. The showreel then adds barrels in rounds until all four cannons reach L4, with 16 barrels in total. The demonstration shares the live igloo headroom and roof-cannon placement. Santa stays in the centre as carrot snowmen attack and the cannons return fire. Health bars above Santa and the snowmen show the damage they take. **Restart** clears the demonstration fort and starts it again.
 
 ## Controls
 
@@ -85,7 +85,7 @@ In **Tree Harvesting**, choose **Santa** or **Evil Dwarf**. The selected charact
 | Hold right mouse button | Aim without firing. |
 | F | Select the nearest created base. |
 | Left-click empty snow | Open the base planner at that location. |
-| Click construction buttons | Choose and confirm an automatic build plan or extend a base. |
+| Click construction buttons | Choose a build plan or raise individual roof cannon levels and confirm the extension. |
 | F2 / Settings button | Show or hide Snowmen, Dark Elf, General and Portals settings. |
 | Hold R near a tree | Stand still and chop for 2.5 seconds to collect 10 wood. |
 | Drag settings sliders | Change enemy behaviour immediately. |
@@ -108,10 +108,12 @@ Press **M** or click **Hide minimap / Show minimap** to toggle the map. Both fol
 ## Building an outpost
 
 1. **Left-click empty snow** to open the base planner. A footprint ring shows the proposed location. It must fit the full 17-metre-wide base on nearly level ground, clear of trees, buildings, other characters, existing bases and the world boundary. Regrowing trees still reserve their space. The enemy's future mine sites, factory clearing and exit lane are reserved too. Invalid positions show a reason; click another patch to try again. Placement does not remove trees.
-2. In the bottom-left panel, choose **Circular fort walls**, **1–4 igloos**, and **0–one roof cannon per igloo**. Walls are optional, including for multi-igloo bases.
+2. In the bottom-left panel, choose **Circular fort walls**, **1–4 igloos**, and how many roofs get cannons (up to one cannon per igloo). Under **Cannon levels**, choose **L1** to **L4** for each roof. The rows follow the minimap compass in build order, starting at North and continuing East, South and West. The highlighted button is the target level. Walls are optional.
 3. Click **Create base and build plan**. An amber flag and foundation pads mark your new base. Its own elf builds everything automatically, with no further orders or need for Santa to remain nearby. There is no fixed number of bases.
-4. The elf builds the first igloo, installs its requested cannon, builds walls if selected, then adds the remaining igloos and requested cannons. Work takes **8 seconds per igloo**, **12 seconds for walls**, and **6 seconds per cannon**, plus travel time. Different bases work simultaneously, one job per base. Progress appears above the base and in its panel.
-5. Click an existing building or the ground inside its footprint to select it, or press **F** to select the nearest base. Increase the plan and click **Extend automatic build plan** to add more igloos, cannons or walls. Plans can be extended while work is underway. Confirmed plans cannot be reduced, cancelled or used to remove buildings. Each base supports at most four igloos and one cannon per igloo.
+4. The elf builds the first igloo, installs its requested cannon, builds walls if selected, then adds the remaining igloos and requested cannons. Work takes **8 seconds per igloo**, **12 seconds for walls**, and **6 seconds per cannon level**, plus travel time. After the initial buildings and L1 cannons, the elf adds the requested second barrels, then third barrels, then fourth barrels. Finished barrels keep firing during upgrades. Different bases work simultaneously, one job per base. Progress appears above the base and in its panel.
+5. Click an existing building or the ground inside its footprint to select it, or press **F** to select the nearest base. The level beside each compass direction shows what is already built. To upgrade a cannon, choose a higher level in its row and click **Extend automatic build plan**. You can also add more igloos, cannons or walls. Plans can be extended while work is underway. Confirmed plans cannot be reduced, cancelled or used to remove buildings. Each base supports at most four igloos and one cannon per igloo.
+
+**Each level adds a barrel.** With a clear target in range, a cannon fires one snowball per barrel in the same volley every 2.4 seconds. L1 fires one, L2 fires two, L3 fires three and L4 fires four. Each hit still deals 40 damage. Going from L1 to L4 takes 18 seconds of elf work plus travel and costs no resources. The barrels recoil together. The three-base objective only needs L1, which is also the level autonomous Santa orders.
 
 **Cancel placement** or Escape dismisses an unconfirmed location. Camera modifier drags and UI clicks do not place a base. Ground clicks used by the planner do not fire the bazooka; click a snowman to shoot it. Touch taps retain their snowman-fire behaviour; base placement currently uses a mouse.
 

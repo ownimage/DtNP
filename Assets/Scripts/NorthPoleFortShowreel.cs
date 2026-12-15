@@ -15,6 +15,11 @@ internal sealed class NorthPoleFortShowreel
         BuildJob.Igloo, BuildJob.Cannon
     };
 
+    // One pass per extra barrel, in the same order as the live elf.
+    static int JobCount => BuildOrder.Length + 4 * (FortCannon.MaxLevel - 1);
+    bool Upgrading => job >= BuildOrder.Length;
+    int UpgradeIndex => (job - BuildOrder.Length) % 4;
+
     sealed class Attacker
     {
         public Transform Body, Carrot;
@@ -129,7 +134,7 @@ internal sealed class NorthPoleFortShowreel
     {
         BeginPresentation();
         ResetFort();
-        for (int i = 0; i < BuildOrder.Length; i++)
+        for (int i = 0; i < JobCount; i++)
         {
             BeginJob();
             FinishJob();
@@ -153,7 +158,7 @@ internal sealed class NorthPoleFortShowreel
         if (stage != null) stage.gameObject.SetActive(false);
     }
 
-    float JobSeconds => BuildOrder[job] switch
+    float JobSeconds => Upgrading ? .7f : BuildOrder[job] switch
     {
         BuildJob.Walls => 4,
         BuildJob.Cannon => 2.5f,
@@ -163,7 +168,13 @@ internal sealed class NorthPoleFortShowreel
     void BeginJob()
     {
         GameObject model;
-        if (BuildOrder[job] == BuildJob.Walls)
+        if (Upgrading)
+        {
+            var gun = cannons[UpgradeIndex].Gun;
+            model = gun.BeginUpgrade();
+            Status = $"Roof {UpgradeIndex + 1}   /   Adding barrel {gun.Level + 1}";
+        }
+        else if (BuildOrder[job] == BuildJob.Walls)
         {
             model = site.CreateWalls();
             Status = "Building fort walls";
@@ -187,18 +198,19 @@ internal sealed class NorthPoleFortShowreel
     void FinishJob()
     {
         reveal.Reveal(1);
-        if (BuildOrder[job] == BuildJob.Cannon)
+        if (Upgrading) cannons[UpgradeIndex].Gun.FinishUpgrade();
+        else if (BuildOrder[job] == BuildJob.Cannon)
             cannons.Add(new Cannon { Gun = reveal.GetComponent<FortCannon>() });
         reveal = null;
         clock = 0;
         job++;
-        if (job == BuildOrder.Length) Status = "Fully upgraded  •  4 roof cannons";
+        if (job == JobCount) Status = "Fully upgraded   /   4 cannons, 16 barrels";
     }
 
     public void Advance(float seconds)
     {
         float dt = Mathf.Clamp(seconds, 0, .1f);
-        if (job < BuildOrder.Length)
+        if (job < JobCount)
         {
             clock += dt;
             if (reveal == null && clock >= (job == 0 ? 1 : .2f))
@@ -381,6 +393,7 @@ internal sealed class NorthPoleFortShowreel
 
     void AdvanceCannon(Cannon cannon, float dt)
     {
+        cannon.Gun.AnimateVolley(dt);
         cannon.Cooldown -= dt;
         Attacker best = null;
         float range = 22 * 22;
@@ -395,10 +408,14 @@ internal sealed class NorthPoleFortShowreel
             aim = spot;
         }
         if (best == null || !cannon.Gun.AimAt(aim,dt) || cannon.Cooldown > 0) return;
-        var shot = cannon.Gun.CreateShot().transform;
-        shot.SetParent(site.transform, true);
-        shells.Add(new Shell { Body = shot, Target = best });
-        cannon.Cooldown = 2.4f;
+        for (int i = 0; i < cannon.Gun.Level; i++)
+        {
+            var origin = cannon.Gun.Origin(i);
+            var shot = cannon.Gun.CreateShot(origin).transform;
+            shot.SetParent(site.transform, true);
+            shells.Add(new Shell { Body = shot, Target = best });
+        }
+        cannon.Cooldown = FortCannon.CycleSeconds;
     }
 
     void AdvanceShell(int index, float dt)

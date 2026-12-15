@@ -18,9 +18,12 @@ public sealed class FortBaseSite : MonoBehaviour
     public int IglooCount => igloos.Count;
     public int CannonCount { get; private set; }
     public readonly List<GameObject> igloos=new List<GameObject>();
-    readonly HashSet<int> upgraded=new HashSet<int>();
+    readonly FortCannon[] cannons = new FortCannon[4];
+    readonly int[] plannedLevels = new int[4];
     readonly List<GameObject> wallSections=new List<GameObject>();
-    public bool HasCannon(int index) => upgraded.Contains(index);
+    public int CannonLevel(int index) => index >= 0 && index < cannons.Length && cannons[index] != null ? cannons[index].Level : 0;
+    public int PlannedLevel(int index) => index >= 0 && index < PlannedCannons ? plannedLevels[index] : 0;
+    public bool HasCannon(int index) => CannonLevel(index) > 0;
     public bool CanInteract => BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.Player!=null
         &&Vector3.Distance(BaseBuildingGame.Instance.Player.transform.position,transform.position)<10;
 
@@ -28,9 +31,20 @@ public sealed class FortBaseSite : MonoBehaviour
     public int PlannedCannons { get; private set; }
     public bool PlannedWalls { get; private set; }
     bool automatic;
-    public bool SetPlan(int iglooTarget,int cannonTarget,bool walls)
+    public static bool ValidPlan(int igloos, int roofs, int[] levels)
     {
-        if(iglooTarget<1||iglooTarget>4||cannonTarget<0||cannonTarget>iglooTarget)return false;
+        if (igloos < 1 || igloos > 4 || roofs < 0 || roofs > igloos) return false;
+        if (levels == null) return true;
+        if (levels.Length < roofs) return false;
+        for (int i = 0; i < roofs; i++)
+            if (levels[i] < 1 || levels[i] > FortCannon.MaxLevel) return false;
+        return true;
+    }
+    public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null)
+    {
+        if (!ValidPlan(iglooTarget, cannonTarget, levels)) return false;
+        for (int i = 0; i < cannonTarget; i++)
+            plannedLevels[i] = Mathf.Max(plannedLevels[i], levels == null ? 1 : levels[i]);
         PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
         PlannedCannons=Mathf.Max(PlannedCannons,cannonTarget);
         PlannedWalls|=walls;automatic=true;return true;
@@ -43,6 +57,10 @@ public sealed class FortBaseSite : MonoBehaviour
             if(!HasCannon(i)){UpgradeCannon(i);return;}
         if(PlannedWalls&&!HasWalls){BuildWalls();return;}
         if(IglooCount<PlannedIgloos){BuildIgloo();return;}
+        // Finish the footprint before adding barrels, one round across all requested roofs at a time.
+        for (int level = 2; level <= FortCannon.MaxLevel; level++)
+            for (int i = 0; i < PlannedCannons; i++)
+                if (plannedLevels[i] >= level && CannonLevel(i) < level) { UpgradeCannon(i); return; }
         JobName="Build plan complete";
     }
     Vector3 Slot(int index) => transform.position+Quaternion.Euler(0,index*90,0)*Vector3.forward*Radius;
@@ -60,11 +78,20 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool UpgradeCannon(int index)
     {
-        if((!automatic&&!CanInteract)||Busy||index<0||index>=IglooCount||upgraded.Contains(index))return false;
-        var igloo=igloos[index];Vector3 point=igloo.transform.position;
-        BeginJob("Installing cannon on igloo "+(index+1),point+(transform.position-point).normalized*3.8f,point,
-            ()=>CreateCannon(igloo),6,
-            model=>{model.GetComponent<FortCannon>().Activate();upgraded.Add(index);CannonCount++;});
+        if ((!automatic && !CanInteract) || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
+            return false;
+        var igloo = igloos[index];
+        var gun = cannons[index];
+        Vector3 point = igloo.transform.position;
+        string label = $"Igloo {index + 1} cannon L{CannonLevel(index) + 1}";
+        BeginJob(label, point + (transform.position - point).normalized * 3.8f, point,
+            () => gun == null ? CreateCannon(igloo) : gun.BeginUpgrade(), 6, model =>
+            {
+                if (gun != null) { gun.FinishUpgrade(); return; }
+                cannons[index] = model.GetComponent<FortCannon>();
+                cannons[index].Activate();
+                CannonCount++;
+            });
         return true;
     }
     public bool BuildWalls()
