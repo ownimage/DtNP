@@ -1,6 +1,7 @@
 // Copy into the isolated project's Assets/Editor; run ChristmasModelChecks.Run.
 using System;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -52,8 +53,11 @@ public static class ChristmasModelChecks
                 var prefab = Resources.Load<GameObject>("Christmas/" + name);
                 Check(prefab != null && prefab.name == name, name + " native prefab");
                 var colliders = prefab.GetComponentsInChildren<MeshCollider>(true);
-                Check(colliders.Length == (name == "Gingerbread_man" ? 4 : 1), name + " supplied collision pieces");
-                foreach (var c in colliders) Check(c.sharedMesh != null && c.sharedMesh.triangles.Length == 372 && c.enabled, name + " preserved 124-triangle collision");
+                Check(colliders.Length == (name == "Gingerbread_man" ? 4 : 1), name + " collision pieces");
+                foreach (var c in colliders) Check(c.sharedMesh != null && c.enabled, name + " collision enabled");
+                if (name == "Gingerbread_man")
+                    Check(colliders.Sum(c => c.sharedMesh.triangles.Length / 3) == 396, "cookie silhouette collision");
+                else Check(colliders[0].sharedMesh.triangles.Length == 372, name + " preserved 124-triangle collision");
                 object tile = null;
                 foreach (var t in (Array)Field(gallery, "tiles")) if ((string)Field(t, "Name") == name) tile = t;
                 Check(tile != null && Field(tile, "Viewer") != null, name + " gallery entry");
@@ -73,29 +77,34 @@ public static class ChristmasModelChecks
                     Check(Prop<bool>(reel, "Walking"), "walk clip is linked");
                     Call(viewer, "Restart");
                     var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
-                    var proportions = skin.rootBone.localScale;
-                    Check(Mathf.Abs(proportions.x / proportions.y - .88f) < .0001f &&
-                          Mathf.Abs(proportions.z / proportions.y - .95f) < .0001f, "shared slim gingerbread proportions");
-                    Check(skin != null && skin.bones.Length == 13 && skin.sharedMesh.bindposes.Length == 13, "all source bones and bind poses");
+                    Check(skin != null && skin.bones.Length == 13 && skin.sharedMesh.bindposes.Length == 13, "cookie rig");
+                    Check(skin.sharedMesh.triangles.Length / 3 == 5602, "low-poly cookie surface");
+                    var hip = skin.bones[0];
+                    var walkStart = hip.localPosition;
+                    var knees = new[] {skin.bones[2], skin.bones[4]};
+                    float KneeSpacing() => Vector3.Distance(knees[0].position, knees[1].position);
+                    float walkingWidth = KneeSpacing();
                     var rotations = Array.ConvertAll(skin.bones, b => b.localRotation);
                     for (int i = 0; i < skin.bones.Length; i++)
                     {
-                        var m = skin.transform.localToWorldMatrix * skin.sharedMesh.bindposes[i].inverse;
-                        skin.bones[i].SetPositionAndRotation(m.GetColumn(3), m.rotation);
+                        var m = skin.sharedMesh.bindposes[i].inverse;
+                        skin.bones[i].SetPositionAndRotation(skin.transform.TransformPoint(m.GetColumn(3)), skin.transform.rotation * m.rotation);
                     }
                     var bake = new Mesh(); skin.BakeMesh(bake); var before = bake.vertices;
                     // Validate the imported bind pose independently of the walk.
                     var source = skin.sharedMesh.vertices; float restError = 0;
-                    for (int i = 0; i < source.Length; i++) restError = Mathf.Max(restError, Vector3.Distance(before[i] / skin.transform.lossyScale.x, source[i]));
+                    Check(walkingWidth < .75f * KneeSpacing(), "walking stance narrower than spread cookie pose");
+                    for (int i = 0; i < source.Length; i++) restError = Mathf.Max(restError, Vector3.Distance(before[i], Vector3.Scale(source[i], skin.transform.lossyScale)));
                     Debug.Log("CHRISTMAS_SKIN_DIAGNOSTIC source=" + source[0] + " baked=" + before[0] + " scale=" + skin.transform.lossyScale + " root=" + skin.rootBone.name);
                     Check(restError < .001f, "skin rest matches source surface: " + restError);
                     for (int i = 0; i < skin.bones.Length; i++) skin.bones[i].localRotation = rotations[i];
+                    hip.localPosition = walkStart;
                     skin.BakeMesh(bake); before = bake.vertices;
                     var leftShoulder = Array.Find(skin.bones, b => b.name.EndsWith("LeftForeArm"));
                     var rightShoulder = Array.Find(skin.bones, b => b.name.EndsWith("RightForeArm"));
                     var leftHand = Array.Find(skin.bones, b => b.name.EndsWith("LeftHand"));
                     var rightHand = Array.Find(skin.bones, b => b.name.EndsWith("RightHand"));
-                    Check(leftHand.position.y < leftShoulder.position.y - .12f && rightHand.position.y < rightShoulder.position.y - .12f, "both arms lowered from T-pose");
+                    Check(leftHand.position.y < leftShoulder.position.y - .12f && rightHand.position.y < rightShoulder.position.y - .12f, "both arms lowered from raised pose");
                     for (int i = 0; i < 25; i++) Call(viewer, "AdvanceChristmas", .01f);
                     skin.BakeMesh(bake); var after = bake.vertices; float movement = 0;
                     for (int i = 0; i < before.Length; i++) movement = Mathf.Max(movement, Vector3.Distance(before[i], after[i]));

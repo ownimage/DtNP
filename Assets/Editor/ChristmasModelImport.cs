@@ -106,16 +106,14 @@ public static class ChristmasModelImport
                 int count = r.ReadInt32();
                 for (int i = 0; i < count; i++)
                 {
-                    var part = new GameObject("Supplied collision " + i); part.transform.SetParent(model, false);
+                    var part = new GameObject((bones.Length > 0 ? "Cookie collision " : "Supplied collision ") + i); part.transform.SetParent(model, false);
                     part.AddComponent<MeshCollider>().sharedMesh = ReadMesh(r, folder + "/Collision" + i + ".asset", Array.Empty<Transform>(), model);
                 }
             }
             if (bones.Length > 0) MakeWalk(root, bones, folder);
             if (name == "Tree_02") root.AddComponent<NorthPoleTreeType>().StumpMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Bark.mat");
-            // Both the gallery and the fort builder use this same centred silhouette.
-            var proportions = name == "Gingerbread_man" ? new Vector3(.88f, 1, .95f) : Vector3.one;
-            model.localScale = proportions * scale;
-            model.localPosition = Vector3.Scale(new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z), model.localScale);
+            model.localScale = Vector3.one * scale;
+            model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z) * scale;
             PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Christmas/" + name + ".prefab");
             Debug.Log("CHRISTMAS_MODEL_OK " + name + " height=" + height + " bones=" + bones.Length);
         }
@@ -145,37 +143,52 @@ public static class ChristmasModelImport
     }
     static Vector3 V3(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
 
+    [Serializable]
+    class WalkSample
+    {
+        public float[] hip, rotations;
+    }
+
+    [Serializable]
+    class WalkData
+    {
+        public string[] bones;
+        public int fps;
+        public WalkSample[] walk;
+    }
+
     static void MakeWalk(GameObject actor, Transform[] bones, string folder)
     {
+        // Use the same baked joint samples as the editable Blender rig, including
+        // the support-foot height correction and the narrower travelling stance.
+        var data = JsonUtility.FromJson<WalkData>(File.ReadAllText(folder + "/Source/Source.json"));
+        if (data.fps <= 0 || data.walk.Length != data.fps + 1 || data.bones.Length != bones.Length)
+            throw new InvalidDataException("Invalid gingerbread walk data");
         string path = folder + "/GingerbreadWalk.anim";
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-        if (clip == null) { clip = new AnimationClip { name = "Gingerbread Walk", frameRate = 30 }; AssetDatabase.CreateAsset(clip, path); }
+        if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
+        clip.name = "GingerbreadWalk";
+        clip.frameRate = data.fps;
         clip.ClearCurves();
-        foreach (var bone in bones)
+        for (int i = 0; i < bones.Length; i++)
         {
-            var curves = new[] { new AnimationCurve(), new AnimationCurve(), new AnimationCurve(), new AnimationCurve() };
-            for (int sample = 0; sample <= 60; sample++)
+            if (data.bones[i] != bones[i].name) throw new InvalidDataException("Gingerbread joint order mismatch");
+            string binding = AnimationUtility.CalculateTransformPath(bones[i], actor.transform);
+            void Channel(string property, Func<WalkSample,float> read)
             {
-                float phase = sample / 60f * Mathf.PI * 2, swing = Mathf.Sin(phase), angle = 0;
-                string n = bone.name;
-                if (n.EndsWith("LeftUpLeg")) angle = swing * 24;
-                if (n.EndsWith("RightUpLeg")) angle = -swing * 24;
-                if (n.EndsWith("LeftLeg")) angle = Mathf.Max(0, -swing) * 28;
-                if (n.EndsWith("RightLeg")) angle = Mathf.Max(0, swing) * 28;
-                // This source rig's ForeArm joints start at the shoulders.
-                if (n.EndsWith("LeftForeArm")) angle = -swing * 28;
-                if (n.EndsWith("RightForeArm")) angle = swing * 28;
-                if (n.EndsWith("LeftHand")) angle = Mathf.Max(0, swing) * 6;
-                if (n.EndsWith("RightHand")) angle = Mathf.Max(0, -swing) * 6;
-                float lower = n.EndsWith("LeftForeArm") ? -40 : n.EndsWith("RightForeArm") ? 40 : 0;
-                // Lower the source T-pose about the character's forward axis first,
-                // then swing the hanging arm forward/back at its shoulder.
-                var q = Quaternion.Inverse(bone.parent.rotation) * Quaternion.AngleAxis(angle, Vector3.right) *
-                    Quaternion.AngleAxis(lower, Vector3.forward) * bone.rotation;
-                for (int k = 0; k < 4; k++) curves[k].AddKey(sample / 60f, q[k]);
+                var keys = new Keyframe[data.walk.Length];
+                for (int j = 0; j < keys.Length; j++)
+                {
+                    float slope = (read(data.walk[(j+1)%data.fps]) - read(data.walk[(j+data.fps-1)%data.fps])) * data.fps * .5f;
+                    keys[j] = new Keyframe(j/(float)data.fps, read(data.walk[j]), slope, slope);
+                }
+                clip.SetCurve(binding, typeof(Transform), property, new AnimationCurve(keys));
             }
-            string binding = AnimationUtility.CalculateTransformPath(bone, actor.transform);
-            for (int k = 0; k < 4; k++) clip.SetCurve(binding, typeof(Transform), "localRotation." + "xyzw"[k], curves[k]);
+            for (int k = 0; k < 4; k++)
+                Channel("localRotation." + "xyzw"[k], sample => sample.rotations[i*4+k]);
+            if (i == 0)
+                for (int k = 0; k < 3; k++)
+                    Channel("localPosition." + "xyz"[k], sample => sample.hip[k]);
         }
         clip.EnsureQuaternionContinuity(); var settings = AnimationUtility.GetAnimationClipSettings(clip); settings.loopTime = true; AnimationUtility.SetAnimationClipSettings(clip, settings);
         string controllerPath = folder + "/GingerbreadWalk.controller";

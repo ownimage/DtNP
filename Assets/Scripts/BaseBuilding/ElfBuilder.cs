@@ -7,14 +7,13 @@ public sealed class ElfBuilder : MonoBehaviour
     public GameObject hammer;
     CharacterController controller;
     Animator animator;
-    readonly List<(Transform source, Transform target, Quaternion offset)> pose = new();
-    Transform hips, body;
+    Transform hips, body, cookieHips, spine, chest, head;
+    Transform[] joints;
     const float MetresPerCycle = 1.45f;
     AnimationClip walk;
     float walkPhase, walkWeight;
     Quaternion[] basePose;
-    Quaternion leftWristRest, rightWristRest;
-    Vector3 restHips;
+    Vector3 cookieRest;
     (Transform shoulder, Transform hand, Transform arm, Transform wrist) left, right;
     Vector3 destination, facing;
     bool hasDestination;
@@ -49,69 +48,55 @@ public sealed class ElfBuilder : MonoBehaviour
         var bones = new Dictionary<string, Transform>();
         foreach (var bone in GetComponentsInChildren<Transform>(true)) bones[bone.name] = bone;
         Transform Cookie(string name) => bones["mixamorig:" + name];
-        void Map(string source, string target)
-        {
-            var from = bones[source];
-            var to = Cookie(target);
-            pose.Add((from, to, Quaternion.Inverse(from.rotation) * to.rotation));
-        }
-
         hips = bones["Hips"];
-        restHips = transform.InverseTransformPoint(hips.position);
-        Map("Hips", "Hips");
-        Map("Spine", "Spine");
-        Map("Chest", "Spine1");
-        Map("Neck", "Neck");
-        Map("Head", "Head");
-        foreach (string side in new[] { "Left", "Right" })
-        {
-            Map(side + "UpperLeg", side + "UpLeg");
-            Map(side + "LowerLeg", side + "Leg");
-            Map(side + "UpperArm", side + "ForeArm");
-        }
+        cookieHips = Cookie("Hips");
+        cookieRest = cookieHips.localPosition;
+        spine = Cookie("Spine");
+        chest = Cookie("Spine1");
+        head = Cookie("Head");
+        joints = model.GetComponentInChildren<SkinnedMeshRenderer>().bones;
+        basePose = new Quaternion[joints.Length];
         left = (bones["LeftUpperArm"], bones["LeftHand"], Cookie("LeftForeArm"), Cookie("LeftHand"));
         right = (bones["RightUpperArm"], bones["RightHand"], Cookie("RightForeArm"), Cookie("RightHand"));
-        leftWristRest = left.wrist.localRotation;
-        rightWristRest = right.wrist.localRotation;
-        basePose = new Quaternion[pose.Count];
     }
 
-    // The cookie has one arm segment per side. Aim it along the animated reach,
-    // preserving upper-arm twist and the original hand's hammer orientation.
-    static void AimArm((Transform shoulder, Transform hand, Transform arm, Transform wrist) limb)
+    static void AimArm((Transform shoulder, Transform hand, Transform arm, Transform wrist) limb, float side)
     {
-        var reach = limb.hand.position - limb.shoulder.position;
-        var axis = limb.wrist.position - limb.arm.position;
-        limb.arm.rotation = Quaternion.FromToRotation(axis, reach) * limb.arm.rotation;
+        // The original hammer swing passes behind the shoulder. Follow its 3D
+        // direction continuously, keeping the short biscuit arms outside the torso.
+        var reach = limb.arm.parent.InverseTransformDirection(limb.hand.position - limb.shoulder.position).normalized;
+        reach.x = side * Mathf.Max(.63f, side * reach.x);
+        limb.arm.localRotation = Quaternion.FromToRotation(limb.wrist.localPosition, reach);
     }
 
     void LateUpdate()
     {
-        body.localPosition = transform.InverseTransformPoint(hips.position) - restHips;
-        foreach (var joint in pose) joint.target.rotation = joint.source.rotation * joint.offset;
-        AimArm(left);
-        AimArm(right);
-        left.wrist.localRotation = leftWristRest;
-        right.wrist.localRotation = rightWristRest;
+        // The humanoid kneels during the strike. Keep the cookie's wide feet
+        // planted and transfer the lean and hand movement from the same clip.
+        cookieHips.localPosition = cookieRest;
+        foreach (var joint in joints) joint.localRotation = Quaternion.identity;
+        var shoulders = (left.shoulder.position + right.shoulder.position) * .5f;
+        var torso = body.InverseTransformDirection(shoulders - hips.position);
+        float lean = Mathf.Clamp(Mathf.Atan2(-torso.z, torso.y) * Mathf.Rad2Deg, -8, 32);
+        spine.localRotation = Quaternion.AngleAxis(-.64f * lean, Vector3.right);
+        chest.localRotation = Quaternion.AngleAxis(-.36f * lean, Vector3.right);
+        head.localRotation = Quaternion.AngleAxis(.2f * lean, Vector3.right);
+        AimArm(left, 1);
+        AimArm(right, -1);
         if (walkWeight > 0 && walk != null) BlendWalk();
-        // The hand joint starts at the cuff. The palm centre lies another
-        // 0.077 source units along the 0.110-unit forearm axis.
-        hammer.transform.position = right.wrist.position + .7f * (right.wrist.position - right.arm.position);
+        // Keep the hammer's animated orientation and centre the grip in the new palm.
+        hammer.transform.position = right.wrist.position;
     }
 
     void BlendWalk()
     {
-        // Sample last so the humanoid pose cannot overwrite the cookie's own stride.
-        for (int i = 0; i < pose.Count; i++) basePose[i] = pose[i].target.localRotation;
+        for (int i = 0; i < joints.Length; i++) basePose[i] = joints[i].localRotation;
         walk.SampleAnimation(body.gameObject, walkPhase * walk.length);
-        for (int i = 0; i < pose.Count; i++)
-        {
-            var bone = pose[i].target;
-            bone.localRotation = Quaternion.Slerp(basePose[i], bone.localRotation, walkWeight);
-        }
-        left.wrist.localRotation = Quaternion.Slerp(leftWristRest, left.wrist.localRotation, walkWeight);
-        right.wrist.localRotation = Quaternion.Slerp(rightWristRest, right.wrist.localRotation, walkWeight);
+        cookieHips.localPosition = Vector3.Lerp(cookieRest, cookieHips.localPosition, walkWeight);
+        for (int i = 0; i < joints.Length; i++)
+            joints[i].localRotation = Quaternion.Slerp(basePose[i], joints[i].localRotation, walkWeight);
     }
+
     public void GoTo(Vector3 point, Vector3 lookAt)
     {
         destination=point;facing=lookAt;hasDestination=true;SetWorking(false);
