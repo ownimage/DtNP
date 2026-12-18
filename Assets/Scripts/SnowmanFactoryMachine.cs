@@ -6,6 +6,7 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
     public AnimationClip Cycle;
     float progress,finish=-1;
     SnowmanEnemy delivery;
+    readonly Collider[] occupants = new Collider[32];
     Transform ram,leftDoor,rightDoor;
     Vector3 ramRest;
     float deliveryClock;
@@ -49,11 +50,16 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
 
     static void PositionDelivery(Transform actor,Vector3 start,Vector3 end,float distance,Quaternion rotation)
     {
+        actor.position = ConveyorPoint(start, end, distance);
+        actor.rotation=rotation*Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
+    }
+
+    static Vector3 ConveyorPoint(Vector3 start, Vector3 end, float distance)
+    {
         Vector3 p=Vector3.Lerp(start,end,distance);
         // Stay on the conveyor, then descend its end onto the snow.
         p.y=distance<.72f?start.y:Mathf.Lerp(start.y,end.y,Mathf.SmoothStep(0,1,(distance-.72f)/.28f));
-        actor.position=p;
-        actor.rotation=rotation*Quaternion.Euler(0,180, distance>0&&distance<1?Mathf.Sin(distance*45)*2:0);
+        return p;
     }
     internal void ShowDelivery(Transform actor, Vector3 start, Vector3 end, float time)
     {
@@ -83,14 +89,32 @@ public sealed class SnowmanFactoryMachine : MonoBehaviour
             // External occupants can stop the walkout without duplicate births.
             if(next>3)
             {
-                Vector3 p=Vector3.Lerp(owner.transform.position+Vector3.up*.96f,GroundEnd(owner),Mathf.Clamp01((next-3)/3));
-                foreach(var c in Physics.OverlapCapsule(p+Vector3.up*.55f,p+Vector3.up*1.85f,.55f,~(1<<2),QueryTriggerInteraction.Ignore))
-                    if(!c.transform.IsChildOf(owner.transform)&&!c.transform.IsChildOf(delivery.transform))return;
+                Vector3 start = owner.transform.position + Vector3.up * .96f;
+                Vector3 end = GroundEnd(owner);
+                // Probe the same descent the actor follows, including long frames.
+                float t = Mathf.Max(3, deliveryClock);
+                while (t < Mathf.Min(next, 6))
+                {
+                    t = Mathf.Min(t + .05f, Mathf.Min(next, 6));
+                    Vector3 p = ConveyorPoint(start, end, (t - 3) / 3);
+                    int count = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * .65f, p + Vector3.up * 1.8f,
+                        .65f, occupants, ~(1 << 2), QueryTriggerInteraction.Ignore);
+                    bool blocked = count == occupants.Length;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var c = occupants[i];
+                        if (c.transform.IsChildOf(owner.transform) || c.transform.IsChildOf(delivery.transform)) continue;
+                        if (c.TryGetComponent(out SnowmanEnemy other)) other.ClearOutlet(-owner.Output.forward);
+                        blocked = true;
+                    }
+                    if (blocked) return;
+                }
             }
             deliveryClock=next;DeliveryPose(deliveryClock);PositionDelivery(Mathf.Clamp01((deliveryClock-3)/3));
             if(deliveryClock>=6)
             {
                 delivery.FactoryExiting=false;
+                delivery.ClearOutlet(-owner.Output.forward);
                 var controller=delivery.GetComponent<CharacterController>();
                 foreach(var solid in owner.GetComponentsInChildren<Collider>())Physics.IgnoreCollision(controller,solid,false);
                 delivery=null;finish=6.1f;

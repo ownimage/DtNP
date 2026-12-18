@@ -5,7 +5,13 @@ using UnityEngine;
 
 public sealed class FortBaseSite : MonoBehaviour
 {
-    public const float Radius=5.6f;
+    public const float Radius=13.5f;
+    const int WallCount = 120; // 0.71 m between centres for 0.77 m blocks.
+    const float IglooOpening = 8.5f;
+    public bool PlannedHouse { get; private set; }
+    public bool PlannedWorkshop { get; private set; }
+    public bool HasHouse { get; private set; }
+    public bool HasWorkshop { get; private set; }
     // Clearance for the current 2.55m Santa capsule and accepted terrain variation.
     const float IglooHeightScale=1.18f;
     public string siteName;
@@ -40,13 +46,14 @@ public sealed class FortBaseSite : MonoBehaviour
             if (levels[i] < 1 || levels[i] > FortCannon.MaxLevel) return false;
         return true;
     }
-    public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null)
+    public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null, bool house = false, bool workshop = false)
     {
         if (!ValidPlan(iglooTarget, cannonTarget, levels)) return false;
         for (int i = 0; i < cannonTarget; i++)
             plannedLevels[i] = Mathf.Max(plannedLevels[i], levels == null ? 1 : levels[i]);
         PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
         PlannedCannons=Mathf.Max(PlannedCannons,cannonTarget);
+        PlannedHouse |= house; PlannedWorkshop |= workshop;
         PlannedWalls|=walls;automatic=true;return true;
     }
     void Update()
@@ -57,6 +64,8 @@ public sealed class FortBaseSite : MonoBehaviour
             if(!HasCannon(i)){UpgradeCannon(i);return;}
         if(PlannedWalls&&!HasWalls){BuildWalls();return;}
         if(IglooCount<PlannedIgloos){BuildIgloo();return;}
+        if (PlannedHouse && !HasHouse) { BuildInterior(false); return; }
+        if (PlannedWorkshop && !HasWorkshop) { BuildInterior(true); return; }
         // Finish the footprint before adding barrels, one round across all requested roofs at a time.
         for (int level = 2; level <= FortCannon.MaxLevel; level++)
             for (int i = 0; i < PlannedCannons; i++)
@@ -94,16 +103,44 @@ public sealed class FortBaseSite : MonoBehaviour
             });
         return true;
     }
+    // Both lots face the courtyard. Keep the cardinal paths and southeast gate open.
+    static Vector3 LotDirection(bool workshop) => new Vector3(workshop ? 1 : -1, 0, 1).normalized;
+    Vector3 Lot(bool workshop) => transform.position + LotDirection(workshop) * 8.7f;
+
+    internal GameObject CreateInterior(bool workshop)
+    {
+        string resource = workshop ? "Santas_Workshop" : "Gingerbread_house";
+        var prefab = Resources.Load<GameObject>("Christmas/" + resource);
+        return Instantiate(prefab, Lot(workshop), Quaternion.LookRotation(LotDirection(workshop)), transform);
+    }
+
+    void BuildInterior(bool workshop)
+    {
+        Vector3 location = Lot(workshop);
+        float depth = workshop ? 3.75f : 2.15f;
+        BeginJob(workshop ? "Building Santa's Workshop" : "Building Gingerbread House",
+            location - LotDirection(workshop) * (depth + 1.2f), location,
+            () => CreateInterior(workshop), workshop ? 12 : 8, model =>
+            {
+                if (workshop) HasWorkshop = true;
+                else HasHouse = true;
+                var player = BaseBuildingGame.Instance.Player;
+                var local = model.transform.InverseTransformPoint(player.transform.position);
+                if (Mathf.Abs(local.x) < (workshop ? 3.5f : 2.25f) + .8f && Mathf.Abs(local.z) < depth + .8f)
+                    TeleportSanta(transform.position + Vector3.up * .1f);
+            }, true);
+    }
+
     public bool BuildWalls()
     {
         if((!automatic&&!CanInteract)||Busy||IglooCount==0||HasWalls)return false;
-        BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,45,0)*Vector3.forward*4.4f,transform.position+Quaternion.Euler(0,45,0)*Vector3.forward*Radius,
+        BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(Radius-1.2f),transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {
                 HasWalls=true;
                 var player=BaseBuildingGame.Instance.Player;
                 Vector3 delta=Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
-                if(Mathf.Abs(delta.magnitude-Radius)<.8f)TeleportSanta(transform.position+delta.normalized*(Radius-1.1f)+Vector3.up*.1f);
+                if(Mathf.Abs(delta.magnitude-Radius)<.8f)TeleportSanta(transform.position+Vector3.up*.1f);
             },true);
         return true;
     }
@@ -126,10 +163,10 @@ public sealed class FortBaseSite : MonoBehaviour
     internal GameObject CreateWalls()
     {
         var ring=new GameObject("Circular snow fort");ring.transform.SetParent(transform,false);
-        for(int i=0;i<48;i++)
+        for(int i=0;i<WallCount;i++)
         {
-            float angle=i*7.5f;
-            if(Mathf.Abs(Mathf.DeltaAngle(angle,0))<22||Mathf.Abs(Mathf.DeltaAngle(angle,135))<15)continue;
+            float angle=i*360f/WallCount;
+            if(Mathf.Abs(Mathf.DeltaAngle(angle,0))<IglooOpening||Mathf.Abs(Mathf.DeltaAngle(angle,135))<6)continue;
             var wall=Instantiate(kit.wall,transform.position+Quaternion.Euler(0,angle,0)*Vector3.forward*Radius,
                 Quaternion.Euler(0,angle,0),ring.transform);wall.name="Wall "+angle;wallSections.Add(wall);
         }
@@ -144,7 +181,7 @@ public sealed class FortBaseSite : MonoBehaviour
             if(wall==null)continue;
             Vector3 d=wall.transform.position-transform.position;
             float angle=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg;
-            if(Mathf.Abs(Mathf.DeltaAngle(angle,slot*90))<22){wall.SetActive(false);Destroy(wall);}
+            if(Mathf.Abs(Mathf.DeltaAngle(angle,slot*90))<IglooOpening){wall.SetActive(false);Destroy(wall);}
         }
     }
     void EnsureWorker()

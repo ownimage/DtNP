@@ -72,7 +72,16 @@ public class SantaPlayer : MonoBehaviour
                 // Search a deterministic square spiral, a few footprints per frame.
                 for(int attempt=0;attempt<4;attempt++)
                 {
-                    int index=searchIndex++;
+                    // Try prepared clearings before falling back to the full map search.
+                    int index = searchIndex++ - NorthPoleLandscape.FortClearings.Length;
+                    if (index < 0)
+                    {
+                        var plot = NorthPoleLandscape.FortClearings[index + NorthPoleLandscape.FortClearings.Length];
+                        if (!unreachableBases.Contains(Vector2Int.RoundToInt(plot / 4)) &&
+                            building.CanPlaceBase(new Vector3(plot.x, 0, plot.y), out var prepared, out _))
+                        { nextBase = prepared; break; }
+                        continue;
+                    }
                     int ring=Mathf.CeilToInt((Mathf.Sqrt(index+1)-1)/2);
                     int side=Mathf.Max(1,ring*2), offset=index-(2*ring-1)*(2*ring-1);
                     int edge=offset/side, along=offset%side;

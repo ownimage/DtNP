@@ -27,13 +27,43 @@ public sealed class NorthPoleLandscape : MonoBehaviour
         }
     }
 
-    public static float Height(float x, float z)
+    // On the autonomous Santa's four-metre search grid, outside the original scene.
+    public static readonly Vector2[] FortClearings =
+    {
+        new Vector2(-68, 0), new Vector2(-52, -76), new Vector2(76, 0),
+        new Vector2(72, -76), new Vector2(-16, 84), new Vector2(76, 76)
+    };
+
+    static float RollingHeight(float x, float z)
     {
         // Flat central clearing contains all original actors, targets and forts.
         // Smooth transition avoids a ridge where it meets the rolling snowfields.
         float blend = Mathf.SmoothStep(0, 1, (new Vector2(x, z).magnitude - 32f) / 40f);
         return blend * (3f * Mathf.Sin(x / 45f) * Mathf.Sin(z / 50f)
             + 1.5f * Mathf.Sin((x + z) / 65f));
+    }
+
+    static float ClearingDistance(Vector2 point, out Vector2 nearest)
+    {
+        nearest = default;
+        float best = float.PositiveInfinity;
+        foreach (var plot in FortClearings)
+        {
+            float distance = (plot - point).sqrMagnitude;
+            if (distance >= best) continue;
+            nearest = plot;
+            best = distance;
+        }
+        return Mathf.Sqrt(best);
+    }
+
+    public static float Height(float x, float z)
+    {
+        float distance = ClearingDistance(new Vector2(x, z), out var plot);
+        // Include the outermost terrain triangles, then blend into the surrounding hills.
+        float blend = (distance - BaseBuildingGame.FootprintRadius - 5) / 16;
+        if (blend >= 1) return RollingHeight(x, z);
+        return Mathf.SmoothStep(RollingHeight(plot.x, plot.y), RollingHeight(x, z), blend);
     }
 
     void Build(GameObject original, Scene scene)
@@ -90,10 +120,14 @@ public sealed class NorthPoleLandscape : MonoBehaviour
                 float x = (float)random.NextDouble() * (Size - 12) - (Size - 12) / 2;
                 float z = (float)random.NextDouble() * (Size - 12) - (Size - 12) / 2;
                 if (new Vector2(x, z).magnitude < 36) continue;
+                // Consume the same random values so the rest of the forest stays put.
+                float yaw = (float)random.NextDouble() * 360;
+                float scale = .7f + (float)random.NextDouble() * .65f;
+                if (ClearingDistance(new Vector2(x, z), out _) < BaseBuildingGame.FootprintRadius + 6) continue;
                 var tree = Instantiate(pine, new Vector3(x, Height(x, z), z),
-                    Quaternion.Euler(0, (float)random.NextDouble() * 360, 0), transform);
+                    Quaternion.Euler(0, yaw, 0), transform);
                 tree.name = "Snow Pine — outer forest";
-                tree.transform.localScale = Vector3.one * (.7f + (float)random.NextDouble() * .65f);
+                tree.transform.localScale = Vector3.one * scale;
                 NorthPoleCombat.ImproveTree(tree);
             }
         }

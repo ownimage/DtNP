@@ -40,7 +40,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
             var santaBounds = CopyMeshes(actor, figure, true);
             figure.localPosition = Vector3.up * (stage.transform.position.y - santaBounds.min.y);
             fort = new NorthPoleFortShowreel(stage.transform, actor.GetComponent<SantaPlayer>(), figure);
-            bounds = new Bounds(stage.transform.position + Vector3.up * 1.2f, new Vector3(17, 5, 17));
+            bounds = new Bounds(stage.transform.position + Vector3.up * 1.2f, new Vector3(29, 8, 29));
             fort.PreparePortrait();
         }
         else if (stoneSpawnShowreel)
@@ -237,7 +237,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     void ResetView()
     {
         focus = ViewCenter;
-        yaw = building != null ? 145 : attack == null ? 18 : 7;
+        yaw = fort != null ? 165 : building != null ? 145 : attack == null ? 18 : 7;
         pitch = fort != null ? 49 : building != null ? 22 : stoneSpawn != null ? 14 : christmas != null && !christmas.Walking ? 22 : 10;
         zoom = 1;
         drag = default;

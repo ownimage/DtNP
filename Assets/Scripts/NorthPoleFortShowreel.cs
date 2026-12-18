@@ -6,13 +6,14 @@ using Object = UnityEngine.Object;
 internal sealed class NorthPoleFortShowreel
 {
     const int FullHealth = 100;
-    enum BuildJob { Igloo, Cannon, Walls }
+    enum BuildJob { Igloo, Cannon, Walls, House, Workshop }
     static readonly BuildJob[] BuildOrder =
     {
         BuildJob.Igloo, BuildJob.Cannon, BuildJob.Walls,
         BuildJob.Igloo, BuildJob.Cannon,
         BuildJob.Igloo, BuildJob.Cannon,
-        BuildJob.Igloo, BuildJob.Cannon
+        BuildJob.Igloo, BuildJob.Cannon,
+        BuildJob.House, BuildJob.Workshop
     };
 
     // One pass per extra barrel, in the same order as the live builder.
@@ -104,7 +105,7 @@ internal sealed class NorthPoleFortShowreel
         HideRenderers(BaseBuildingGame.Instance);
         // Live bases no longer clear this demonstration plot at startup.
         foreach(var tree in HarvestableTree.Trees)
-            if(tree!=null&&tree.ReservesGround(stage.position,10))HideRenderers(tree);
+            if(tree!=null&&tree.ReservesGround(stage.position,BaseBuildingGame.FootprintRadius + 2))HideRenderers(tree);
         // Pending projectiles from the paused game should not hang in the shot.
         foreach (var projectile in Object.FindObjectsByType<SnowmanNose>()) HideRenderers(projectile);
         foreach (var projectile in Object.FindObjectsByType<SnowRocket>()) HideRenderers(projectile);
@@ -124,7 +125,7 @@ internal sealed class NorthPoleFortShowreel
         site.enabled = false;
         igloos.Clear(); cannons.Clear(); attackers.Clear(); carrots.Clear(); shells.Clear();
         reveal = null;
-        clock = 0; job = 0; wave = 0; spawnDelay = 1.4f; recoil = 0;
+        clock = 0; job = 0; wave = 4; spawnDelay = 1.4f; recoil = 0;
         santaHealth = FullHealth; santaProtection = 0;
         santaVisual.localRotation = Quaternion.identity;
         Status = "Empty clearing";
@@ -179,6 +180,12 @@ internal sealed class NorthPoleFortShowreel
             model = site.CreateWalls();
             Status = "Building fort walls";
         }
+        else if (BuildOrder[job] == BuildJob.House || BuildOrder[job] == BuildJob.Workshop)
+        {
+            bool workshop = BuildOrder[job] == BuildJob.Workshop;
+            model = site.CreateInterior(workshop);
+            Status = workshop ? "Building Santa's Workshop" : "Building Gingerbread House";
+        }
         else if (BuildOrder[job] == BuildJob.Igloo)
         {
             int index = igloos.Count;
@@ -192,7 +199,7 @@ internal sealed class NorthPoleFortShowreel
             Status = $"Installing roof cannon {cannons.Count + 1} / 4";
         }
         reveal = model.AddComponent<ConstructionReveal>();
-        reveal.Begin(!Upgrading && BuildOrder[job] == BuildJob.Walls);
+        reveal.Begin(!Upgrading && BuildOrder[job] is BuildJob.Walls or BuildJob.House or BuildJob.Workshop);
     }
 
     void FinishJob()
@@ -255,14 +262,16 @@ internal sealed class NorthPoleFortShowreel
         var source=snowmanPrefab.GetComponent<CharacterController>();
         float radius=Mathf.Max(.8f,source!=null?source.radius*snowmanPrefab.transform.localScale.x:.8f);
         float height=Mathf.Max(radius*2,source!=null?source.height*snowmanPrefab.transform.localScale.y:2.24f);
-        var attacker=new Attacker { Radius=radius,Height=height,ShotTime=.7f,StopDistance=7.3f+.4f*(wave%3) };
+        var attacker=new Attacker { Radius=radius,Height=height,ShotTime=.7f };
         Vector3 position=default,radial=default;bool found=false;
         for(int attempt=0;attempt<12;attempt++)
         {
             int slot=(wave+attempt)%12;
             float angle=AttackLanes[slot%4]+(slot/4-1)*12;
             radial=Quaternion.Euler(0,angle,0)*Vector3.forward;
-            position=stage.position+radial*9.8f;
+            position=stage.position+radial*(BaseBuildingGame.FootprintRadius + 1.5f);
+            // Only the gate lane leads into the courtyard once the walls rise.
+            attacker.StopDistance = angle == 135 ? 8.5f : FortBaseSite.Radius + 1.7f;
             if(!CanOccupy(attacker,position))continue;
             found=true;wave=slot+1;break;
         }

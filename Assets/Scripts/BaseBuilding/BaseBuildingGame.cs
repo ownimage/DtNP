@@ -12,14 +12,14 @@ public sealed class BaseBuildingGame : MonoBehaviour
     NorthPoleBaseKit kit;
     Vector3? candidate;
     int plannedIgloos=1, plannedCannons;
-    bool plannedWalls=true;
+    bool plannedWalls=true, plannedHouse=true, plannedWorkshop=true;
     readonly int[] plannedLevels = { 1, 1, 1, 1 };
     static readonly string[] RoofNames = { "North", "East", "South", "West" };
     string placementMessage="";
     LineRenderer preview;
     Material previewMaterial;
     public bool ConsumingGroundClick { get; private set; }
-    public const float FootprintRadius=8.5f;
+    public const float FootprintRadius=FortBaseSite.Radius+3f;
     Rect panel;
     readonly Bounds[] industryPlots={
         new Bounds(DarkElfIndustry.StoneSite+new Vector3(0,0,-.8f),new Vector3(7,1,9)),
@@ -52,7 +52,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void Update()
     {
         if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
-        float height = Selected == null && !candidate.HasValue ? 190 : 326 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
+        float height = Selected == null && !candidate.HasValue ? 208 : 382 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
         panel = new Rect(16, NorthPoleGui.Height - height - 16, 390, height);
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))ClearCandidate();
@@ -74,7 +74,11 @@ public sealed class BaseBuildingGame : MonoBehaviour
         ConsumingGroundClick=true;
         var nearby=Sites.FirstOrDefault(s=>Vector3.ProjectOnPlane(s.transform.position-hit.point,Vector3.up).magnitude<FootprintRadius);
         if(nearby!=null){Select(nearby);return;}
-        if (Selected != null) System.Array.Fill(plannedLevels, 1);
+        if (Selected != null)
+        {
+            System.Array.Fill(plannedLevels, 1);
+            plannedHouse = plannedWorkshop = true;
+        }
         Selected=null;candidate=hit.point;
         bool valid=CanPlaceBase(hit.point,out var center,out placementMessage);
         candidate=center;
@@ -131,13 +135,13 @@ public sealed class BaseBuildingGame : MonoBehaviour
         }
         reason="Room for a base. Choose your plan below.";return true;
     }
-    public FortBaseSite CreateBase(Vector3 point,int igloos,int cannons,bool walls, int[] levels = null)
+    public FortBaseSite CreateBase(Vector3 point,int igloos,int cannons,bool walls, int[] levels = null, bool house = true, bool workshop = true)
     {
         if(!FortBaseSite.ValidPlan(igloos,cannons,levels)||!CanPlaceBase(point,out var center,out placementMessage))return null;
         var root=new GameObject("Santa base "+(Sites.Length+1));root.transform.SetParent(transform);root.transform.position=center;
         var site=root.AddComponent<FortBaseSite>();site.siteName=root.name;site.kit=kit;
         Sites=Sites.Concat(new[]{site}).ToArray();MakeMarker(root.transform,kit);
-        site.SetPlan(igloos,cannons,walls,levels);Select(site);return site;
+        site.SetPlan(igloos,cannons,walls,levels,house,workshop);Select(site);return site;
     }
     void ClearCandidate(){candidate=null;if(preview!=null)preview.gameObject.SetActive(false);}
     public void Select(FortBaseSite site)
@@ -145,6 +149,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
         ClearCandidate();Selected=site;
         for (int i = 0; i < plannedLevels.Length; i++) plannedLevels[i] = Mathf.Max(1, site.PlannedLevel(i));
         plannedIgloos=site.PlannedIgloos;plannedCannons=site.PlannedCannons;plannedWalls=site.PlannedWalls;
+        plannedHouse=site.PlannedHouse; plannedWorkshop=site.PlannedWorkshop;
     }
     public bool TryRespawnPoint(out Vector3 point)
     {
@@ -175,7 +180,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     {
         var ring=new GameObject("Fort boundary marker").AddComponent<LineRenderer>();ring.transform.SetParent(site,false);
         ring.useWorldSpace=false;ring.loop=true;ring.widthMultiplier=.07f;ring.positionCount=64;ring.sharedMaterial=kit.marker;
-        for(int i=0;i<64;i++){float a=i*Mathf.PI*2/64;ring.SetPosition(i,new Vector3(Mathf.Sin(a)*8,.06f,Mathf.Cos(a)*8));}
+        for(int i=0;i<64;i++){float a=i*Mathf.PI*2/64;ring.SetPosition(i,new Vector3(Mathf.Sin(a)*FootprintRadius,.06f,Mathf.Cos(a)*FootprintRadius));}
         var post=GameObject.CreatePrimitive(PrimitiveType.Cylinder);post.name="Base site beacon";post.transform.SetParent(site,false);
         post.transform.localPosition=new Vector3(0,1.7f,0);post.transform.localScale=new Vector3(.08f,1.7f,.08f);
         post.GetComponent<Renderer>().sharedMaterial=kit.foundation;Destroy(post.GetComponent<Collider>());
@@ -227,7 +232,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
         {
             GUILayout.Label("Click empty snow to plan a base wherever the full footprint fits. Click an existing base to select it, or press F for the nearest base.",copy);
             GUILayout.Space(10);
-            GUILayout.Label("Choose walls, 1-4 igloos and a level for each roof cannon. A gingerbread man builds it all for free.",copy);
+            GUILayout.Label("Choose walls, 1-4 igloos, cannon levels, a Gingerbread House and Santa's Workshop. Construction is free.",copy);
         }
         else
         {
@@ -235,6 +240,13 @@ public sealed class BaseBuildingGame : MonoBehaviour
             GUILayout.Label(site!=null?site.siteName+"  /  "+site.IglooCount+" igloos  /  "+site.CannonCount+" cannons":"NEW BASE",copy);
             plannedWalls=GUILayout.Toggle(plannedWalls,"Circular fort walls");
             if(site!=null&&site.PlannedWalls)plannedWalls=true;
+            plannedHouse = GUILayout.Toggle(plannedHouse, site != null && site.HasHouse ? "Gingerbread House (built)" : "Gingerbread House");
+            plannedWorkshop = GUILayout.Toggle(plannedWorkshop, site != null && site.HasWorkshop ? "Santa's Workshop (built)" : "Santa's Workshop");
+            if (site != null)
+            {
+                plannedHouse |= site.PlannedHouse;
+                plannedWorkshop |= site.PlannedWorkshop;
+            }
             GUILayout.Label("Igloos: "+plannedIgloos,copy);
             plannedIgloos=GUILayout.SelectionGrid(plannedIgloos-1,new[]{"1","2","3","4"},4)+1;
             plannedIgloos=Mathf.Max(plannedIgloos,site!=null?site.PlannedIgloos:1);
@@ -253,8 +265,8 @@ public sealed class BaseBuildingGame : MonoBehaviour
             GUI.enabled=valid;
             if(GUILayout.Button(site==null?"Create base and build plan":"Extend automatic build plan",GUILayout.Height(30)))
             {
-                if(site==null)CreateBase(candidate.Value,plannedIgloos,plannedCannons,plannedWalls,plannedLevels);
-                else site.SetPlan(plannedIgloos,plannedCannons,plannedWalls,plannedLevels);
+                if(site==null)CreateBase(candidate.Value,plannedIgloos,plannedCannons,plannedWalls,plannedLevels,plannedHouse,plannedWorkshop);
+                else site.SetPlan(plannedIgloos,plannedCannons,plannedWalls,plannedLevels,plannedHouse,plannedWorkshop);
             }
             GUI.enabled=true;
             if(site!=null)GUILayout.Label("Plan: "+site.PlannedIgloos+" igloos, "+site.PlannedCannons+" cannons"+(site.PlannedWalls?", walls":"")+(site.Busy?"  /  "+Mathf.RoundToInt(site.Progress*100)+"%":""),copy);

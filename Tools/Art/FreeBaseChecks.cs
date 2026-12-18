@@ -30,6 +30,20 @@ public static class FreeBaseChecks
     const BindingFlags Fields=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
     static object Field(object target,string name)=>target.GetType().GetField(name,Fields).GetValue(target);
     static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name,Fields).Invoke(target,args);
+    static void CheckLots(FortBaseSite site)
+    {
+        int houses = 0, workshops = 0;
+        foreach (var mesh in site.GetComponentsInChildren<MeshCollider>(true))
+        {
+            if (mesh.name != "Supplied collision 0") continue;
+            Check(mesh.enabled && mesh.gameObject.activeInHierarchy, "completed building is solid");
+            var offset = mesh.transform.position - site.transform.position;
+            Check(offset.z > 0 && Mathf.Abs(new Vector2(offset.x,offset.z).magnitude - 8.7f) < .05f, "building on northern diagonal");
+            if (offset.x > 0) workshops++;
+            else houses++;
+        }
+        Check(houses == 1 && workshops == 1, "one house and one workshop per fort");
+    }
     static void Render(Camera camera,string label)
     {
         ShaderUtil.allowAsyncCompilation=false;var previous=camera.targetTexture;var rt=new RenderTexture(1400,1000,24);camera.targetTexture=rt;
@@ -102,12 +116,14 @@ public static class FreeBaseChecks
             var cannon=igloo.GetComponentInChildren<FortCannon>();
             Check(cannon!=null&&cannon.Level==4&&Mathf.Abs(cannon.transform.position.y-igloo.transform.TransformPoint(Vector3.up*3.02f).y)<.001f&&Mathf.Abs(cannon.transform.lossyScale.y-1)<.001f,"showreel cannon matches raised roof without stretching");
         }
+        CheckLots(site);
         Render((Camera)Field(viewer,"camera"),"base-showreel");
-        Call(reel,"Restart");for(int i=0;i<500;i++)Call(reel,"Advance",.1f);
+        Call(reel,"Restart");for(int i=0;i<650;i++)Call(reel,"Advance",.1f);
         igloos=(System.Collections.Generic.List<GameObject>)Field(reel,"igloos");
         Check(igloos.Count==4&&Mathf.Abs(igloos[3].transform.localScale.y-1.18f)<.001f,"showreel construction sequence also uses resized igloos");
         foreach (var igloo in igloos)
             Check(igloo.GetComponentInChildren<FortCannon>().Level == 4, "reel finishes with four barrels per roof");
+        CheckLots((FortBaseSite)Field(reel,"site"));
         // Stress the crowd without cannon deaths removing congestion.
         ((System.Collections.IList)Field(reel,"cannons")).Clear();
         for(int frame=0;frame<1200;frame++)
@@ -125,6 +141,7 @@ public static class FreeBaseChecks
         var actors=(System.Collections.IList)Field(reel,"attackers");
         Check(actors.Count>=6&&actors.Count<=10,"showreel crowd fills without overlapping capsules over 120 seconds");
         foreach(var actor in actors)Check((bool)Call(reel,"CanOccupy",actor,((Transform)Field(actor,"Body")).position),"showreel actor clear of fort solids and neighbours");
+        CheckLots(site);
         Render((Camera)Field(viewer,"camera"),"base-showreel-crowd");
         gallery.Dispose();Check(game.Sites.Length==0&&NorthPoleHome.IsPaused,"showreel leaves live base list and home pause unchanged");
         Debug.Log("BASE_SHOWREEL_RESIZE_OK");
@@ -150,7 +167,10 @@ public static class FreeBaseChecks
                 CheckVolley();
                 Check(!Clear(game,new Vector3(219,0,0)),"edge rejected");
                 Check(!Clear(game,DarkElfIndustry.PressSite)&&!Clear(game,DarkElfIndustry.StoneSite)&&!Clear(game,DarkElfIndustry.CoalSite),"future industry and exit reserved");
-                Check(Clear(game,Vector3.zero),"empty central ground is buildable instead of reserved as factory lane");
+                int plots = 0;
+                foreach (var plot in NorthPoleLandscape.FortClearings)
+                    if (Clear(game,new Vector3(plot.x,0,plot.y))) plots++;
+                Check(plots >= 3, "at least three usable prepared plots");
                 first=Find(game);
                 Check(game.CreateBase(first,0,0,false)==null,"zero igloo plan rejected");
                 // Reserve a temporarily felled tree's mature footprint.
@@ -175,13 +195,14 @@ public static class FreeBaseChecks
                 full=game.CreateBase(first,4,4,true);Check(full!=null,"clear distant ground accepts four-igloo four-cannon wall plan");
                 Check(game.CreateBase(first+Vector3.right*10,1,0,false)==null,"overlapping base rejected");
                 Check(game.CreateBase(first,1,2,false)==null,"too many cannons rejected");
-                second=Find(game);open=game.CreateBase(second,3,1,false);Check(open!=null,"second independent unwalled plan accepted");
+                second=Find(game);open=game.CreateBase(second,3,1,false,house:false,workshop:false);Check(open!=null,"second independent unwalled plan accepted");
                 Check(Vector3.Distance(game.Player.transform.position,first)>10,"remote automatic plan");
                 Time.timeScale=20;phase=1;return;
             }
             if(phase==1)
             {
-                if(full.Busy||open.Busy||full.IglooCount<4||full.CannonCount<4||!full.HasWalls||open.IglooCount<3||open.CannonCount<1)return;
+                if(full.Busy||open.Busy||full.IglooCount<4||full.CannonCount<4||!full.HasHouse||!full.HasWorkshop||!full.HasWalls||open.IglooCount<3||open.CannonCount<1)return;
+                Check(!open.PlannedHouse && !open.PlannedWorkshop && !open.HasHouse && !open.HasWorkshop,"both lots optional");
                 Check(!open.HasWalls,"three igloos built without walls prerequisite");
                 Check(full.Worker!=open.Worker&&full.Worker!=null&&open.Worker!=null,"independent workers complete plans");
                 Check(full.GetComponentsInChildren<FortCannon>().Length==4,"no duplicate cannons");
@@ -192,41 +213,42 @@ public static class FreeBaseChecks
                 Check(full.SetPlan(4,4,true,levels),"independent planned levels");
                 levels[3]=1;
                 Check(full.SetPlan(4,4,true,levels)&&full.PlannedLevel(3)==4,"no plan aliasing or downgrades");
-                Check(open.SetPlan(4,2,true),"existing base accepts extension and late walls");
+                Check(open.SetPlan(4,2,true,house:true,workshop:true),"existing base accepts extension and late walls");
                 Check(!open.SetPlan(5,2,true)&&!open.SetPlan(4,5,true),"invalid extension rejected");
                 phase=2;return;
             }
             if(phase==2)
             {
-                if(full.Busy||full.CannonLevel(3)<4||open.Busy||open.IglooCount<4||open.CannonCount<2||!open.HasWalls)return;
+                if(full.Busy||full.CannonLevel(3)<4||open.Busy||open.IglooCount<4||open.CannonCount<2||!open.HasHouse||!open.HasWorkshop||!open.HasWalls)return;
                 for(int i=0;i<4;i++)Check(full.CannonLevel(i)==i+1,"requested cannon level on roof "+i);
                 Check(full.CannonCount==4&&!full.UpgradeCannon(3)&&full.GetComponentsInChildren<FortCannon>().Length==4,"L4 cap with no extra turret");
+                CheckLots(full); CheckLots(open);
                 Check(open.CannonCount==2&&open.IglooCount==4,"extension completes exactly requested plan");
                 Physics.SyncTransforms();
                 var player=game.Player;
                 var renderCamera=new GameObject("Verification camera").AddComponent<Camera>();
                 renderCamera.transform.position=open.transform.position+new Vector3(15,21,-22);
                 renderCamera.transform.LookAt(open.transform.position+Vector3.up);
-                renderCamera.orthographic=true;renderCamera.orthographicSize=12;
+                renderCamera.orthographic=true;renderCamera.orthographicSize=19;
                 Render(renderCamera,"base-complete");Object.Destroy(renderCamera.gameObject);
                 // Traverse the same gate and arched entrances with the actual player capsule.
                 var body=player.GetComponent<CharacterController>();
                 for(int slot=0;slot<4;slot++)
                 {
                     var radial=Quaternion.Euler(0,slot*90,0)*Vector3.forward;
-                    player.Teleport(open.transform.position+radial*1.7f+Vector3.up*.1f);
+                    player.Teleport(open.transform.position+radial*(FortBaseSite.Radius-3.9f)+Vector3.up*.1f);
                     for(int step=0;step<180;step++)body.Move(radial*.02f+Vector3.down*.02f);
                     Debug.Log("TRAVERSE slot="+slot+" base="+open.transform.position+" player="+player.transform.position+" cc="+body.height+"/"+body.radius+" scale="+player.transform.lossyScale);
-                    Check(Vector3.Dot(player.transform.position-open.transform.position,radial)>4.8f,"igloo entrance traversable "+slot);
+                    Check(Vector3.Dot(player.transform.position-open.transform.position,radial)>FortBaseSite.Radius-.8f,"igloo entrance traversable "+slot);
                 }
                 var gate=Quaternion.Euler(0,135,0)*Vector3.forward;
-                player.Teleport(open.transform.position+gate*4+Vector3.up*.1f);
+                player.Teleport(open.transform.position+gate*(FortBaseSite.Radius-1.6f)+Vector3.up*.1f);
                 for(int step=0;step<180;step++)body.Move(gate*.02f+Vector3.down*.02f);
-                Check(Vector3.Dot(player.transform.position-open.transform.position,gate)>7,"permanent fort gate traversable");
-                player.Teleport(open.transform.position+Quaternion.Euler(0,45,0)*Vector3.forward*4+Vector3.up*.1f);
-                var wallDirection=Quaternion.Euler(0,45,0)*Vector3.forward;
+                Check(Vector3.Dot(player.transform.position-open.transform.position,gate)>FortBaseSite.Radius+1.4f,"permanent fort gate traversable");
+                player.Teleport(open.transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(FortBaseSite.Radius-1.6f)+Vector3.up*.1f);
+                var wallDirection=Quaternion.Euler(0,225,0)*Vector3.forward;
                 for(int step=0;step<180;step++)body.Move(wallDirection*.02f+Vector3.down*.02f);
-                Check(Vector3.Dot(player.transform.position-open.transform.position,wallDirection)<6,"finished wall blocks player");
+                Check(Vector3.Dot(player.transform.position-open.transform.position,wallDirection)<FortBaseSite.Radius,"finished wall blocks player");
                 Time.timeScale=1;
                 Debug.Log("FREE_BASE_SCENE_OK: "+Scenes[SessionState.GetInt(Index,0)]);
                 phase=3;EditorApplication.ExitPlaymode();

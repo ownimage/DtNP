@@ -16,6 +16,10 @@ public sealed class SnowmanEnemy : MonoBehaviour
     bool aiming;
     float nextWander,nextShot,restoreNose,verticalVelocity,nextThink;
     readonly RaycastHit[] hits=new RaycastHit[32];
+    readonly Collider[] neighbours = new Collider[16];
+    Vector3 exitDirection;
+    float exitTime;
+    bool separating;
     static readonly float[] SteeringAngles={0f,40f,-40f,80f,-80f,120f,-120f,180f};
     public void Initialize(SnowmanEnemyGame game,int slot,float personality)
     {
@@ -70,6 +74,68 @@ public sealed class SnowmanEnemy : MonoBehaviour
         return shot.AddComponent<SnowmanNose>();
     }
     public void HatLaunched(){nextShot=Time.time+2.8f;ShotsFired++;}
+    // Give the conveyor priority if another enemy walks into its path mid-cycle.
+    internal void ClearOutlet(Vector3 outward)
+    {
+        if (FactoryExiting) return;
+        exitDirection = outward;
+        exitTime = 1.5f;
+        nextThink = 0;
+    }
+
+    Vector3 Steer(Vector3 desired)
+    {
+        Vector3 origin = transform.position + Vector3.up * 1.1f;
+        // A sweep alone misses colliders already overlapping its starting sphere.
+        // Continue separating past the contact threshold to avoid rapid reversals.
+        float range = separating ? 1.65f : 1.25f;
+        int count = Physics.OverlapSphereNonAlloc(origin, range, neighbours, ~(1 << 2), QueryTriggerInteraction.Ignore);
+        Vector3 away = Vector3.zero;
+        float nearest = range * range;
+        for (int i = 0; i < count; i++)
+        {
+            if (neighbours[i] == controller || !neighbours[i].TryGetComponent(out SnowmanEnemy other) || other == this) continue;
+            Vector3 delta = Vector3.ProjectOnPlane(transform.position - other.transform.position, Vector3.up);
+            if (delta.sqrMagnitude >= nearest) continue;
+            nearest = delta.sqrMagnitude;
+            // Regular enemies share slot -1, so use distinct entity IDs for a perfect tie.
+            away = nearest > .00001f ? delta.normalized :
+                (GetEntityId().CompareTo(other.GetEntityId()) < 0 ? Vector3.left : Vector3.right);
+        }
+        separating = nearest < range * range;
+        if (separating)
+        {
+            // The same turn relative to opposite normals sends the pair to opposite sides.
+            Vector3 side = Vector3.Cross(Vector3.up, away);
+            desired = (away + side * .85f + desired * .35f).normalized;
+        }
+
+        Vector3 bestDirection = Vector3.zero;
+        float best = float.NegativeInfinity;
+        foreach (float angle in SteeringAngles)
+        {
+            Vector3 direction = Quaternion.Euler(0, angle, 0) * desired;
+            if (separating && Vector3.Dot(direction, away) < 0) continue;
+            float score = Vector3.Dot(direction, desired) + .15f * Vector3.Dot(direction, transform.forward);
+            if (score <= best) continue;
+            int n = Physics.SphereCastNonAlloc(origin, .58f, direction, hits, separating ? .45f : 1.4f,
+                ~(1 << 2), QueryTriggerInteraction.Ignore);
+            bool blocked = false;
+            for (int i = 0; i < n; i++)
+            {
+                if (hits[i].transform.IsChildOf(transform)) continue;
+                if (separating && hits[i].collider.TryGetComponent(out SnowmanEnemy neighbour) &&
+                    Vector3.Dot(direction, transform.position - neighbour.transform.position) >= 0) continue;
+                blocked = true;
+                break;
+            }
+            if (blocked) continue;
+            best = score;
+            bestDirection = direction;
+        }
+        return bestDirection;
+    }
+
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
@@ -77,25 +143,15 @@ public sealed class SnowmanEnemy : MonoBehaviour
         if(hatAttack==null&&nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();
         Vector3 toward=Vector3.ProjectOnPlane(Game.Player.transform.position-transform.position,Vector3.up);
-        if(Time.time>=nextThink)
+        if (Time.time >= nextThink)
         {
-        nextThink=Time.time+.2f;
-        Vector3 desired=Vector3.Lerp(wander,toward.normalized,TrackingWeight).normalized;
-        // Local steering respects trees and completed buildings without walking through them.
-        chosen=Vector3.zero;float best=float.NegativeInfinity;
-        if(Game.MoveSpeed>0)
-        foreach(float angle in SteeringAngles)
-        {
-            Vector3 direction=Quaternion.Euler(0,angle,0)*desired;
-            int count=Physics.SphereCastNonAlloc(transform.position+Vector3.up*1.1f,.58f,direction,hits,1.4f,~(1<<2),QueryTriggerInteraction.Ignore);
-            bool blocked=false;for(int i=0;i<count;i++)if(!hits[i].transform.IsChildOf(transform)){blocked=true;break;}
-            if(blocked)continue;
-            float score=Vector3.Dot(direction,desired)+.15f*Vector3.Dot(direction,transform.forward);
-            if(score>best){best=score;chosen=direction;}
+            nextThink = Time.time + .2f;
+            Vector3 desired = exitTime > 0 ? exitDirection : Vector3.Lerp(wander, toward.normalized, TrackingWeight).normalized;
+            chosen = Game.MoveSpeed > 0 ? Steer(desired) : Vector3.zero;
+            aiming = CanFire();
         }
-        aiming=CanFire();
-        }
-        if(toward.magnitude<2.2f)chosen=Vector3.zero;
+        if (Game.MoveSpeed > 0 && exitTime > 0) exitTime -= Time.deltaTime;
+        if (toward.magnitude < 2.2f && !separating && exitTime <= 0) chosen = Vector3.zero;
         var facing=aiming?toward:chosen;
         if(facing.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(facing),120*Time.deltaTime);
         if(controller.isGrounded&&verticalVelocity<0)verticalVelocity=-2;

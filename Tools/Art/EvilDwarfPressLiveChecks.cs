@@ -10,6 +10,15 @@ using UnityEditor.SceneManagement;
     static readonly string[] Scenes={"SantaExploration","NorthPoleBaseBuilding"};
     static readonly BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
     static GameObject blocker;
+    static SnowmanEnemy first, second;
+    static Vector3 firstStart, secondStart;
+    static void Place(SnowmanEnemy actor, Vector3 position)
+    {
+        var body = actor.GetComponent<CharacterController>();
+        body.enabled = false;
+        actor.transform.position = SnowmanEnemyGame.Ground(position) + Vector3.up * .08f;
+        body.enabled = true;
+    }
     static EvilDwarfPressLiveChecks(){EditorApplication.update+=Tick;}
     public static void Run(){SessionState.SetBool(Key,true);SessionState.SetInt(Key+"Scene",0);Next();}
     static void Next(){SessionState.SetInt(Key+"Phase",0);SessionState.SetFloat(Key+"Start",(float)EditorApplication.timeSinceStartup);EditorSceneManager.OpenScene("Assets/Scenes/"+Scenes[SessionState.GetInt(Key+"Scene",0)]+".unity");EditorApplication.EnterPlaymode();}
@@ -68,7 +77,40 @@ using UnityEditor.SceneManagement;
                 Check(game.AliveCount==2&&owner.Coal==1,"normal frames produce two coal-paid snowmen and spend four coal");
                 Check(press.ProductionStatus.Contains("Needs 2 coal"),"press explains depleted fuel after two outputs");
                 foreach(var enemy in game.GetComponentsInChildren<SnowmanEnemy>())Check(!enemy.FactoryExiting,"real output exits native delivery");
-                Time.timeScale=1;SessionState.SetInt(Key+"Phase",4);EditorApplication.ExitPlaymode();
+                var pair = game.GetComponentsInChildren<SnowmanEnemy>();
+                first = pair[0]; second = pair[1];
+                // Both controllers start inside the old 0.58 m steering probe.
+                Vector3 outward = -press.Output.forward;
+                Place(first, press.Output.position + outward * .3f);
+                Place(second, press.Output.position + outward * 1.28f);
+                firstStart = first.transform.position;
+                secondStart = second.transform.position;
+                game.Player.Teleport(SnowmanEnemyGame.Ground(press.Output.position + outward * 14));
+                Physics.SyncTransforms();
+                Time.timeScale = 1;
+                game.MoveSpeed = 1.1f;
+                game.EnemiesPaused = true;
+                SessionState.SetFloat(Key+"At",Time.time);
+                SessionState.SetInt(Key+"Phase",5);
+                return;
+            }
+            if (phase == 5 && elapsed > .5f)
+            {
+                Check(first.transform.position == firstStart && second.transform.position == secondStart, "pause freezes touching pair");
+                game.EnemiesPaused = false;
+                SessionState.SetFloat(Key+"At",Time.time);
+                SessionState.SetInt(Key+"Phase",6);
+                return;
+            }
+            if (phase == 6)
+            {
+                if (elapsed > 5) throw new Exception("Touching pair failed to clear rotated outlet");
+                Vector3 a = first.transform.position, b = second.transform.position;
+                if (Vector3.Distance(a,b) < 1.4f || Vector3.Distance(a,firstStart) < 1 || Vector3.Distance(b,secondStart) < 1) return;
+                Check(first.GetComponent<CharacterController>().enabled && second.GetComponent<CharacterController>().enabled,
+                    "both actors separated and moved with physical collision enabled");
+                Check(game.AliveCount == 2 && owner.Coal == 1, "recovery preserves actors and fuel");
+                SessionState.SetInt(Key+"Phase",4);EditorApplication.ExitPlaymode();
             }
         }
         catch(Exception error){Debug.LogException(error);SessionState.SetBool(Key,false);EditorApplication.Exit(1);}
