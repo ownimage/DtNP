@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class FortBaseSite : MonoBehaviour
+public sealed partial class FortBaseSite : MonoBehaviour
 {
     public const float Radius=13.5f;
     const int WallCount = 120; // 0.71 m between centres for 0.77 m blocks.
@@ -45,7 +45,8 @@ public sealed class FortBaseSite : MonoBehaviour
     Action<GameObject> completeJob;
     Vector3 station, target;
     float workSeconds, requiredSeconds;
-    public bool Busy { get; private set; }
+    bool sharedBusy;
+    public bool Busy => sharedBusy || cannonJobs.Count > 0;
     public bool HasWalls { get; private set; }
     public float Progress { get; private set; }
     public string JobName { get; private set; }="Ready to build";
@@ -91,34 +92,7 @@ public sealed class FortBaseSite : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         if (HasHouse) HeatHouse();
         if (!automatic) return;
-        if (Busy)
-        {
-            AdvanceJob(Time.deltaTime);
-            return;
-        }
-        if (PlanComplete())
-        {
-            automatic = false;
-            while (crew.Count > 0) ReleaseWorker(crew[crew.Count - 1]);
-            JobName = "Build plan complete";
-            return;
-        }
-        if (!HasArrivedBuilder())
-        {
-            JobName = crew.Count == 0 ? "Waiting for a builder" : "Builders travelling to base";
-            return;
-        }
-        if(IglooCount==0){BuildIgloo();return;}
-        for(int i=0;i<Mathf.Min(IglooCount,PlannedCannons);i++)
-            if(!HasCannon(i)){UpgradeCannon(i);return;}
-        if(PlannedWalls&&!HasWalls){BuildWalls();return;}
-        if(IglooCount<PlannedIgloos){BuildIgloo();return;}
-        if (PlannedHouse && !HasHouse) { BuildInterior(false); return; }
-        if (PlannedWorkshop && !HasWorkshop) { BuildInterior(true); return; }
-        // Finish the footprint before adding barrels, one round across all requested roofs at a time.
-        for (int level = 2; level <= FortCannon.MaxLevel; level++)
-            for (int i = 0; i < PlannedCannons; i++)
-                if (plannedLevels[i] >= level && CannonLevel(i) < level) { UpgradeCannon(i); return; }
+        TickConstruction(Time.deltaTime);
     }
 
     bool PlanComplete()
@@ -133,7 +107,7 @@ public sealed class FortBaseSite : MonoBehaviour
     Quaternion SlotRotation(int index) => Quaternion.Euler(0,index*90+180,0);
     bool BuildIgloo()
     {
-        if(!HasArrivedBuilder()||Busy||IglooCount>=4)return false;
+        if(!HasAvailableBuilder()||sharedBusy||IglooCount>=4)return false;
         int index=IglooCount;Vector3 location=Slot(index);
         BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
             ()=>CreateIgloo(index,HasWalls),8,model=>
@@ -144,20 +118,13 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool UpgradeCannon(int index)
     {
-        if (!HasArrivedBuilder() || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
+        if (crew.Count == 0 || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
             return false;
-        var igloo = igloos[index];
-        var gun = cannons[index];
-        Vector3 point = igloo.transform.position;
-        string label = $"Igloo {index + 1} cannon L{CannonLevel(index) + 1}";
-        BeginJob(label, point + (transform.position - point).normalized * 3.8f, point,
-            () => gun == null ? CreateCannon(igloo) : gun.BeginUpgrade(), 6, model =>
-            {
-                if (gun != null) { gun.FinishUpgrade(); return; }
-                cannons[index] = model.GetComponent<FortCannon>();
-                cannons[index].Activate();
-                CannonCount++;
-            });
+        PlannedCannons = Mathf.Max(PlannedCannons, index + 1);
+        plannedLevels[index] = Mathf.Max(plannedLevels[index], CannonLevel(index) + 1);
+        automatic = true;
+        AdvanceCannons(0);
+        RefreshBuildStatus();
         return true;
     }
     // Both lots face the courtyard. Keep the cardinal paths and southeast gate open.
@@ -190,7 +157,7 @@ public sealed class FortBaseSite : MonoBehaviour
 
     bool BuildWalls()
     {
-        if(!HasArrivedBuilder()||Busy||IglooCount==0||HasWalls)return false;
+        if(!HasAvailableBuilder()||sharedBusy||IglooCount==0||HasWalls)return false;
         BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(Radius-1.2f),transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {
@@ -252,24 +219,22 @@ public sealed class FortBaseSite : MonoBehaviour
     {
         if (!crew.Remove(helper)) return;
         sentToStation.Remove(helper);
+        foreach (var job in cannonJobs) if (job.Worker == helper) job.Worker = null;
         helper.Assign(null);
     }
 
-    bool HasArrivedBuilder()
-    {
-        foreach (var helper in crew) if (helper.OnSite) return true;
-        return false;
-    }
+    // A job may be prepared as soon as a worker is assigned. Work only advances at its station.
+    bool HasAvailableBuilder() => crew.Exists(worker => !HasCannonJob(worker));
 
     void BeginJob(string label, Vector3 workPoint, Vector3 face, Func<GameObject> create,
         float duration, Action<GameObject> finish, bool wallRing = false)
     {
-        Busy = true;
-        JobName = label;
+        sharedBusy = true;
+        sharedJobName = label;
         station = workPoint;
         target = face;
         requiredSeconds = duration;
-        workSeconds = Progress = 0;
+        workSeconds = 0;
         completeJob = finish;
         var model = create();
         model.name = label;
@@ -277,7 +242,11 @@ public sealed class FortBaseSite : MonoBehaviour
         reveal.Begin(wallRing);
         sentToStation.Clear();
         foreach (var helper in crew)
-            if (helper.OnSite) helper.GoTo(transform.position, face);
+        {
+            if (HasCannonJob(helper)) continue;
+            sentToStation.Add(helper);
+            helper.GoTo(WorkPosition(sentToStation.Count - 1), face);
+        }
     }
 
     Vector3 WorkPosition(int index)
@@ -301,37 +270,39 @@ public sealed class FortBaseSite : MonoBehaviour
 
     void AdvanceJob(float dt)
     {
-        WorkingCount = 0;
+        sharedWorkingCount = 0;
         foreach (var helper in crew)
         {
-            if (!helper.OnSite || !helper.Arrived) continue;
+            if (HasCannonJob(helper)) continue;
             if (sentToStation.Add(helper))
             {
                 helper.GoTo(WorkPosition(sentToStation.Count - 1), target);
                 continue;
             }
+            if (!helper.OnSite || !helper.Arrived) continue;
             if (!helper.Working) helper.SetWorking(true);
-            WorkingCount++;
+            sharedWorkingCount++;
         }
-        if (WorkingCount == 0) return;
+        if (sharedWorkingCount == 0) return;
 
         // One model, one progress value and one completion for the whole crew.
-        workSeconds += dt * WorkingCount;
-        Progress = Mathf.Clamp01(workSeconds / requiredSeconds);
-        reveal.Reveal(Progress);
-        if (Progress < 1) return;
+        workSeconds += dt * sharedWorkingCount;
+        float progress = Mathf.Clamp01(workSeconds / requiredSeconds);
+        reveal.Reveal(progress);
+        if (progress < 1) return;
         completeJob(reveal.gameObject);
         completeJob = null;
         reveal = null;
-        Busy = false;
-        WorkingCount = 0;
-        JobName = "Construction complete";
+        sharedBusy = false;
+        sharedWorkingCount = 0;
         for (int i = crew.Count - 1; i >= 0; i--)
         {
             var helper = crew[i];
+            if (HasCannonJob(helper)) continue;
             helper.SetWorking(false);
             if (helper.RequestedRole != HelperRole.Builder) ReleaseWorker(helper);
         }
+        sentToStation.Clear();
     }
     void MoveSantaClear(Vector3 center,float radius)
     {

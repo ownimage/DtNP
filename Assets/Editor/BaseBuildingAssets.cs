@@ -129,6 +129,8 @@ public static class BaseBuildingAssets
     }
     static void ApplyFrost(MeshFilter piece, string materialName = "Peppermint")
     {
+        if (piece.name == "Igloo dome course 2") materialName = "Igloo windows";
+        if (piece.name == "Igloo dome course 4") materialName = "Igloo festive bulbs";
         const string path = Folder + "/Frost/";
         piece.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(path + piece.name + ".asset");
         var paint = AssetDatabase.LoadAssetAtPath<Material>(path + materialName + ".mat");

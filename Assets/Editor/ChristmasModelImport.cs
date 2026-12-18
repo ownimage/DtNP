@@ -66,6 +66,13 @@ public static class ChristmasModelImport
                 material.SetTexture("_MetallicGlossMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
                 material.SetFloat("_Metallic", 1); material.SetFloat("_Smoothness", 1); material.EnableKeyword("_METALLICSPECGLOSSMAP");
             }
+            var windowEmission = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + "/WindowEmission.png");
+            if (windowEmission != null)
+            {
+                material.SetTexture("_EmissionMap", windowEmission);
+                material.SetColor("_EmissionColor", Color.white * 4);
+                material.EnableKeyword("_EMISSION");
+            }
             EditorUtility.SetDirty(material);
             material.enableInstancing = true;
             Transform[] bones;

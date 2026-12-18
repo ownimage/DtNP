@@ -44,7 +44,7 @@ public sealed class ElfBuilder : MonoBehaviour
     public void SetRole(HelperRole role)
     {
         RequestedRole = role;
-        if (role == Role || (Site != null && Site.Busy && OnSite)) return;
+        if (role == Role || (Site != null && Site.Busy && Working)) return;
         if (Site != null) Site.ReleaseWorker(this);
         else Assign(null);
         Role = role;
@@ -129,7 +129,7 @@ public sealed class ElfBuilder : MonoBehaviour
 
     public void GoTo(Vector3 point, Vector3 lookAt)
     {
-        destination=point;facing=lookAt;hasDestination=true;SetWorking(false);
+        destination=point;facing=lookAt;hasDestination=true;OnSite=false;SetWorking(false);
     }
     public void SetWorking(bool value)
     {
@@ -313,21 +313,13 @@ public sealed class ElfBuilder : MonoBehaviour
             else if (Role == HelperRole.PixieDustCollector || Role == HelperRole.Gatherer) Gather(dt);
             else navigator.Stand(dt);
         }
-        else if (!OnSite) OnSite = Travel(Site.transform.position, dt);
         else if (hasDestination)
         {
-            // The builder uses the open courtyard between work stations.
-            Vector3 delta = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
-            if (delta.magnitude < .16f)
+            // Route from the previous job straight to this station, avoiding solid scenery.
+            if (Travel(destination, dt) && Site != null)
             {
                 hasDestination = false;
-                navigator.Stand(dt);
-            }
-            else
-            {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(delta), 450 * dt);
-                controller.Move(Vector3.ClampMagnitude(delta, 2.8f * dt));
-                navigator.Stand(dt);
+                OnSite = true;
             }
         }
         else

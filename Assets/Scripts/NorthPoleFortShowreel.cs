@@ -16,7 +16,7 @@ internal sealed class NorthPoleFortShowreel
         BuildJob.House, BuildJob.Workshop
     };
 
-    // One pass per extra barrel, in the same order as the live builder.
+    // This single-actor demonstration stages one pass per extra barrel. Live crews upgrade independently.
     static int JobCount => BuildOrder.Length + 4 * (FortCannon.MaxLevel - 1);
     bool Upgrading => job >= BuildOrder.Length;
     int UpgradeIndex => (job - BuildOrder.Length) % 4;
