@@ -8,7 +8,7 @@ public sealed class NorthPoleHome : MonoBehaviour
     static string restartingLevelPath;
     public static bool PlayingEvilDwarf { get; private set; }
     static bool selectedEvilDwarf;
-    public const string SantaObjective = "Santa: gather wood with your helper. Build three bases with walls, four igloos, four cannons, a Gingerbread House (20 wood) and Santa's Workshop.";
+    public const string SantaObjective = "Santa: hold R to gather wood. Build three bases with walls, four igloos, four cannons, a Gingerbread House (20 wood) and Santa's Workshop.";
     public static bool IsPaused => instance != null && instance.page != Page.Level;
     public static bool PointerOverButton => instance != null &&
         (IsPaused || ExitButton.Contains(NorthPoleGui.Pointer));

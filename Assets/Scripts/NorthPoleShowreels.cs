@@ -49,6 +49,7 @@ public sealed class NorthPoleShowreels : IDisposable
             new Tile("Evil Dwarf", () => DarkElfIndustry.Instance == null ? null : DarkElfIndustry.Instance.transform),
             new Tile("Snowman", () => santa.transform, "Enemies/TexturedSnowman"),
             new Tile("Top Hat Snowman", () => santa.transform, "Enemies/TopHatSnowman"),
+            new Tile("Pixie", "Christmas/Pixie", christmasShowreel: true),
             new Tile("Gingerbread_house", "Christmas/Gingerbread_house", christmasShowreel: true),
             new Tile("Gingerbread_man", "Christmas/Gingerbread_man", christmasShowreel: true),
             new Tile("Santas_Workshop", "Christmas/Santas_Workshop", christmasShowreel: true),
@@ -168,7 +169,9 @@ public sealed class NorthPoleShowreels : IDisposable
         }
         if (current.Viewer.CanRestart && GUI.Button(new Rect(restartX, 16, 122, 44), "Restart", navigation))
             restartRequested = true;
-        if (current.Viewer.Status != null)
+        if (current.Viewer.CanFreeze && GUI.Button(new Rect(610, 16, 145, 44), current.Viewer.Frozen ? "Resume flight" : "Freeze pixie", navigation))
+            current.Viewer.Frozen = !current.Viewer.Frozen;
+        if (current.Viewer.Status != null && !current.Viewer.CanFreeze)
             GUI.Label(new Rect(610, 23, NorthPoleGui.Width - 630, 34), current.Viewer.Status, navigation);
         var viewer = current.Viewer;
         if (GUI.Button(new Rect(20, 66, 190, 38), viewer.TouchOrbits ? "Touch drag: Orbit" : "Touch drag: Move", navigation))

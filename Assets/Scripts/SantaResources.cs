@@ -19,7 +19,10 @@ public sealed class SantaResources : MonoBehaviour
         if(index<0||index>=balances.Length||amount<0||balances[index]<amount)return false;
         balances[index]-=amount;return true;
     }
-    public static Rect Panel => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),16,338,50);
+    public static Rect Panel => NorthPoleHome.PlayingEvilDwarf
+        ? new Rect(NorthPoleGui.Width - 354, 16, 338, 50)
+        : new Rect(NorthPoleGui.Width - 496, 12, 480, 58);
+    GUIStyle balance, workforce;
     public static bool PointerOverPanel()
     {
         return SnowmanEnemyGame.Instance!=null&&Panel.Contains(NorthPoleGui.Pointer);
@@ -29,16 +32,35 @@ public sealed class SantaResources : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         using var guiScale=NorthPoleGui.Begin();
         var dwarf = NorthPoleHome.PlayingEvilDwarf ? DarkElfIndustry.Instance : null;
-        GUI.Box(Panel,dwarf != null ? "EVIL DWARF'S RESOURCES" : "SANTA'S RESOURCES");
-        GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+(dwarf != null ? dwarf.Wood : Wood));
         if (dwarf != null)
         {
+            GUI.Box(Panel, "EVIL DWARF'S RESOURCES");
+            GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+dwarf.Wood);
             GUI.Label(new Rect(Panel.x+120,Panel.y+25,100,22),"Stone  "+dwarf.Stone);
             GUI.Label(new Rect(Panel.x+228,Panel.y+25,100,22),"Coal  "+dwarf.Coal);
         }
         else if (BaseBuildingGame.Instance is BaseBuildingGame game)
         {
-            GUI.Label(new Rect(Panel.x+110,Panel.y+25,220,22),$"Helpers  {game.HelperCount}     Building  {game.BuilderCount}");
+            balance ??= new GUIStyle(GUI.skin.label) { fontSize = 24, fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(1, .83f, .43f) } };
+            workforce ??= new GUIStyle(GUI.skin.button) { fontSize = 16, alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = Color.white } };
+            Rect area = Panel;
+            var previous = GUI.color;
+            GUI.color = new Color(.035f, .105f, .16f, .96f);
+            GUI.DrawTexture(area, Texture2D.whiteTexture);
+            GUI.color = previous;
+            GUI.Label(new Rect(area.x, area.y, 196, area.height), $"WOOD   {Wood:N0}", balance);
+            int builders = game.BuilderCount;
+            int gatherers = game.HelperCount - builders;
+            bool enabledBefore = GUI.enabled;
+            GUI.enabled = enabledBefore && builders > 0;
+            if (GUI.Button(new Rect(area.x + 196, area.y + 8, 128, 42), $"Builders  {builders}", workforce))
+                game.CycleHelper(HelperRole.Builder);
+            GUI.enabled = enabledBefore && gatherers > 0;
+            if (GUI.Button(new Rect(area.x + 330, area.y + 8, 142, 42), $"Gatherers  {gatherers}", workforce))
+                game.CycleHelper(HelperRole.WoodGatherer);
+            GUI.enabled = enabledBefore;
         }
     }
 }

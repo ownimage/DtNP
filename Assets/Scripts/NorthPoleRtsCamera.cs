@@ -25,6 +25,7 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         var old=GetComponent<SnowmanFollowCamera>();if(old!=null)old.enabled=false;
         view.orthographic=true;view.orthographicSize=Zoom;view.nearClipPlane=.3f;view.farClipPlane=600;
         RenderSettings.fogStartDistance=130;RenderSettings.fogEndDistance=420;
+        NorthPoleTwilight.Apply(view);
         Recenter();Focus=desiredFocus;ApplyPose();
         var minimap=GetComponent<NorthPoleMinimap>();if(minimap==null)minimap=gameObject.AddComponent<NorthPoleMinimap>();
         minimap.Configure(this);

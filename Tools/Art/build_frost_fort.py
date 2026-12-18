@@ -142,7 +142,7 @@ def blocks(name,row):
             tube(w(0,-.33,2.045),w(0,.33,2.045),.036,wood)
             ball(w(0,-.4,1.995),(.52,.1,.18),snow,rot)
     if name=='Igloo dome course 4':
-        # Six scallops of evergreen cord and coloured fairy lights.
+        # Six scallops of evergreen cord and coloured pixie lights.
         last=None
         for j in range(81):
             a=.69+(tau-1.38)*j/80

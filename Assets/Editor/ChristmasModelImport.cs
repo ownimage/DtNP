@@ -22,9 +22,18 @@ public static class ChristmasModelImport
     public static void Build()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
-        foreach (string name in new[] { "Gingerbread_house", "Gingerbread_man", "Santas_Workshop", "Tree_02" }) BuildModel(name);
+        foreach (string name in new[] { "Gingerbread_house", "Gingerbread_man", "Santas_Workshop", "Tree_02", "Pixie" }) BuildModel(name);
         AssetDatabase.SaveAssets();
         Debug.Log("CHRISTMAS_IMPORT_ALL_OK");
+    }
+
+    [MenuItem("Tools/Defend the North Pole/Import Pixie")]
+    public static void BuildPixie()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play first.");
+        BuildModel("Pixie");
+        AssetDatabase.SaveAssets();
+        Debug.Log("PIXIE_IMPORT_OK");
     }
 
     static void BuildModel(string name)
@@ -98,7 +107,7 @@ public static class ChristmasModelImport
                 }
             }
             // Source units are about one metre; use deliberate game-sized proportions.
-            float height = bones.Length > 0 ? 2.2f : name == "Santas_Workshop" ? 8 : name == "Tree_02" ? 4.5f : 5;
+            float height = name == "Pixie" ? 2.2f : bones.Length > 0 ? 2.2f : name == "Santas_Workshop" ? 8 : name == "Tree_02" ? 4.5f : 5;
             float scale = height / bounds.size.y;
             string collision = folder + "/Source/" + name + ".collisiondata";
             if (File.Exists(collision)) using (var r = new BinaryReader(File.OpenRead(collision)))
@@ -109,6 +118,18 @@ public static class ChristmasModelImport
                     var part = new GameObject((bones.Length > 0 ? "Cookie collision " : "Supplied collision ") + i); part.transform.SetParent(model, false);
                     part.AddComponent<MeshCollider>().sharedMesh = ReadMesh(r, folder + "/Collision" + i + ".asset", Array.Empty<Transform>(), model);
                 }
+            }
+            if (name == "Pixie")
+            {
+                for (int i = 1; i <= 2; i++)
+                {
+                    var wing = model.Find("Surface " + i);
+                    var pivot = new GameObject(i == 1 ? "LeftWing" : "RightWing").transform;
+                    pivot.SetParent(model, false);
+                    pivot.localPosition = new Vector3(i == 1 ? -.07f : .07f, .08f, .015f);
+                    wing.SetParent(pivot, true);
+                }
+                root.AddComponent<NorthPolePixieFlight>();
             }
             if (bones.Length > 0) MakeWalk(root, bones, folder);
             if (name == "Tree_02") root.AddComponent<NorthPoleTreeType>().StumpMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Bark.mat");

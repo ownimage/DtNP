@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum HelperRole { WoodGatherer, Builder }
+
 [RequireComponent(typeof(CharacterController))]
 public sealed class ElfBuilder : MonoBehaviour
 {
@@ -27,7 +29,21 @@ public sealed class ElfBuilder : MonoBehaviour
     float chopTime, retryTree, retrySite, stalled;
     public bool Working { get; private set; }
     public bool Arrived => !hasDestination;
-    public string Activity => Tree != null ? "Gathering wood" : Working ? "Hammering ice blocks" : hasDestination ? "Walking to construction" : "Ready for work";
+    public HelperRole Role { get; private set; }
+    public HelperRole RequestedRole { get; private set; }
+    public string Activity => Site != null ? Site.JobName :
+        Role == HelperRole.Builder ? "Available for construction" :
+        Tree == null ? "Looking for a tree" : Working ? "Chopping wood" : "Walking to a tree";
+
+    public void SetRole(HelperRole role)
+    {
+        RequestedRole = role;
+        if (role == Role || (Site != null && Site.Busy && OnSite)) return;
+        if (Site != null) Site.ReleaseWorker(this);
+        else Assign(null);
+        Role = role;
+        retryTree = 0;
+    }
 
     void Awake()
     {
@@ -119,6 +135,7 @@ public sealed class ElfBuilder : MonoBehaviour
     internal void Assign(FortBaseSite site)
     {
         Site = site;
+        if (site == null) Role = RequestedRole;
         OnSite = hasDestination = false;
         Tree = null;
         stalled = chopTime = 0;
@@ -146,8 +163,7 @@ public sealed class ElfBuilder : MonoBehaviour
         {
             blockedSite = Site;
             retrySite = Time.time + 5;
-            Site.RouteFailed();
-            Assign(null);
+            Site.ReleaseWorker(this);
         }
         else DropTree(true);
         return false;
@@ -225,7 +241,11 @@ public sealed class ElfBuilder : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         float dt = Time.deltaTime;
         Vector3 start = transform.position;
-        if (Site == null) GatherWood(dt);
+        if (Site == null)
+        {
+            if (Role == HelperRole.WoodGatherer) GatherWood(dt);
+            else navigator.Stand(dt);
+        }
         else if (!OnSite) OnSite = Travel(Site.transform.position, dt);
         else if (hasDestination)
         {

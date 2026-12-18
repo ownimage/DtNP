@@ -6,6 +6,9 @@ internal sealed class NorthPoleChristmasShowreel
     readonly GameObject model;
     readonly AnimationClip walk;
     float elapsed;
+    readonly NorthPolePixieFlight pixie;
+    public bool IsPixie => pixie != null;
+    public bool Frozen { get; set; }
     public Bounds Bounds { get; }
     public bool Walking => walk != null;
     public Vector3 Displacement => model.transform.localPosition;
@@ -14,6 +17,7 @@ internal sealed class NorthPoleChristmasShowreel
     {
         model = Object.Instantiate(prefab, stage, false);
         model.transform.localRotation = Quaternion.Euler(0, 180, 0);
+        pixie = model.GetComponent<NorthPolePixieFlight>();
         foreach (var collider in model.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         foreach (var animator in model.GetComponentsInChildren<Animator>(true))
         {
@@ -41,16 +45,26 @@ internal sealed class NorthPoleChristmasShowreel
     public void Restart()
     {
         elapsed = 0;
+        Frozen = false;
         model.transform.localPosition = Vector3.zero;
         model.transform.localRotation = Quaternion.Euler(0, 180, 0);
         model.SetActive(true);
         walk?.SampleAnimation(model, 0);
+        pixie?.Sample(0);
+        if (pixie != null) model.transform.localPosition = Vector3.up * 1.1f;
     }
     public void Hide() => model.SetActive(false);
     public void Advance(float seconds)
     {
-        if (walk == null) return;
+        if (Frozen || (walk == null && pixie == null)) return;
         elapsed += Mathf.Clamp(seconds, 0, .1f);
+        if (pixie != null)
+        {
+            pixie.Sample(elapsed);
+            model.transform.localPosition = new Vector3(.55f * Mathf.Sin(elapsed * .45f), 1.1f + .12f * Mathf.Sin(elapsed * 2.4f), .25f * Mathf.Sin(elapsed * .9f));
+            model.transform.localRotation = Quaternion.Euler(3 * Mathf.Sin(elapsed * 1.2f), 180 + 12 * Mathf.Sin(elapsed * .7f), 4 * Mathf.Sin(elapsed * 1.4f));
+            return;
+        }
         walk.SampleAnimation(model, Mathf.Repeat(elapsed, walk.length));
         // A continuous level route stays inside the isolated snowy clearing.
         const float radius = 4, speed = .75f;

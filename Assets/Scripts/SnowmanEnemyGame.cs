@@ -182,7 +182,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(SettingsTab==1)
         {
             float generalWidth=width-20;
-            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,generalWidth,332));
+            settingsScroll=GUI.BeginScrollView(new Rect(x,panel.y+66,width,panel.height-78),settingsScroll,new Rect(0,0,generalWidth,550));
             GUI.Label(new Rect(0,10,generalWidth,20),"Tree regrowth delay: "+TreeRegrowthSeconds.ToString("F0")+" seconds");
             TreeRegrowthSeconds=GUI.HorizontalSlider(new Rect(0,36,generalWidth,18),TreeRegrowthSeconds,5,300);
             var copy=new GUIStyle(GUI.skin.label){wordWrap=true};
@@ -195,6 +195,17 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
                 sound.MusicVolume=GUI.HorizontalSlider(new Rect(0,240,generalWidth,18),sound.MusicVolume,0,1);
                 GUI.Label(new Rect(0,270,generalWidth,20),"Sound effects: "+Mathf.RoundToInt(sound.EffectsVolume*100)+"%");
                 sound.EffectsVolume=GUI.HorizontalSlider(new Rect(0,294,generalWidth,18),sound.EffectsVolume,0,1);
+            }
+            var pixies=Object.FindAnyObjectByType<NorthPolePixies>();
+            if(pixies!=null)
+            {
+                GUI.Label(new Rect(0,336,generalWidth,20),"Pixies: "+pixies.Count);
+                pixies.Count=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(0,360,generalWidth,18),pixies.Count,0,30));
+                GUI.Label(new Rect(0,390,generalWidth,20),"Pixie speed: "+pixies.Speed.ToString("F1")+" m/s");
+                pixies.Speed=GUI.HorizontalSlider(new Rect(0,414,generalWidth,18),pixies.Speed,0,15);
+                GUI.Label(new Rect(0,444,generalWidth,20),"Dust drops / minute / pixie: "+pixies.DropsPerMinute.ToString("F1"));
+                pixies.DropsPerMinute=GUI.HorizontalSlider(new Rect(0,468,generalWidth,18),pixies.DropsPerMinute,0,12);
+                GUI.Label(new Rect(0,498,generalWidth,42),"Glowing dust remains for future harvesting.",copy);
             }
             GUI.EndScrollView();
             return;

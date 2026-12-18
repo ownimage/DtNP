@@ -23,6 +23,7 @@ public sealed class NorthPoleLandscape : MonoBehaviour
             var landscape = new GameObject("Expanded North Pole landscape");
             SceneManager.MoveGameObjectToScene(landscape, scene);
             landscape.AddComponent<NorthPoleLandscape>().Build(root, scene);
+            landscape.AddComponent<NorthPolePixies>();
             break;
         }
     }

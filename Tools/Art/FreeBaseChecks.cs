@@ -12,7 +12,7 @@ public static class FreeBaseChecks
 {
     const string Active="FreeBaseChecks.Active",Index="FreeBaseChecks.Scene";
     static readonly string[] Scenes={"SantaExploration","NorthPoleBaseBuilding"};
-    static int phase;
+    static int phase, peakCrew;
     static double started;
     static FortBaseSite full,open;
     static Vector3 first,second;
@@ -163,6 +163,14 @@ public static class FreeBaseChecks
             {
                 Check(game.Sites.Length==0,"no predefined bases");
                 Check(game.HelperCount == 1 && game.Inventory.Wood == 0, "one initial helper, empty wood store");
+                var starter = game.GetComponentInChildren<ElfBuilder>();
+                Check(starter.Role == HelperRole.Builder && game.BuilderCount == 1, "starter is a dedicated builder");
+                Physics.SyncTransforms();
+                Call(game, "SelectAtRay", new Ray(starter.transform.position + Vector3.up * 5, Vector3.down));
+                Check(game.SelectedHelper == starter && game.ConsumingGroundClick, "helper click selects without firing");
+                starter.SetRole(HelperRole.WoodGatherer);
+                Check(game.BuilderCount == 0, "switch to gathering");
+                starter.SetRole(HelperRole.Builder);
                 CheckBaseShowreel(game);
                 Check(game.HelperCount == 1 && game.Inventory.Wood == 0, "preview isolated from live economy");
                 var home=Object.FindAnyObjectByType<NorthPoleHome>();typeof(NorthPoleHome).GetMethod("Resume",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(home,null);
@@ -215,7 +223,17 @@ public static class FreeBaseChecks
                 Check(!open.PlannedHouse && !open.PlannedWorkshop && !open.HasHouse && !open.HasWorkshop,"both lots optional");
                 Check(!open.HasWalls,"three igloos built without walls prerequisite");
                 full.Heating = false;
-                Check(game.BuilderCount <= game.HelperCount, "warm house produces a helper and idle helpers harvest");
+                Check(game.BuilderCount == 1 && full.OutputRole == HelperRole.WoodGatherer, "starting builder retained and house defaults to gatherers");
+                Call(game, "CycleHelper", HelperRole.WoodGatherer);
+                var gatherer = game.SelectedHelper;
+                Check(gatherer != null && gatherer.Role == HelperRole.WoodGatherer, "select a distant gatherer");
+                gatherer.SetRole(HelperRole.Builder);
+                Check(game.BuilderCount == 2 && gatherer.Tree == null, "switch to builder releases tree");
+                Physics.SyncTransforms();
+                Call(game, "SelectAtRay", new Ray(full.House.position + Vector3.up * 10, Vector3.down));
+                Check(game.Selected == full && game.SelectedHelper == null && (bool)Field(game,"managingHouse"), "house click opens production settings");
+                full.OutputRole = HelperRole.Builder;
+                Check(open.OutputRole == HelperRole.WoodGatherer, "per-house choice");
                 Check(full.GetComponentsInChildren<FortCannon>().Length==4,"no duplicate cannons");
                 Check(game.TryRespawnPoint(out var respawn)&&game.Player.TryGroundPosition(respawn,out _),"dynamic bases supply clear respawn courtyard");
                 Check(full.CannonLevel(3)==1,"ordinary plan defaults to L1");
@@ -237,6 +255,21 @@ public static class FreeBaseChecks
                 Check(full.CannonCount==4&&!full.UpgradeCannon(3)&&full.GetComponentsInChildren<FortCannon>().Length==4,"L4 cap with no extra turret");
                 CheckLots(full); CheckLots(open);
                 Check(open.CannonCount==2&&open.IglooCount==4,"extension completes exactly requested plan");
+                // Put extra builders near the finished fort and extend just its roofs.
+                for (int i = 0; i < 4; i++)
+                    Check((bool)Call(game, "SpawnHelper", full.transform.position, HelperRole.Builder), "add test builder");
+                Check(full.SetPlan(4, 4, true, new[]{4,4,4,4}), "multi-builder roof extension");
+                peakCrew = 0;
+                phase = 4;
+                return;
+            }
+            if (phase == 4)
+            {
+                peakCrew = Mathf.Max(peakCrew, full.WorkingCount);
+                if (full.Busy || full.NeedsBuilders || full.CrewCount != 0) return;
+                Check(peakCrew >= 4, "at least four builders hammered the same extension");
+                Check(full.GetComponentsInChildren<FortCannon>().Length == 4, "crew never duplicates roofs");
+                for (int i = 0; i < 4; i++) Check(full.CannonLevel(i) == 4, "crew completes each roof once");
                 Physics.SyncTransforms();
                 var player=game.Player;
                 var renderCamera=new GameObject("Verification camera").AddComponent<Camera>();

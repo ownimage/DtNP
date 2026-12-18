@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,6 +10,8 @@ public sealed class FortBaseSite : MonoBehaviour
     public bool PlannedHouse { get; private set; }
     public bool PlannedWorkshop { get; private set; }
     public bool HasHouse { get; private set; }
+    public Transform House { get; private set; }
+    public HelperRole OutputRole { get; set; } = HelperRole.WoodGatherer;
     public bool Heating { get; set; } = true;
     float warmTime, retrySpawn;
     public string HeatStatus => !Heating ? "Heating off" :
@@ -25,7 +26,7 @@ public sealed class FortBaseSite : MonoBehaviour
         warmTime = Mathf.Min(SantaResources.HeatSeconds, warmTime + Time.deltaTime);
         if (warmTime < SantaResources.HeatSeconds || Time.time < retrySpawn) return;
         retrySpawn = Time.time + 1;
-        if (!game.SpawnHelper(Lot(false) - LotDirection(false) * 3.6f)) return;
+        if (!game.SpawnHelper(Lot(false) - LotDirection(false) * 3.6f, OutputRole)) return;
         game.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.FuelCost);
         warmTime = 0;
     }
@@ -35,7 +36,15 @@ public sealed class FortBaseSite : MonoBehaviour
     const float IglooHeightScale=1.18f;
     public string siteName;
     public NorthPoleBaseKit kit;
-    public ElfBuilder Worker { get; private set; }
+    readonly List<ElfBuilder> crew = new();
+    readonly HashSet<ElfBuilder> sentToStation = new();
+    public int CrewCount => crew.Count;
+    public int WorkingCount { get; private set; }
+    public bool NeedsBuilders => automatic && (Busy || !PlanComplete());
+    ConstructionReveal reveal;
+    Action<GameObject> completeJob;
+    Vector3 station, target;
+    float workSeconds, requiredSeconds;
     public bool Busy { get; private set; }
     public bool HasWalls { get; private set; }
     public float Progress { get; private set; }
@@ -81,13 +90,24 @@ public sealed class FortBaseSite : MonoBehaviour
     {
         if (NorthPoleHome.IsPaused) return;
         if (HasHouse) HeatHouse();
-        if (!automatic || Busy) return;
-        if (Worker == null)
+        if (!automatic) return;
+        if (Busy)
         {
-            Worker = BaseBuildingGame.Instance.AssignHelper(this);
-            JobName = Worker == null ? "Waiting for a helper" : "Helper travelling to base";
+            AdvanceJob(Time.deltaTime);
+            return;
         }
-        if (Worker == null || !Worker.OnSite) return;
+        if (PlanComplete())
+        {
+            automatic = false;
+            while (crew.Count > 0) ReleaseWorker(crew[crew.Count - 1]);
+            JobName = "Build plan complete";
+            return;
+        }
+        if (!HasArrivedBuilder())
+        {
+            JobName = crew.Count == 0 ? "Waiting for a builder" : "Builders travelling to base";
+            return;
+        }
         if(IglooCount==0){BuildIgloo();return;}
         for(int i=0;i<Mathf.Min(IglooCount,PlannedCannons);i++)
             if(!HasCannon(i)){UpgradeCannon(i);return;}
@@ -99,16 +119,21 @@ public sealed class FortBaseSite : MonoBehaviour
         for (int level = 2; level <= FortCannon.MaxLevel; level++)
             for (int i = 0; i < PlannedCannons; i++)
                 if (plannedLevels[i] >= level && CannonLevel(i) < level) { UpgradeCannon(i); return; }
-        JobName="Build plan complete";
-        automatic = false;
-        Worker.Assign(null);
-        Worker = null;
+    }
+
+    bool PlanComplete()
+    {
+        if (IglooCount < PlannedIgloos || (PlannedWalls && !HasWalls) ||
+            (PlannedHouse && !HasHouse) || (PlannedWorkshop && !HasWorkshop)) return false;
+        for (int i = 0; i < PlannedCannons; i++)
+            if (CannonLevel(i) < plannedLevels[i]) return false;
+        return true;
     }
     Vector3 Slot(int index) => transform.position+Quaternion.Euler(0,index*90,0)*Vector3.forward*Radius;
     Quaternion SlotRotation(int index) => Quaternion.Euler(0,index*90+180,0);
     bool BuildIgloo()
     {
-        if((Worker == null || !Worker.OnSite)||Busy||IglooCount>=4)return false;
+        if(!HasArrivedBuilder()||Busy||IglooCount>=4)return false;
         int index=IglooCount;Vector3 location=Slot(index);
         BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
             ()=>CreateIgloo(index,HasWalls),8,model=>
@@ -119,7 +144,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool UpgradeCannon(int index)
     {
-        if ((Worker == null || !Worker.OnSite) || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
+        if (!HasArrivedBuilder() || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
             return false;
         var igloo = igloos[index];
         var gun = cannons[index];
@@ -155,7 +180,7 @@ public sealed class FortBaseSite : MonoBehaviour
             () => CreateInterior(workshop), workshop ? 12 : 8, model =>
             {
                 if (workshop) HasWorkshop = true;
-                else HasHouse = true;
+                else { HasHouse = true; House = model.transform; }
                 var player = BaseBuildingGame.Instance.Player;
                 var local = model.transform.InverseTransformPoint(player.transform.position);
                 if (Mathf.Abs(local.x) < (workshop ? 3.5f : 2.25f) + .8f && Mathf.Abs(local.z) < depth + .8f)
@@ -165,7 +190,7 @@ public sealed class FortBaseSite : MonoBehaviour
 
     bool BuildWalls()
     {
-        if((Worker == null || !Worker.OnSite)||Busy||IglooCount==0||HasWalls)return false;
+        if(!HasArrivedBuilder()||Busy||IglooCount==0||HasWalls)return false;
         BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(Radius-1.2f),transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {
@@ -216,30 +241,97 @@ public sealed class FortBaseSite : MonoBehaviour
             if(Mathf.Abs(Mathf.DeltaAngle(angle,slot*90))<IglooOpening){wall.SetActive(false);Destroy(wall);}
         }
     }
-    internal void RouteFailed()
+    internal void AddWorker(ElfBuilder helper)
     {
-        Worker = null;
-        JobName = "Waiting for a clear route";
+        if (helper.Site != null || helper.Role != HelperRole.Builder) return;
+        crew.Add(helper);
+        helper.Assign(this);
     }
-    void BeginJob(string label,Vector3 workPoint,Vector3 face,Func<GameObject> create,float duration,Action<GameObject> finish,bool wallRing=false)
+
+    internal void ReleaseWorker(ElfBuilder helper)
     {
-        Busy=true;Progress=0;JobName=label;
-        var model=create();model.name=label;var reveal=model.AddComponent<ConstructionReveal>();reveal.Begin(wallRing);
-        Worker.GoTo(transform.position+Vector3.up*.05f,face);StartCoroutine(Construct(reveal,duration,finish,workPoint,face));
+        if (!crew.Remove(helper)) return;
+        sentToStation.Remove(helper);
+        helper.Assign(null);
     }
-    IEnumerator Construct(ConstructionReveal reveal,float duration,Action<GameObject> finish,Vector3 workPoint,Vector3 face)
+
+    bool HasArrivedBuilder()
     {
-        // Construction time begins when the builder reaches the site, so the animation matches the work.
-        while(!Worker.Arrived)yield return null;
-        Worker.GoTo(workPoint+Vector3.up*.05f,face);
-        while(!Worker.Arrived)yield return null;
-        Worker.SetWorking(true);
-        float elapsed=0;
-        while(elapsed<duration)
+        foreach (var helper in crew) if (helper.OnSite) return true;
+        return false;
+    }
+
+    void BeginJob(string label, Vector3 workPoint, Vector3 face, Func<GameObject> create,
+        float duration, Action<GameObject> finish, bool wallRing = false)
+    {
+        Busy = true;
+        JobName = label;
+        station = workPoint;
+        target = face;
+        requiredSeconds = duration;
+        workSeconds = Progress = 0;
+        completeJob = finish;
+        var model = create();
+        model.name = label;
+        reveal = model.AddComponent<ConstructionReveal>();
+        reveal.Begin(wallRing);
+        sentToStation.Clear();
+        foreach (var helper in crew)
+            if (helper.OnSite) helper.GoTo(transform.position, face);
+    }
+
+    Vector3 WorkPosition(int index)
+    {
+        // Rows of three along the clear approach. Larger crews fan out
+        // in the open centre without extending the rows through the wall.
+        Vector3 radial = station - transform.position;
+        Vector3 forward = radial.normalized;
+        Vector3 side = Vector3.Cross(Vector3.up, forward);
+        int rows = Mathf.Max(1, Mathf.FloorToInt((radial.magnitude - 3.5f) / 1.2f) + 1);
+        if (index < rows * 3)
         {
-            elapsed+=Time.deltaTime;Progress=Mathf.Clamp01(elapsed/duration);reveal.Reveal(Progress);yield return null;
+            int column = index % 3;
+            float lateral = column == 0 ? 0 : column == 1 ? 1.1f : -1.1f;
+            return station - forward * (index / 3 * 1.2f) + side * lateral;
         }
-        reveal.Reveal(1);Worker.SetWorking(false);finish(reveal.gameObject);Busy=false;Progress=1;JobName="Construction complete";
+        int extra = index - rows * 3;
+        float radius = 2.55f * Mathf.Sqrt((extra + 1f) / (crew.Count - rows * 3));
+        return transform.position + Quaternion.Euler(0, extra * 137.508f, 0) * forward * radius;
+    }
+
+    void AdvanceJob(float dt)
+    {
+        WorkingCount = 0;
+        foreach (var helper in crew)
+        {
+            if (!helper.OnSite || !helper.Arrived) continue;
+            if (sentToStation.Add(helper))
+            {
+                helper.GoTo(WorkPosition(sentToStation.Count - 1), target);
+                continue;
+            }
+            if (!helper.Working) helper.SetWorking(true);
+            WorkingCount++;
+        }
+        if (WorkingCount == 0) return;
+
+        // One model, one progress value and one completion for the whole crew.
+        workSeconds += dt * WorkingCount;
+        Progress = Mathf.Clamp01(workSeconds / requiredSeconds);
+        reveal.Reveal(Progress);
+        if (Progress < 1) return;
+        completeJob(reveal.gameObject);
+        completeJob = null;
+        reveal = null;
+        Busy = false;
+        WorkingCount = 0;
+        JobName = "Construction complete";
+        for (int i = crew.Count - 1; i >= 0; i--)
+        {
+            var helper = crew[i];
+            helper.SetWorking(false);
+            if (helper.RequestedRole != HelperRole.Builder) ReleaseWorker(helper);
+        }
     }
     void MoveSantaClear(Vector3 center,float radius)
     {
@@ -258,6 +350,6 @@ public sealed class FortBaseSite : MonoBehaviour
         if(p.z<0||Vector3.Distance(Camera.main.transform.position,transform.position)>45)return;
         var style=new GUIStyle(GUI.skin.box){fontSize=14,alignment=TextAnchor.MiddleCenter};
         GUI.Box(new Rect(p.x-105,NorthPoleGui.Height-p.y,210,26),siteName+"  "+IglooCount+" / 4",style);
-        if(Busy)GUI.Box(new Rect(p.x-105,NorthPoleGui.Height-p.y+27,210,25),JobName+"  "+Mathf.RoundToInt(Progress*100)+"%");
+        if(Busy)GUI.Box(new Rect(p.x-155,NorthPoleGui.Height-p.y+27,310,25),$"{JobName}  {Mathf.RoundToInt(Progress*100)}%  |  Builders {WorkingCount}/{CrewCount}");
     }
 }

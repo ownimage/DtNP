@@ -254,7 +254,9 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
     }
 
     public bool CanRestart => building != null || tree != null || fort != null || stoneSpawn != null || christmas != null;
-    public string Status => christmas != null && christmas.Walking ? "Following Gingerbread_man" : stoneSpawn?.Status ?? fort?.Status;
+    public bool CanFreeze => christmas != null && christmas.IsPixie;
+    public bool Frozen { get => christmas != null && christmas.Frozen; set { if (christmas != null) christmas.Frozen = value; } }
+    public string Status => CanFreeze ? (Frozen ? "Pixie frozen" : "Pixie flying") : christmas != null && christmas.Walking ? "Following Gingerbread_man" : stoneSpawn?.Status ?? fort?.Status;
     public void DrawHealthBars() => fort?.DrawHealthBars(camera);
     public bool IsTreeShowreel => tree != null;
     public bool UsesDwarf => tree != null && tree.UsesDwarf;
