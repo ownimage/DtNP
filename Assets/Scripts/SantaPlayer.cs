@@ -97,8 +97,12 @@ public class SantaPlayer : MonoBehaviour
                 var before=transform.position;
                 if(baseNavigator.MoveTo(nextBase.Value,dt,6,.6f))
                 {
-                    building.CreateBase(nextBase.Value,4,4,true);
-                    nextBase=null;searchIndex=0;
+                    // Wait here while the shared helpers collect the house cost.
+                    if (building.Inventory.Wood >= SantaResources.HouseCost)
+                    {
+                        building.CreateBase(nextBase.Value,4,4,true);
+                        nextBase=null;searchIndex=0;
+                    }
                 }
                 else if(baseNavigator.Failed)
                 {

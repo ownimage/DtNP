@@ -4,7 +4,7 @@ using UnityEngine;
 // One worker uses a terrain-grounded A* route; colliders remain authoritative.
 public sealed class DarkElfNavigator
 {
-    const float Cell=1.5f;
+    readonly float Cell;
     readonly Transform actor;
     readonly CharacterController controller;
     readonly List<Vector3> route=new List<Vector3>();
@@ -20,7 +20,7 @@ public sealed class DarkElfNavigator
     public bool Failed { get; private set; }
     sealed class Node { public Vector2Int cell; public float g,f; }
     static readonly Vector2Int[] Offsets={new Vector2Int(1,0),new Vector2Int(-1,0),new Vector2Int(0,1),new Vector2Int(0,-1),new Vector2Int(1,1),new Vector2Int(1,-1),new Vector2Int(-1,1),new Vector2Int(-1,-1)};
-    public DarkElfNavigator(Transform root,CharacterController body){actor=root;controller=body;lastPosition=root.position;}
+    public DarkElfNavigator(Transform root,CharacterController body, float cellSize = 1.5f){actor=root;controller=body;lastPosition=root.position;Cell=cellSize;}
     // Only the tree currently being cut lets this worker step under its foliage.
     // The trunk, other trees and collisions for Santa/enemies remain solid.
     public void SetWorkTree(HarvestableTree tree)
@@ -40,8 +40,8 @@ public sealed class DarkElfNavigator
         foreach(var collider in workFoliage)if(collider!=null&&collider.enabled&&collider.bounds.Intersects(controller.bounds))return;
         if(workFoliage.Count>0)SetWorkTree(null);
     }
-    static Vector2Int Grid(Vector3 point)=>new Vector2Int(Mathf.RoundToInt(point.x/Cell),Mathf.RoundToInt(point.z/Cell));
-    static Vector3 World(Vector2Int point)=>SnowmanEnemyGame.Ground(new Vector3(point.x*Cell,0,point.y*Cell));
+    Vector2Int Grid(Vector3 point)=>new Vector2Int(Mathf.RoundToInt(point.x/Cell),Mathf.RoundToInt(point.z/Cell));
+    Vector3 World(Vector2Int point)=>SnowmanEnemyGame.Ground(new Vector3(point.x*Cell,0,point.y*Cell));
     public bool Clear(Vector3 point)
     {
         // Match the real scaled actor, including the enlarged Dark Elf presentation.
@@ -71,6 +71,13 @@ public sealed class DarkElfNavigator
         while(i*2+1<heap.Count){int child=i*2+1;if(child+1<heap.Count&&heap[child+1].f<heap[child].f)child++;if(heap[child].f>=tail.f)break;heap[i]=heap[child];i=child;}
         if(heap.Count>0)heap[i]=tail;return top;
     }
+    float Estimate(Vector2Int point, Vector2Int end)
+    {
+        if (Cell >= 1.5f) return Vector2Int.Distance(point, end);
+        // Exact open-grid distance keeps long helper trips on the finer grid affordable.
+        int x = Mathf.Abs(end.x - point.x), z = Mathf.Abs(end.y - point.y);
+        return Mathf.Max(x, z) + .414214f * Mathf.Min(x, z);
+    }
     bool Plan(Vector3 goal)
     {
         route.Clear();cursor=0;blocked.Clear();heap.Clear();Physics.SyncTransforms();
@@ -83,7 +90,7 @@ public sealed class DarkElfNavigator
             if(!found)return false;
         }
         var costs=new Dictionary<Vector2Int,float>{{start,0}};var previous=new Dictionary<Vector2Int,Vector2Int>();
-        Push(new Node{cell=start,g=0,f=Vector2Int.Distance(start,end)});
+        Push(new Node{cell=start,g=0,f=Estimate(start,end)});
         for(int expanded=0;heap.Count>0&&expanded<12000;expanded++)
         {
             var node=Pop();if(costs[node.cell]<node.g)continue;
@@ -99,7 +106,7 @@ public sealed class DarkElfNavigator
                 if(offset.x!=0&&offset.y!=0&&(Blocked(node.cell+new Vector2Int(offset.x,0))||Blocked(node.cell+new Vector2Int(0,offset.y))))continue;
                 float cost=node.g+(offset.x!=0&&offset.y!=0?1.414214f:1);
                 if(costs.TryGetValue(next,out float old)&&old<=cost)continue;
-                costs[next]=cost;previous[next]=node.cell;Push(new Node{cell=next,g=cost,f=cost+Vector2Int.Distance(next,end)});
+                costs[next]=cost;previous[next]=node.cell;Push(new Node{cell=next,g=cost,f=cost+Estimate(next,end)});
             }
         }
         return false;

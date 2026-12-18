@@ -2,9 +2,12 @@ using UnityEngine;
 
 public enum NorthPoleCurrency { Wood, Stone, Coal }
 
-// Session inventory: wood is currently the only resource the world can award.
+// Shared by Santa and all his helpers for this level.
 public sealed class SantaResources : MonoBehaviour
 {
+    public const int HouseCost = 20;
+    public const int FuelCost = 10;
+    public const float HeatSeconds = 30;
     readonly int[] balances=new int[3];
     public int Wood => balances[0];
     public int Stone => balances[1];
@@ -28,7 +31,14 @@ public sealed class SantaResources : MonoBehaviour
         var dwarf = NorthPoleHome.PlayingEvilDwarf ? DarkElfIndustry.Instance : null;
         GUI.Box(Panel,dwarf != null ? "EVIL DWARF'S RESOURCES" : "SANTA'S RESOURCES");
         GUI.Label(new Rect(Panel.x+12,Panel.y+25,105,22),"Wood  "+(dwarf != null ? dwarf.Wood : Wood));
-        GUI.Label(new Rect(Panel.x+120,Panel.y+25,100,22),"Stone  "+(dwarf != null ? dwarf.Stone : Stone));
-        GUI.Label(new Rect(Panel.x+228,Panel.y+25,100,22),"Coal  "+(dwarf != null ? dwarf.Coal : Coal));
+        if (dwarf != null)
+        {
+            GUI.Label(new Rect(Panel.x+120,Panel.y+25,100,22),"Stone  "+dwarf.Stone);
+            GUI.Label(new Rect(Panel.x+228,Panel.y+25,100,22),"Coal  "+dwarf.Coal);
+        }
+        else if (BaseBuildingGame.Instance is BaseBuildingGame game)
+        {
+            GUI.Label(new Rect(Panel.x+110,Panel.y+25,220,22),$"Helpers  {game.HelperCount}     Building  {game.BuilderCount}");
+        }
     }
 }

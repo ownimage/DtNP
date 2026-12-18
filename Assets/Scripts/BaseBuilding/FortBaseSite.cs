@@ -11,6 +11,25 @@ public sealed class FortBaseSite : MonoBehaviour
     public bool PlannedHouse { get; private set; }
     public bool PlannedWorkshop { get; private set; }
     public bool HasHouse { get; private set; }
+    public bool Heating { get; set; } = true;
+    float warmTime, retrySpawn;
+    public string HeatStatus => !Heating ? "Heating off" :
+        BaseBuildingGame.Instance.Inventory.Wood < SantaResources.FuelCost ? "Cold - waiting for wood" :
+        warmTime >= SantaResources.HeatSeconds ? "Waiting for a clear doorway" :
+        $"Next helper in {Mathf.CeilToInt(SantaResources.HeatSeconds - warmTime)} seconds";
+
+    void HeatHouse()
+    {
+        var game = BaseBuildingGame.Instance;
+        if (!Heating || game.Inventory.Wood < SantaResources.FuelCost) return;
+        warmTime = Mathf.Min(SantaResources.HeatSeconds, warmTime + Time.deltaTime);
+        if (warmTime < SantaResources.HeatSeconds || Time.time < retrySpawn) return;
+        retrySpawn = Time.time + 1;
+        if (!game.SpawnHelper(Lot(false) - LotDirection(false) * 3.6f)) return;
+        game.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.FuelCost);
+        warmTime = 0;
+    }
+
     public bool HasWorkshop { get; private set; }
     // Clearance for the current 2.55m Santa capsule and accepted terrain variation.
     const float IglooHeightScale=1.18f;
@@ -49,6 +68,8 @@ public sealed class FortBaseSite : MonoBehaviour
     public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null, bool house = false, bool workshop = false)
     {
         if (!ValidPlan(iglooTarget, cannonTarget, levels)) return false;
+        if (house && !PlannedHouse &&
+            !BaseBuildingGame.Instance.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.HouseCost)) return false;
         for (int i = 0; i < cannonTarget; i++)
             plannedLevels[i] = Mathf.Max(plannedLevels[i], levels == null ? 1 : levels[i]);
         PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
@@ -58,7 +79,15 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     void Update()
     {
-        if(NorthPoleHome.IsPaused||!automatic||Busy)return;
+        if (NorthPoleHome.IsPaused) return;
+        if (HasHouse) HeatHouse();
+        if (!automatic || Busy) return;
+        if (Worker == null)
+        {
+            Worker = BaseBuildingGame.Instance.AssignHelper(this);
+            JobName = Worker == null ? "Waiting for a helper" : "Helper travelling to base";
+        }
+        if (Worker == null || !Worker.OnSite) return;
         if(IglooCount==0){BuildIgloo();return;}
         for(int i=0;i<Mathf.Min(IglooCount,PlannedCannons);i++)
             if(!HasCannon(i)){UpgradeCannon(i);return;}
@@ -71,12 +100,15 @@ public sealed class FortBaseSite : MonoBehaviour
             for (int i = 0; i < PlannedCannons; i++)
                 if (plannedLevels[i] >= level && CannonLevel(i) < level) { UpgradeCannon(i); return; }
         JobName="Build plan complete";
+        automatic = false;
+        Worker.Assign(null);
+        Worker = null;
     }
     Vector3 Slot(int index) => transform.position+Quaternion.Euler(0,index*90,0)*Vector3.forward*Radius;
     Quaternion SlotRotation(int index) => Quaternion.Euler(0,index*90+180,0);
-    public bool BuildIgloo()
+    bool BuildIgloo()
     {
-        if((!automatic&&!CanInteract)||Busy||IglooCount>=4)return false;
+        if((Worker == null || !Worker.OnSite)||Busy||IglooCount>=4)return false;
         int index=IglooCount;Vector3 location=Slot(index);
         BeginJob("Building igloo "+(index+1),location+(transform.position-location).normalized*3.8f,location,
             ()=>CreateIgloo(index,HasWalls),8,model=>
@@ -87,7 +119,7 @@ public sealed class FortBaseSite : MonoBehaviour
     }
     public bool UpgradeCannon(int index)
     {
-        if ((!automatic && !CanInteract) || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
+        if ((Worker == null || !Worker.OnSite) || Busy || index < 0 || index >= IglooCount || CannonLevel(index) >= FortCannon.MaxLevel)
             return false;
         var igloo = igloos[index];
         var gun = cannons[index];
@@ -131,9 +163,9 @@ public sealed class FortBaseSite : MonoBehaviour
             }, true);
     }
 
-    public bool BuildWalls()
+    bool BuildWalls()
     {
-        if((!automatic&&!CanInteract)||Busy||IglooCount==0||HasWalls)return false;
+        if((Worker == null || !Worker.OnSite)||Busy||IglooCount==0||HasWalls)return false;
         BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(Radius-1.2f),transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {
@@ -184,17 +216,14 @@ public sealed class FortBaseSite : MonoBehaviour
             if(Mathf.Abs(Mathf.DeltaAngle(angle,slot*90))<IglooOpening){wall.SetActive(false);Destroy(wall);}
         }
     }
-    void EnsureWorker()
+    internal void RouteFailed()
     {
-        if(Worker!=null)return;
-        var builder=Instantiate(kit.elf,transform.position+new Vector3(1.5f,.1f,0),Quaternion.identity,transform);
-        builder.name=siteName+" — Gingerbread builder";Worker=builder.GetComponent<ElfBuilder>();
-        // Allied units must not block a construction route when Santa stands on the site marker.
-        Physics.IgnoreCollision(builder.GetComponent<CharacterController>(),BaseBuildingGame.Instance.Player.GetComponent<CharacterController>(),true);
+        Worker = null;
+        JobName = "Waiting for a clear route";
     }
     void BeginJob(string label,Vector3 workPoint,Vector3 face,Func<GameObject> create,float duration,Action<GameObject> finish,bool wallRing=false)
     {
-        Busy=true;Progress=0;JobName=label;EnsureWorker();
+        Busy=true;Progress=0;JobName=label;
         var model=create();model.name=label;var reveal=model.AddComponent<ConstructionReveal>();reveal.Begin(wallRing);
         Worker.GoTo(transform.position+Vector3.up*.05f,face);StartCoroutine(Construct(reveal,duration,finish,workPoint,face));
     }

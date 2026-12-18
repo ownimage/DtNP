@@ -10,6 +10,59 @@ public sealed class BaseBuildingGame : MonoBehaviour
     public FortBaseSite[] Sites { get; private set; }
     public FortBaseSite Selected { get; private set; }
     NorthPoleBaseKit kit;
+    public SantaResources Inventory { get; private set; }
+    readonly System.Collections.Generic.List<ElfBuilder> helpers = new();
+    public int HelperCount => helpers.Count;
+    public int BuilderCount => helpers.Count(h => h.Site != null);
+
+    void Start()
+    {
+        Inventory = Player.GetComponent<SantaResources>();
+        SpawnHelper(Player.transform.position);
+    }
+
+    internal bool SpawnHelper(Vector3 origin)
+    {
+        var body = kit.elf.GetComponent<CharacterController>();
+        float scale = kit.elf.transform.localScale.y;
+        float radius = body.radius * scale + .06f;
+        float height = body.height * scale;
+        for (int i = -1; i < 24; i++)
+        {
+            Vector3 offset = i < 0 ? Vector3.zero : Quaternion.Euler(0, i * 45, 0) * Vector3.right * (1.2f + i / 8);
+            Vector3 point = SnowmanEnemyGame.Ground(origin + offset) + Vector3.up * .1f;
+            if (Physics.CheckCapsule(point + Vector3.up * radius, point + Vector3.up * (height - radius),
+                radius, ~0, QueryTriggerInteraction.Ignore)) continue;
+            var model = Instantiate(kit.elf, point, Quaternion.identity, transform);
+            model.name = "Gingerbread helper " + (helpers.Count + 1);
+            var capsule = model.GetComponent<CharacterController>();
+            Physics.IgnoreCollision(capsule, Player.GetComponent<CharacterController>());
+            foreach (var other in helpers) Physics.IgnoreCollision(capsule, other.GetComponent<CharacterController>());
+            helpers.Add(model.GetComponent<ElfBuilder>());
+            return true;
+        }
+        return false;
+    }
+
+    internal ElfBuilder AssignHelper(FortBaseSite site)
+    {
+        ElfBuilder closest = null;
+        float best = float.PositiveInfinity;
+        foreach (var helper in helpers)
+        {
+            if (helper.Site != null || !helper.CanVisit(site)) continue;
+            float distance = (helper.transform.position - site.transform.position).sqrMagnitude;
+            if (distance < best) { closest = helper; best = distance; }
+        }
+        if (closest != null) closest.Assign(site);
+        return closest;
+    }
+
+    internal bool Claimed(HarvestableTree tree)
+    {
+        foreach (var helper in helpers) if (helper.Tree == tree) return true;
+        return false;
+    }
     Vector3? candidate;
     int plannedIgloos=1, plannedCannons;
     bool plannedWalls=true, plannedHouse=true, plannedWorkshop=true;
@@ -51,8 +104,10 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void OnDestroy(){if(previewMaterial!=null)Destroy(previewMaterial);if(Instance==this)Instance=null;}
     void Update()
     {
-        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
-        float height = Selected == null && !candidate.HasValue ? 208 : 382 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
+        if (NorthPoleHome.IsPaused) return;
+        if (helpers.Count == 0) SpawnHelper(Player.transform.position);
+        if (NorthPoleHome.PlayingEvilDwarf) return;
+        float height = Selected == null && !candidate.HasValue ? 222 : 448 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
         panel = new Rect(16, NorthPoleGui.Height - height - 16, 390, height);
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))ClearCandidate();
@@ -129,7 +184,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
             {reason="Trees need to be outside the base footprint.";return false;}
         foreach(var obstacle in Physics.OverlapCapsule(center+Vector3.up*.4f,center+Vector3.up*5,r,~0,QueryTriggerInteraction.Ignore))
         {
-            if(IsGround(obstacle)||obstacle.transform.IsChildOf(Player.transform))continue;
+            if(IsGround(obstacle)||obstacle.transform.IsChildOf(Player.transform)||(obstacle is CharacterController && obstacle.TryGetComponent<ElfBuilder>(out _)))continue;
             // Capsule end caps are deliberately conservative around tall scenery.
             reason="The footprint overlaps "+obstacle.name+". Choose clear ground.";return false;
         }
@@ -140,8 +195,13 @@ public sealed class BaseBuildingGame : MonoBehaviour
         if(!FortBaseSite.ValidPlan(igloos,cannons,levels)||!CanPlaceBase(point,out var center,out placementMessage))return null;
         var root=new GameObject("Santa base "+(Sites.Length+1));root.transform.SetParent(transform);root.transform.position=center;
         var site=root.AddComponent<FortBaseSite>();site.siteName=root.name;site.kit=kit;
+        if (!site.SetPlan(igloos,cannons,walls,levels,house,workshop))
+        {
+            Destroy(root);
+            return null;
+        }
         Sites=Sites.Concat(new[]{site}).ToArray();MakeMarker(root.transform,kit);
-        site.SetPlan(igloos,cannons,walls,levels,house,workshop);Select(site);return site;
+        Select(site);return site;
     }
     void ClearCandidate(){candidate=null;if(preview!=null)preview.gameObject.SetActive(false);}
     public void Select(FortBaseSite site)
@@ -232,7 +292,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
         {
             GUILayout.Label("Click empty snow to plan a base wherever the full footprint fits. Click an existing base to select it, or press F for the nearest base.",copy);
             GUILayout.Space(10);
-            GUILayout.Label("Choose walls, 1-4 igloos, cannon levels, a Gingerbread House and Santa's Workshop. Construction is free.",copy);
+            GUILayout.Label($"Idle helpers gather wood. Hold R near a tree to help. A Gingerbread House costs {SantaResources.HouseCost} wood and uses {SantaResources.FuelCost} wood per new helper.",copy);
         }
         else
         {
@@ -240,12 +300,17 @@ public sealed class BaseBuildingGame : MonoBehaviour
             GUILayout.Label(site!=null?site.siteName+"  /  "+site.IglooCount+" igloos  /  "+site.CannonCount+" cannons":"NEW BASE",copy);
             plannedWalls=GUILayout.Toggle(plannedWalls,"Circular fort walls");
             if(site!=null&&site.PlannedWalls)plannedWalls=true;
-            plannedHouse = GUILayout.Toggle(plannedHouse, site != null && site.HasHouse ? "Gingerbread House (built)" : "Gingerbread House");
+            plannedHouse = GUILayout.Toggle(plannedHouse, site != null && site.HasHouse ? "Gingerbread House (built)" : site != null && site.PlannedHouse ? "Gingerbread House (paid)" : $"Gingerbread House ({SantaResources.HouseCost} wood)");
             plannedWorkshop = GUILayout.Toggle(plannedWorkshop, site != null && site.HasWorkshop ? "Santa's Workshop (built)" : "Santa's Workshop");
             if (site != null)
             {
                 plannedHouse |= site.PlannedHouse;
                 plannedWorkshop |= site.PlannedWorkshop;
+            }
+            if (site != null && site.HasHouse)
+            {
+                site.Heating = GUILayout.Toggle(site.Heating, $"Heat house ({SantaResources.FuelCost} wood per helper)");
+                GUILayout.Label(site.HeatStatus, copy);
             }
             GUILayout.Label("Igloos: "+plannedIgloos,copy);
             plannedIgloos=GUILayout.SelectionGrid(plannedIgloos-1,new[]{"1","2","3","4"},4)+1;
@@ -262,6 +327,11 @@ public sealed class BaseBuildingGame : MonoBehaviour
                 if(previewMaterial!=null)previewMaterial.color=valid?Color.green:Color.red;
             }
             GUILayout.Label(site!=null?site.JobName:placementMessage,copy);
+            if (plannedHouse && (site == null || !site.PlannedHouse) && Inventory.Wood < SantaResources.HouseCost)
+            {
+                GUILayout.Label($"Need {SantaResources.HouseCost - Inventory.Wood} more wood or untick the house.", copy);
+                valid = false;
+            }
             GUI.enabled=valid;
             if(GUILayout.Button(site==null?"Create base and build plan":"Extend automatic build plan",GUILayout.Height(30)))
             {

@@ -162,7 +162,9 @@ public static class FreeBaseChecks
             if(phase==0)
             {
                 Check(game.Sites.Length==0,"no predefined bases");
+                Check(game.HelperCount == 1 && game.Inventory.Wood == 0, "one initial helper, empty wood store");
                 CheckBaseShowreel(game);
+                Check(game.HelperCount == 1 && game.Inventory.Wood == 0, "preview isolated from live economy");
                 var home=Object.FindAnyObjectByType<NorthPoleHome>();typeof(NorthPoleHome).GetMethod("Resume",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(home,null);
                 CheckVolley();
                 Check(!Clear(game,new Vector3(219,0,0)),"edge rejected");
@@ -192,19 +194,28 @@ public static class FreeBaseChecks
                 InputSystem.QueueStateEvent(mouse,new MouseState{position=cursor});InputSystem.Update();rts.enabled=true;
                 var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);cube.transform.position=first+Vector3.up;Physics.SyncTransforms();
                 Check(!Clear(game,first),"solid obstruction rejected");Object.DestroyImmediate(cube);Physics.SyncTransforms();
+                Check(game.CreateBase(first,4,4,true)==null && game.Sites.Length==0, "cannot order unpaid house");
+                game.Inventory.AddWood(20);
                 full=game.CreateBase(first,4,4,true);Check(full!=null,"clear distant ground accepts four-igloo four-cannon wall plan");
+                Check(game.Inventory.Wood==0 && game.HelperCount==1, "exact house payment, no free worker");
+                Check(full.SetPlan(4,4,true,house:true) && game.Inventory.Wood==0, "repeat plan costs nothing");
+                game.Inventory.AddWood(10);
                 Check(game.CreateBase(first+Vector3.right*10,1,0,false)==null,"overlapping base rejected");
                 Check(game.CreateBase(first,1,2,false)==null,"too many cannons rejected");
                 second=Find(game);open=game.CreateBase(second,3,1,false,house:false,workshop:false);Check(open!=null,"second independent unwalled plan accepted");
+                Check(!open.SetPlan(4,2,true,house:true) && !open.PlannedHouse && open.PlannedIgloos==3 && game.Inventory.Wood==10, "unaffordable extension atomic");
+                Check(game.HelperCount==1, "second base does not mint a worker");
                 Check(Vector3.Distance(game.Player.transform.position,first)>10,"remote automatic plan");
                 Time.timeScale=20;phase=1;return;
             }
             if(phase==1)
             {
                 if(full.Busy||open.Busy||full.IglooCount<4||full.CannonCount<4||!full.HasHouse||!full.HasWorkshop||!full.HasWalls||open.IglooCount<3||open.CannonCount<1)return;
+                if (game.HelperCount < 2 || game.Inventory.Wood < 20) return;
                 Check(!open.PlannedHouse && !open.PlannedWorkshop && !open.HasHouse && !open.HasWorkshop,"both lots optional");
                 Check(!open.HasWalls,"three igloos built without walls prerequisite");
-                Check(full.Worker!=open.Worker&&full.Worker!=null&&open.Worker!=null,"independent workers complete plans");
+                full.Heating = false;
+                Check(game.BuilderCount <= game.HelperCount, "warm house produces a helper and idle helpers harvest");
                 Check(full.GetComponentsInChildren<FortCannon>().Length==4,"no duplicate cannons");
                 Check(game.TryRespawnPoint(out var respawn)&&game.Player.TryGroundPosition(respawn,out _),"dynamic bases supply clear respawn courtyard");
                 Check(full.CannonLevel(3)==1,"ordinary plan defaults to L1");
@@ -213,7 +224,9 @@ public static class FreeBaseChecks
                 Check(full.SetPlan(4,4,true,levels),"independent planned levels");
                 levels[3]=1;
                 Check(full.SetPlan(4,4,true,levels)&&full.PlannedLevel(3)==4,"no plan aliasing or downgrades");
+                int balance = game.Inventory.Wood;
                 Check(open.SetPlan(4,2,true,house:true,workshop:true),"existing base accepts extension and late walls");
+                Check(game.Inventory.Wood==balance-20,"extension paid once");
                 Check(!open.SetPlan(5,2,true)&&!open.SetPlan(4,5,true),"invalid extension rejected");
                 phase=2;return;
             }

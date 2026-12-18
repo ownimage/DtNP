@@ -20,7 +20,7 @@ public static class NorthPoleCombat {
  DarkElfIndustry.Begin(encounter);
  NorthPoleHome.Install(santa);
  new GameObject("Carrot snowman portals").AddComponent<TopHatSnowmanSpawns>().Initialize(encounter);
- Debug.Log("Combat ready: Santa and the Dark Elf; top hat factory snowmen require coal; carrot portals spawn independently.");
+ Debug.Log("Combat ready: Santa, one starting helper and the Dark Elf; top hat factory snowmen require coal; carrot portals spawn independently.");
  }
 }
 

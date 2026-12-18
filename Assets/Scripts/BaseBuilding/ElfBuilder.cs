@@ -17,15 +17,23 @@ public sealed class ElfBuilder : MonoBehaviour
     (Transform shoulder, Transform hand, Transform arm, Transform wrist) left, right;
     Vector3 destination, facing;
     bool hasDestination;
-    float verticalVelocity;
+    DarkElfNavigator navigator;
+    public FortBaseSite Site { get; private set; }
+    public bool OnSite { get; private set; }
+    public HarvestableTree Tree { get; private set; }
+    readonly HashSet<HarvestableTree> rejected = new();
+    FortBaseSite blockedSite;
+    Vector3 approach, lastPosition;
+    float chopTime, retryTree, retrySite, stalled;
     public bool Working { get; private set; }
     public bool Arrived => !hasDestination;
-    public string Activity => Working ? "Hammering ice blocks" : hasDestination ? "Walking to construction" : "Ready for work";
+    public string Activity => Tree != null ? "Gathering wood" : Working ? "Hammering ice blocks" : hasDestination ? "Walking to construction" : "Ready for work";
 
     void Awake()
     {
         controller=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();
         if(hammer!=null)hammer.SetActive(false);
+        navigator = new DarkElfNavigator(transform, controller, .75f);
         FitGingerbread();
     }
 
@@ -106,31 +114,145 @@ public sealed class ElfBuilder : MonoBehaviour
         Working=value;if(animator!=null)animator.SetBool("Working",value);
         if(hammer!=null)hammer.SetActive(value);
     }
+    internal bool CanVisit(FortBaseSite site) => site != blockedSite || Time.time >= retrySite;
+
+    internal void Assign(FortBaseSite site)
+    {
+        Site = site;
+        OnSite = hasDestination = false;
+        Tree = null;
+        stalled = chopTime = 0;
+        lastPosition = transform.position;
+        rejected.Clear();
+        SetWorking(false);
+        navigator.Stand(0);
+    }
+
+    bool Travel(Vector3 point, float dt)
+    {
+        if (navigator.MoveTo(point, dt, 2.8f, .25f))
+        {
+            stalled = 0;
+            return true;
+        }
+        if ((transform.position - lastPosition).sqrMagnitude > .16f)
+        {
+            lastPosition = transform.position;
+            stalled = 0;
+        }
+        stalled += dt;
+        if (!navigator.Failed && stalled < 3) return false;
+        if (Site != null)
+        {
+            blockedSite = Site;
+            retrySite = Time.time + 5;
+            Site.RouteFailed();
+            Assign(null);
+        }
+        else DropTree(true);
+        return false;
+    }
+
+    void DropTree(bool failed)
+    {
+        if (failed && Tree != null) rejected.Add(Tree);
+        else rejected.Clear();
+        Tree = null;
+        chopTime = stalled = 0;
+        SetWorking(false);
+        retryTree = Time.time + .25f;
+    }
+
+    void FindTree()
+    {
+        float best = float.PositiveInfinity;
+        var game = BaseBuildingGame.Instance;
+        foreach (var tree in HarvestableTree.Trees)
+        {
+            if (tree == null || !tree.CanHarvest || rejected.Contains(tree)) continue;
+            float d = (tree.transform.position - transform.position).sqrMagnitude;
+            if (d >= best || game.Claimed(tree)) continue;
+            best = d;
+            Tree = tree;
+        }
+        if (Tree == null)
+        {
+            rejected.Clear();
+            retryTree = Time.time + 2;
+            return;
+        }
+        Vector3 trunk = Tree.transform.position;
+        Vector3 radial = Vector3.ProjectOnPlane(transform.position - trunk, Vector3.up).normalized;
+        if (radial.sqrMagnitude < .01f) radial = Vector3.forward;
+        var extents = Tree.GroundReservation.extents;
+        float distance = Mathf.Clamp(Mathf.Max(extents.x, extents.z) + .5f, 1.4f, 3.8f);
+        for (int i = 0; i < 12; i++)
+        {
+            Vector3 point = SnowmanEnemyGame.Ground(trunk + Quaternion.Euler(0, i * 30, 0) * radial * distance);
+            if (!navigator.Clear(point)) continue;
+            approach = point;
+            return;
+        }
+        DropTree(true);
+    }
+
+    void GatherWood(float dt)
+    {
+        if (Tree != null && !Tree.CanHarvest) DropTree(false);
+        if (Tree == null && Time.time >= retryTree) FindTree();
+        if (Tree == null) { navigator.Stand(dt); return; }
+        if (Working) navigator.Stand(dt);
+        else if (!Travel(approach, dt)) return;
+        Vector3 delta = Tree.transform.position - transform.position;
+        if (delta.magnitude > SantaHarvesting.Reach ||
+            (Physics.Raycast(transform.position + Vector3.up, delta.normalized, out var hit,
+                delta.magnitude, ~(1 << 2), QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(Tree.transform)))
+        {
+            DropTree(true);
+            return;
+        }
+        transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(delta, Vector3.up));
+        if (!controller.isGrounded) return;
+        if (!Working) SetWorking(true);
+        chopTime += dt;
+        if (chopTime < SantaHarvesting.ChopSeconds) return;
+        Tree.Fell(BaseBuildingGame.Instance.Inventory, transform.position);
+        DropTree(false);
+    }
+
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
+        float dt = Time.deltaTime;
         Vector3 start = transform.position;
-        Vector3 delta=Vector3.ProjectOnPlane(destination-transform.position,Vector3.up);
-        float speed=0;
-        if(hasDestination)
+        if (Site == null) GatherWood(dt);
+        else if (!OnSite) OnSite = Travel(Site.transform.position, dt);
+        else if (hasDestination)
         {
-            if(delta.magnitude<.16f)hasDestination=false;
+            // The builder uses the open courtyard between work stations.
+            Vector3 delta = Vector3.ProjectOnPlane(destination - transform.position, Vector3.up);
+            if (delta.magnitude < .16f)
+            {
+                hasDestination = false;
+                navigator.Stand(dt);
+            }
             else
             {
-                speed=2.8f;transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(delta),450*Time.deltaTime);
-                controller.Move(delta.normalized*Mathf.Min(speed*Time.deltaTime,delta.magnitude));
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(delta), 450 * dt);
+                controller.Move(Vector3.ClampMagnitude(delta, 2.8f * dt));
+                navigator.Stand(dt);
             }
         }
-        if(!hasDestination)
+        else
         {
-            Vector3 look=Vector3.ProjectOnPlane(facing-transform.position,Vector3.up);
-            if(look.sqrMagnitude>.01f)transform.rotation=Quaternion.RotateTowards(transform.rotation,Quaternion.LookRotation(look),450*Time.deltaTime);
+            navigator.Stand(dt);
+            Vector3 look = Vector3.ProjectOnPlane(facing - transform.position, Vector3.up);
+            if (look.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(look), 450 * dt);
         }
-        if(controller.isGrounded&&verticalVelocity<0)verticalVelocity=-2;
-        verticalVelocity+=Physics.gravity.y*Time.deltaTime;controller.Move(Vector3.up*verticalVelocity*Time.deltaTime);
         float distance = Vector3.ProjectOnPlane(transform.position - start, Vector3.up).magnitude;
+        bool moving = distance > .1f * dt;
         walkPhase = Mathf.Repeat(walkPhase + distance / MetresPerCycle, 1);
-        walkWeight = Mathf.MoveTowards(walkWeight, speed > 0 && distance > .00001f ? 1 : 0, Time.deltaTime / .12f);
-        animator.SetFloat("Speed",speed>.1f?1:0,.12f,Time.deltaTime);
+        walkWeight = Mathf.MoveTowards(walkWeight, moving ? 1 : 0, dt / .12f);
+        animator.SetFloat("Speed", moving ? 1 : 0, .12f, dt);
     }
 }
