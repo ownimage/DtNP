@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Imported models have no live gameplay role. Only the open viewer advances them.
+// The open viewer advances its own isolated copy of each model.
 internal sealed class NorthPoleChristmasShowreel
 {
     readonly GameObject model;

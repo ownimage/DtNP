@@ -150,39 +150,28 @@ public sealed class FortBaseSite : MonoBehaviour
     void EnsureWorker()
     {
         if(Worker!=null)return;
-        var elf=Instantiate(kit.elf,transform.position+new Vector3(1.5f,.1f,0),Quaternion.identity,transform);
-        elf.name=siteName+" — Elf builder";Worker=elf.GetComponent<ElfBuilder>();
+        var builder=Instantiate(kit.elf,transform.position+new Vector3(1.5f,.1f,0),Quaternion.identity,transform);
+        builder.name=siteName+" — Gingerbread builder";Worker=builder.GetComponent<ElfBuilder>();
         // Allied units must not block a construction route when Santa stands on the site marker.
-        Physics.IgnoreCollision(elf.GetComponent<CharacterController>(),BaseBuildingGame.Instance.Player.GetComponent<CharacterController>(),true);
+        Physics.IgnoreCollision(builder.GetComponent<CharacterController>(),BaseBuildingGame.Instance.Player.GetComponent<CharacterController>(),true);
     }
-    void BeginJob(string label,Vector3 workPoint,Vector3 face,Func<GameObject> create,float duration,Action<GameObject> finish,bool walkPerimeter=false)
+    void BeginJob(string label,Vector3 workPoint,Vector3 face,Func<GameObject> create,float duration,Action<GameObject> finish,bool wallRing=false)
     {
         Busy=true;Progress=0;JobName=label;EnsureWorker();
-        var model=create();model.name=label;var reveal=model.AddComponent<ConstructionReveal>();reveal.Begin();
-        Worker.GoTo(transform.position+Vector3.up*.05f,face);StartCoroutine(Construct(reveal,duration,finish,workPoint,face,walkPerimeter));
+        var model=create();model.name=label;var reveal=model.AddComponent<ConstructionReveal>();reveal.Begin(wallRing);
+        Worker.GoTo(transform.position+Vector3.up*.05f,face);StartCoroutine(Construct(reveal,duration,finish,workPoint,face));
     }
-    IEnumerator Construct(ConstructionReveal reveal,float duration,Action<GameObject> finish,Vector3 workPoint,Vector3 face,bool walkPerimeter)
+    IEnumerator Construct(ConstructionReveal reveal,float duration,Action<GameObject> finish,Vector3 workPoint,Vector3 face)
     {
-        // Construction time begins when the elf reaches the site, so the animation matches the work.
+        // Construction time begins when the builder reaches the site, so the animation matches the work.
         while(!Worker.Arrived)yield return null;
         Worker.GoTo(workPoint+Vector3.up*.05f,face);
         while(!Worker.Arrived)yield return null;
         Worker.SetWorking(true);
-        float elapsed=0;int section=0;
+        float elapsed=0;
         while(elapsed<duration)
         {
             elapsed+=Time.deltaTime;Progress=Mathf.Clamp01(elapsed/duration);reveal.Reveal(Progress);yield return null;
-            if(walkPerimeter&&section<3&&Progress>=(section+1)*.25f)
-            {
-                // Return through the courtyard so later walls never route through completed igloos.
-                Worker.GoTo(transform.position+Vector3.up*.05f,transform.position);
-                while(!Worker.Arrived)yield return null;
-                section++;float angle=new[]{45f,135f,225f,315f}[section];
-                Vector3 radial=Quaternion.Euler(0,angle,0)*Vector3.forward;
-                Worker.GoTo(transform.position+radial*4.4f+Vector3.up*.05f,transform.position+radial*Radius);
-                while(!Worker.Arrived)yield return null;
-                Worker.SetWorking(true);
-            }
         }
         reveal.Reveal(1);Worker.SetWorking(false);finish(reveal.gameObject);Busy=false;Progress=1;JobName="Construction complete";
     }

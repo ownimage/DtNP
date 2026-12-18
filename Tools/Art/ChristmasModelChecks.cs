@@ -73,6 +73,9 @@ public static class ChristmasModelChecks
                     Check(Prop<bool>(reel, "Walking"), "walk clip is linked");
                     Call(viewer, "Restart");
                     var skin = model.GetComponentInChildren<SkinnedMeshRenderer>();
+                    var proportions = skin.rootBone.localScale;
+                    Check(Mathf.Abs(proportions.x / proportions.y - .88f) < .0001f &&
+                          Mathf.Abs(proportions.z / proportions.y - .95f) < .0001f, "shared slim gingerbread proportions");
                     Check(skin != null && skin.bones.Length == 13 && skin.sharedMesh.bindposes.Length == 13, "all source bones and bind poses");
                     var rotations = Array.ConvertAll(skin.bones, b => b.localRotation);
                     for (int i = 0; i < skin.bones.Length; i++)

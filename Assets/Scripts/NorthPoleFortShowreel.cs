@@ -15,7 +15,7 @@ internal sealed class NorthPoleFortShowreel
         BuildJob.Igloo, BuildJob.Cannon
     };
 
-    // One pass per extra barrel, in the same order as the live elf.
+    // One pass per extra barrel, in the same order as the live builder.
     static int JobCount => BuildOrder.Length + 4 * (FortCannon.MaxLevel - 1);
     bool Upgrading => job >= BuildOrder.Length;
     int UpgradeIndex => (job - BuildOrder.Length) % 4;
@@ -192,7 +192,7 @@ internal sealed class NorthPoleFortShowreel
             Status = $"Installing roof cannon {cannons.Count + 1} / 4";
         }
         reveal = model.AddComponent<ConstructionReveal>();
-        reveal.Begin();
+        reveal.Begin(!Upgrading && BuildOrder[job] == BuildJob.Walls);
     }
 
     void FinishJob()

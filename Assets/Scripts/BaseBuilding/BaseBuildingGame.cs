@@ -227,7 +227,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
         {
             GUILayout.Label("Click empty snow to plan a base wherever the full footprint fits. Click an existing base to select it, or press F for the nearest base.",copy);
             GUILayout.Space(10);
-            GUILayout.Label("Choose walls, 1-4 igloos and a level for each roof cannon. An elf completes the whole plan automatically. Builds are free.",copy);
+            GUILayout.Label("Choose walls, 1-4 igloos and a level for each roof cannon. A gingerbread man builds it all for free.",copy);
         }
         else
         {

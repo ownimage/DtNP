@@ -112,8 +112,10 @@ public static class ChristmasModelImport
             }
             if (bones.Length > 0) MakeWalk(root, bones, folder);
             if (name == "Tree_02") root.AddComponent<NorthPoleTreeType>().StumpMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Bark.mat");
-            model.localScale = Vector3.one * scale;
-            model.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z) * scale;
+            // Both the gallery and the fort builder use this same centred silhouette.
+            var proportions = name == "Gingerbread_man" ? new Vector3(.88f, 1, .95f) : Vector3.one;
+            model.localScale = proportions * scale;
+            model.localPosition = Vector3.Scale(new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z), model.localScale);
             PrefabUtility.SaveAsPrefabAsset(root, "Assets/Resources/Christmas/" + name + ".prefab");
             Debug.Log("CHRISTMAS_MODEL_OK " + name + " height=" + height + " bones=" + bones.Length);
         }
