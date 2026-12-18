@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum NorthPoleCurrency { Wood, Stone, Coal }
+public enum NorthPoleCurrency { Wood, Stone, Coal, PixieDust }
 
 // Shared by Santa and all his helpers for this level.
 public sealed class SantaResources : MonoBehaviour
@@ -8,10 +8,12 @@ public sealed class SantaResources : MonoBehaviour
     public const int HouseCost = 20;
     public const int FuelCost = 10;
     public const float HeatSeconds = 30;
-    readonly int[] balances=new int[3];
+    readonly int[] balances=new int[4];
     public int Wood => balances[0];
     public int Stone => balances[1];
     public int Coal => balances[2];
+    public int PixieDust => balances[3];
+    public void AddPixieDust(int amount){if(amount>0)balances[3]=(int)System.Math.Min(int.MaxValue,(long)balances[3]+amount);}
     public void AddWood(int amount){if(amount>0)balances[0]=(int)System.Math.Min(int.MaxValue,(long)balances[0]+amount);}
     public bool TrySpend(NorthPoleCurrency currency,int amount)
     {
@@ -21,7 +23,7 @@ public sealed class SantaResources : MonoBehaviour
     }
     public static Rect Panel => NorthPoleHome.PlayingEvilDwarf
         ? new Rect(NorthPoleGui.Width - 354, 16, 338, 50)
-        : new Rect(NorthPoleGui.Width - 496, 12, 480, 58);
+        : new Rect(NorthPoleGui.Width - 576, 12, 560, 112);
     GUIStyle balance, workforce;
     public static bool PointerOverPanel()
     {
@@ -50,17 +52,18 @@ public sealed class SantaResources : MonoBehaviour
             GUI.color = new Color(.035f, .105f, .16f, .96f);
             GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(new Rect(area.x, area.y, 196, area.height), $"WOOD   {Wood:N0}", balance);
-            int builders = game.BuilderCount;
-            int gatherers = game.HelperCount - builders;
+            GUI.Label(new Rect(area.x, area.y, 260, 46), $"WOOD   {Wood:N0}", balance);
+            GUI.Label(new Rect(area.x+260, area.y, 290, 46), $"PIXIE DUST   {PixieDust:N0}", balance);
             bool enabledBefore = GUI.enabled;
-            GUI.enabled = enabledBefore && builders > 0;
-            if (GUI.Button(new Rect(area.x + 196, area.y + 8, 128, 42), $"Builders  {builders}", workforce))
-                game.CycleHelper(HelperRole.Builder);
-            GUI.enabled = enabledBefore && gatherers > 0;
-            if (GUI.Button(new Rect(area.x + 330, area.y + 8, 142, 42), $"Gatherers  {gatherers}", workforce))
-                game.CycleHelper(HelperRole.WoodGatherer);
-            GUI.enabled = enabledBefore;
+            for(int i=0;i<4;i++)
+            {
+                var role=(HelperRole)i;
+                int count=game.RoleCount(role);
+                GUI.enabled=enabledBefore && count>0;
+                string label=role==HelperRole.PixieDustCollector ? "Dust collectors" : role==HelperRole.WoodGatherer ? "Wood collectors" : role==HelperRole.Builder ? "Builders" : "Gatherers";
+                if(GUI.Button(new Rect(area.x+6+i*138,area.y+53,134,48),label+"\n"+count,workforce))game.CycleHelper(role);
+            }
+            GUI.enabled=enabledBefore;
         }
     }
 }

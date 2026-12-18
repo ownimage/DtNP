@@ -40,8 +40,8 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     GameObject template;
     MeshCollider groundCollider;
     Vector2 settingsScroll;
-    Rect Panel => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),112,Mathf.Min(338,NorthPoleGui.Width-32),Mathf.Max(190,Mathf.Min(450,NorthPoleGui.Height-128)));
-    Rect Toggle => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),78,338,28);
+    Rect Panel => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),NorthPoleHome.PlayingEvilDwarf?112:166,Mathf.Min(338,NorthPoleGui.Width-32),Mathf.Max(190,Mathf.Min(450,NorthPoleGui.Height-(NorthPoleHome.PlayingEvilDwarf?128:182))));
+    Rect Toggle => new Rect(Mathf.Max(16,NorthPoleGui.Width-354),NorthPoleHome.PlayingEvilDwarf?78:132,338,28);
 
     public void Initialize(SantaPlayer player, SnowmanPlayer source)
     {

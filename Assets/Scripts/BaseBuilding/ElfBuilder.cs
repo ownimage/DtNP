@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum HelperRole { WoodGatherer, Builder }
+public enum HelperRole { WoodGatherer, Builder, PixieDustCollector, Gatherer }
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ElfBuilder : MonoBehaviour
@@ -23,6 +23,9 @@ public sealed class ElfBuilder : MonoBehaviour
     public FortBaseSite Site { get; private set; }
     public bool OnSite { get; private set; }
     public HarvestableTree Tree { get; private set; }
+    public PixieDustClump Dust { get; private set; }
+    readonly HashSet<PixieDustClump> rejectedDust = new();
+    public float GatheringEfficiency => Role == HelperRole.Gatherer ? .8f : 1f;
     readonly HashSet<HarvestableTree> rejected = new();
     FortBaseSite blockedSite;
     Vector3 approach, lastPosition;
@@ -33,7 +36,10 @@ public sealed class ElfBuilder : MonoBehaviour
     public HelperRole RequestedRole { get; private set; }
     public string Activity => Site != null ? Site.JobName :
         Role == HelperRole.Builder ? "Available for construction" :
-        Tree == null ? "Looking for a tree" : Working ? "Chopping wood" : "Walking to a tree";
+        Dust != null ? (Working ? "Collecting pixie dust" : "Walking to pixie dust") :
+        Tree != null ? (Working ? "Chopping wood" : "Walking to a tree") :
+        Role == HelperRole.PixieDustCollector ? "Looking for pixie dust" :
+        Role == HelperRole.Gatherer ? "Looking for nearby wood or dust" : "Looking for a tree";
 
     public void SetRole(HelperRole role)
     {
@@ -128,12 +134,14 @@ public sealed class ElfBuilder : MonoBehaviour
     public void SetWorking(bool value)
     {
         Working=value;if(animator!=null)animator.SetBool("Working",value);
-        if(hammer!=null)hammer.SetActive(value);
+        if(hammer!=null)hammer.SetActive(value && Dust == null);
     }
     internal bool CanVisit(FortBaseSite site) => site != blockedSite || Time.time >= retrySite;
 
     internal void Assign(FortBaseSite site)
     {
+        ReleaseDust();
+        rejectedDust.Clear();
         Site = site;
         if (site == null) Role = RequestedRole;
         OnSite = hasDestination = false;
@@ -165,6 +173,7 @@ public sealed class ElfBuilder : MonoBehaviour
             retrySite = Time.time + 5;
             Site.ReleaseWorker(this);
         }
+        else if (Dust != null) DropDust(true);
         else DropTree(true);
         return false;
     }
@@ -200,8 +209,9 @@ public sealed class ElfBuilder : MonoBehaviour
         Vector3 trunk = Tree.transform.position;
         Vector3 radial = Vector3.ProjectOnPlane(transform.position - trunk, Vector3.up).normalized;
         if (radial.sqrMagnitude < .01f) radial = Vector3.forward;
-        var extents = Tree.GroundReservation.extents;
-        float distance = Mathf.Clamp(Mathf.Max(extents.x, extents.z) + .5f, 1.4f, 3.8f);
+        // Find the nearest collision-safe stance, rather than standing outside the canopy bounds.
+        float bodyRadius = controller.radius * Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
+        for (float distance = bodyRadius + .35f; distance <= SantaHarvesting.Reach - .3f; distance += .15f)
         for (int i = 0; i < 12; i++)
         {
             Vector3 point = SnowmanEnemyGame.Ground(trunk + Quaternion.Euler(0, i * 30, 0) * radial * distance);
@@ -230,11 +240,67 @@ public sealed class ElfBuilder : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(delta, Vector3.up));
         if (!controller.isGrounded) return;
         if (!Working) SetWorking(true);
-        chopTime += dt;
+        chopTime += dt * GatheringEfficiency;
         if (chopTime < SantaHarvesting.ChopSeconds) return;
         Tree.Fell(BaseBuildingGame.Instance.Inventory, transform.position);
         DropTree(false);
     }
+
+    void ReleaseDust()
+    {
+        if (Dust != null && Dust.ClaimedBy == this) Dust.ClaimedBy = null;
+        Dust = null;
+    }
+    void DropDust(bool failed)
+    {
+        if (failed && Dust != null) rejectedDust.Add(Dust);
+        ReleaseDust();
+        chopTime = stalled = 0;
+        SetWorking(false);
+        retryTree = Time.time + .25f;
+    }
+    void FindResource()
+    {
+        PixieDustClump nearest = null;
+        float dustDistance = float.PositiveInfinity, treeDistance = float.PositiveInfinity;
+        foreach(var dust in PixieDustClump.Clumps)
+        {
+            if(dust == null || dust.ClaimedBy != null || rejectedDust.Contains(dust)) continue;
+            float d=(dust.transform.position-transform.position).sqrMagnitude;
+            if(d<dustDistance) { nearest=dust;dustDistance=d; }
+        }
+        if(Role == HelperRole.Gatherer)
+            foreach(var tree in HarvestableTree.Trees)
+                if(tree != null && tree.CanHarvest && !rejected.Contains(tree) && !BaseBuildingGame.Instance.Claimed(tree))
+                    treeDistance=Mathf.Min(treeDistance,(tree.transform.position-transform.position).sqrMagnitude);
+        if(nearest != null && dustDistance <= treeDistance)
+        {
+            Dust=nearest;Dust.ClaimedBy=this;
+            approach=SnowmanEnemyGame.Ground(Dust.transform.position);
+            if(!navigator.Clear(approach)) DropDust(true);
+        }
+        else if(Role == HelperRole.Gatherer && treeDistance < float.PositiveInfinity) FindTree();
+        else { rejectedDust.Clear();rejected.Clear();retryTree=Time.time+2; }
+    }
+    void Gather(float dt)
+    {
+        if(Dust == null && Tree == null) { chopTime=0;SetWorking(false); }
+        if(Tree != null && !Tree.CanHarvest) DropTree(false);
+        if(Dust == null && Tree == null && Time.time>=retryTree) FindResource();
+        if(Tree != null) { GatherWood(dt);return; }
+        if(Dust == null) { SetWorking(false);navigator.Stand(dt);return; }
+        if(Working) navigator.Stand(dt);
+        else if(!Travel(approach,dt))return;
+        if(Dust == null)return;
+        if(Vector3.ProjectOnPlane(Dust.transform.position-transform.position,Vector3.up).magnitude>1.2f || !controller.isGrounded)return;
+        SetWorking(true);
+        chopTime+=dt*GatheringEfficiency;
+        if(chopTime<PixieDustClump.CollectSeconds)return;
+        var clump=Dust;
+        clump.Collect(BaseBuildingGame.Instance.Inventory,this);
+        DropDust(false);
+    }
+    void OnDestroy() { ReleaseDust(); }
 
     void Update()
     {
@@ -244,6 +310,7 @@ public sealed class ElfBuilder : MonoBehaviour
         if (Site == null)
         {
             if (Role == HelperRole.WoodGatherer) GatherWood(dt);
+            else if (Role == HelperRole.PixieDustCollector || Role == HelperRole.Gatherer) Gather(dt);
             else navigator.Stand(dt);
         }
         else if (!OnSite) OnSite = Travel(Site.transform.position, dt);

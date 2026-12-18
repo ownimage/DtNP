@@ -544,3 +544,12 @@ External previews and guides were saved under `C:\Users\Keith\Documents\Codex\20
 - Gameplay RTS camera now applies cool three-colour ambient fill, a low warm directional sun (0.65 intensity), blue twilight fog/background and HDR bloom. No authored scene or pipeline assets are changed. Runtime volume profile is disposed with the camera.
 - Deposits now have seven emissive golden grains and larger additive sparkles raised above snow. Initial Pixies start within 38 metres of the centre, drop within approximately 1–6 seconds at the default rate, then wander by local waypoints across the map. Existing frequency, speed, count, pause and bounded deposit behaviour remain.
 - Unity 6000.6.8f1 Roslyn runtime compilation passed. An isolated Editor scene-render check was prepared under the current chat visualization directory, but Unity exited during startup before import or execution; no rendered or Play-mode validation is claimed. Restart Play to load these changes.
+
+
+## Gingerbread resource roles (2026-12-18)
+
+- Existing two-role enum values are retained; added PixieDustCollector and Gatherer. Both helper and house menus offer all four jobs in a two-by-two layout. A house choice applies to future helpers; changes on workers release resource claims immediately except during an active on-site build step, when the change waits for step completion.
+- Dust clumps are registered and exclusively claimed by a collector. Two seconds of work yields 5 shared PixieDust, removes the visual and frees the deposit slot. The resource panel shows dust and four separate role counts/selection buttons. Settings moved below the taller resource panel.
+- Gatherers choose the nearest available tree or dust clump at each new job and apply 0.8 to harvesting progress, retaining full yields and normal travel speed. Specialist wood behaviour and house costs remain unchanged. Dust has no spending recipe yet.
+- Gingerbread tree approach searches from the worker capsule radius plus 0.35 metres outward in 0.15-metre steps, using actual capsule clearance rather than canopy bounds, to find the closest solid-safe harvest stance.
+- Runtime and Editor compilation checked with Unity 6000.6.8f1 Roslyn/project references. A new scratch-only Tools/Art/GingerbreadRoleChecks.cs covers collection, efficiency timing, claims and switching; attempts to execute isolated Unity ended before checks ran, so Play-mode, closer-tree rendered review, UI/input and full construction regressions are not claimed. Restart Play to load.

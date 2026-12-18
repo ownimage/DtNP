@@ -13,6 +13,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     public SantaResources Inventory { get; private set; }
     readonly System.Collections.Generic.List<ElfBuilder> helpers = new();
     public int HelperCount => helpers.Count;
+    public int RoleCount(HelperRole role) => helpers.Count(h => h.Role == role);
     public int BuilderCount => helpers.Count(h => h.Role == HelperRole.Builder);
     public ElfBuilder SelectedHelper { get; private set; }
     bool managingHouse;
@@ -96,7 +97,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     {
         get
         {
-            float height = managingHouse || SelectedHelper != null ? 240 :
+            float height = managingHouse || SelectedHelper != null ? 300 :
                 Selected == null && !candidate.HasValue ? 222 :
                 470 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
             return new Rect(16, NorthPoleGui.Height - height - 16, 390, height);
@@ -368,17 +369,23 @@ public sealed class BaseBuildingGame : MonoBehaviour
         }
     }
 
-    static string RoleName(HelperRole role) => role == HelperRole.Builder ? "Builder" : "Wood gatherer";
+    public static string RoleName(HelperRole role) => role switch
+    {
+        HelperRole.Builder => "Builder",
+        HelperRole.PixieDustCollector => "Pixie dust collector",
+        HelperRole.Gatherer => "Gatherer",
+        _ => "Wood collector"
+    };
 
     HelperRole RoleButtons(HelperRole choice)
     {
         var saved = GUI.backgroundColor;
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 4; i++)
         {
-            var role = i == 0 ? HelperRole.WoodGatherer : HelperRole.Builder;
+            var role = (HelperRole)i;
             GUI.backgroundColor = choice == role ? new Color(.25f, .95f, .65f) : saved;
-            if (GUI.Button(new Rect(panel.x + 14 + i * 184, panel.y + 82, 178, 38),
-                (choice == role ? "Selected: " : "") + RoleName(role))) choice = role;
+            if (GUI.Button(new Rect(panel.x + 14 + (i % 2) * 184, panel.y + 82 + (i / 2) * 44, 178, 38),
+                (choice == role ? "* " : "") + RoleName(role))) choice = role;
         }
         GUI.backgroundColor = saved;
         return choice;
@@ -395,23 +402,25 @@ public sealed class BaseBuildingGame : MonoBehaviour
             GUI.Label(new Rect(x, y + 33, 360, 30), RoleName(helper.Role) + "  /  " + helper.Activity, copy);
             var choice = RoleButtons(helper.RequestedRole);
             if (choice != helper.RequestedRole) helper.SetRole(choice);
-            GUI.Label(new Rect(x, y + 120, 360, 60), helper.Role != helper.RequestedRole
-                ? "Will gather wood after the current construction step."
+            GUI.Label(new Rect(x, y + 166, 360, 66), helper.Role != helper.RequestedRole
+                ? "Will become a " + RoleName(helper.RequestedRole).ToLowerInvariant() + " after this construction step."
                 : helper.Role == HelperRole.Builder ? "Takes queued build orders and waits between plans."
+                : helper.Role == HelperRole.Gatherer ? "Collects the nearest wood or dust at 80% work rate; normal travel speed."
+                : helper.Role == HelperRole.PixieDustCollector ? "Collects 5 pixie dust per clump in 2 seconds."
                 : "Collects wood for Santa until you change this role.", copy);
             Vector3 point = NorthPoleGui.WorldToScreenPoint(Camera.main, helper.transform.position + Vector3.up * 2);
             if (point.z > 0) GUI.Box(new Rect(point.x - 75, NorthPoleGui.Height - point.y - 25, 150, 24), RoleName(helper.Role));
-            if (GUI.Button(new Rect(x, y + 182, 362, 32), "Done")) SelectedHelper = null;
+            if (GUI.Button(new Rect(x, y + 242, 362, 32), "Done")) SelectedHelper = null;
         }
         else
         {
             GUI.Label(new Rect(x, y, 360, 30), "Gingerbread House", title);
             GUI.Label(new Rect(x, y + 33, 360, 30), Selected.siteName + "  /  New helpers", copy);
             Selected.OutputRole = RoleButtons(Selected.OutputRole);
-            Selected.Heating = GUI.Toggle(new Rect(x, y + 122, 360, 24), Selected.Heating,
+            Selected.Heating = GUI.Toggle(new Rect(x, y + 166, 360, 24), Selected.Heating,
                 $"Heat house ({SantaResources.FuelCost} wood per helper)");
-            GUI.Label(new Rect(x, y + 148, 360, 27), Selected.HeatStatus, copy);
-            if (GUI.Button(new Rect(x, y + 182, 362, 32), "Back to base plan")) managingHouse = false;
+            GUI.Label(new Rect(x, y + 196, 360, 34), Selected.HeatStatus, copy);
+            if (GUI.Button(new Rect(x, y + 242, 362, 32), "Back to base plan")) managingHouse = false;
         }
     }
 

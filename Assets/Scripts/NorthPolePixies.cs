@@ -107,6 +107,7 @@ public sealed class NorthPolePixies : MonoBehaviour
             var r=grain.GetComponent<Renderer>();r.sharedMaterial=clumpMaterial;
             r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
+        go.AddComponent<PixieDustClump>().Owner=this;
         var ps=go.AddComponent<ParticleSystem>();
         var main=ps.main;main.startLifetime=1.6f;main.startSpeed=.3f;main.startSize=new ParticleSystem.MinMaxCurve(.25f,.65f);
         main.startColor=new Color(1,.85f,.03f);main.maxParticles=24;main.simulationSpace=ParticleSystemSimulationSpace.Local;
@@ -116,5 +117,6 @@ public sealed class NorthPolePixies : MonoBehaviour
         var renderer=ps.GetComponent<ParticleSystemRenderer>();renderer.sharedMaterial=dustMaterial;
         ps.Simulate(1.6f,true,true);ps.Play();
     }
+    internal void RemoveDeposit(Vector3 position) => deposits.Remove(position);
     void OnDestroy() { if(dustMaterial!=null) Destroy(dustMaterial); if(clumpMaterial!=null) Destroy(clumpMaterial); if(sparkleTexture!=null) Destroy(sparkleTexture); }
 }
