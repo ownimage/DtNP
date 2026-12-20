@@ -1,0 +1,13 @@
+{
+  "name": "DtNP Reference Prep Local 1024",
+  "workflowFile": "reference-prep.api.json",
+  "parameters": [
+    {"id": "1.image", "name": "Reference Image", "valueType": "image"},
+    {"id": "2.width", "name": "Width", "valueType": "number"},
+    {"id": "2.height", "name": "Height (0 preserves aspect ratio)", "valueType": "number"}
+  ],
+  "outputs": [{"nodeId": "3", "name": "Prepared reference", "valueType": "image"}],
+  "dependencies": {"coreNodes": ["LoadImage", "ImageScale", "SaveImage"], "models": [], "customNodes": []},
+  "usage": {"cloudCalls": false, "modelInference": false},
+  "notes": "API-format graph. Select a real input before running. For opaque references; it does not preserve alpha or remove backgrounds. Native ComfyUI output goes to its output/dtnp folder."
+}

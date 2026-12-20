@@ -292,7 +292,7 @@ internal sealed class NorthPoleCharacterViewer : System.IDisposable
         float turn = (NorthPoleInput.Held(Key.E) ? 1 : 0) - (NorthPoleInput.Held(Key.Q) ? 1 : 0);
         yaw = Mathf.Repeat(yaw + turn * 60 * Time.unscaledDeltaTime, 360);
 
-        bool overViewport = NorthPoleGui.Pointer.y > NorthPoleShowreels.ToolbarHeight;
+        bool overViewport = NorthPoleGui.Pointer.y > NorthPoleShowreels.ToolbarHeight && !NorthPoleUIInput.BlocksWorld;
         if (overViewport)
             ZoomBy(Mathf.Pow(.88f, NorthPoleInput.Scroll));
 

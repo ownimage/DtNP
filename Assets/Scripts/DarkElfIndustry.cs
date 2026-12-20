@@ -146,7 +146,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var input=NorthPoleInput.Movement;
         var direction=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized*input.y+
             Vector3.ProjectOnPlane(camera.right,Vector3.up).normalized*input.x,1);
-        bool running=NorthPoleNetwork.IsHost?NorthPoleNetwork.DwarfRunning:NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift);
+        bool running=NorthPoleNetwork.IsHost?NorthPoleNetwork.DwarfRunning:NorthPoleInput.RunHeld;
         if(NorthPoleNetwork.IsHost)direction=NorthPoleNetwork.DwarfMovement;
         if(body.isGrounded&&playerFallSpeed<0)playerFallSpeed=-2;
         playerFallSpeed+=Physics.gravity.y*dt;
@@ -288,7 +288,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     {
         if (NorthPoleHome.LocalInputBlocked) return;
         using var guiScale=NorthPoleGui.Begin();
-        if(NorthPoleHome.PlayingEvilDwarf)
+        if(NorthPoleHome.PlayingEvilDwarf && !NorthPoleMenuUI.Active)
             GUI.Box(new Rect(16,16,700,65),"EVIL DWARF — WASD / arrows: move • Shift: run • Hold R: chop / mine\nClick / tap snow to build • Home: follow Evil Dwarf\nWood: "+Wood+" • Stone: "+Stone+" • Coal: "+Coal+" • Chop: "+Mathf.RoundToInt(Progress*100)+"%");
         if(Camera.main==null)return;
         var p=NorthPoleGui.WorldToScreenPoint(Camera.main,transform.position+Vector3.up*2.9f);

@@ -27,7 +27,7 @@ public sealed partial class FortBaseSite
 
     void ScheduleStructuralWork()
     {
-        if (IglooCount == 0) { BuildIgloo(); return; }
+        if (IglooCount == 0 && PlannedIgloos > 0) { BuildIgloo(); return; }
         if (PlannedWalls && !HasWalls) { BuildWalls(); return; }
         if (IglooCount < PlannedIgloos) { BuildIgloo(); return; }
         if (PlannedHouse && !HasHouse) { BuildInterior(false); return; }

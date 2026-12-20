@@ -51,7 +51,7 @@ public class SantaPlayer : MonoBehaviour
         if (NorthPoleHome.IsPaused) return;
         if (NorthPoleHome.PlayingEvilDwarf) { BuildThreeBases(Time.deltaTime); return; }
         Move(NorthPoleInput.Movement,
-            NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift), NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Space), Time.deltaTime);
+            NorthPoleInput.RunHeld, NorthPoleInput.JumpPressed, Time.deltaTime);
     }
 
     DarkElfNavigator baseNavigator;
@@ -143,6 +143,7 @@ public class SantaPlayer : MonoBehaviour
 
     void OnGUI()
     {
+        if (NorthPoleMenuUI.Active) return;
         if ((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         GUI.Label(new Rect(16, 82, 700, 65), NorthPoleHome.SantaObjective, new GUIStyle(GUI.skin.box) { wordWrap = true });

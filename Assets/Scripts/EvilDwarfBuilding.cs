@@ -4,7 +4,7 @@ using UnityEngine;
 // Player-owned construction. Pointer actions are polled through Input System,
 // including menu choices, so touch does not depend on legacy IMGUI emulation.
 [DefaultExecutionOrder(150)]
-public sealed class EvilDwarfBuilding : MonoBehaviour
+public sealed partial class EvilDwarfBuilding : MonoBehaviour
 {
     public enum Choice { SpawnPoint, StoneMine, CoalMine, SnowmanPress }
     public const int SpawnWood = 20;
@@ -40,13 +40,14 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
     string message = "Click / tap empty snow to choose a building.";
     float mineProgress;
     public float MiningFraction => mining!=null?mineProgress/DarkElfIndustry.MineSeconds:0;
+    internal float DisplayMiningFraction => NorthPoleNetwork.IsClient ? remoteMiningFraction : MiningFraction;
     float remoteMiningFraction;
     public void ApplyNetworkMining(float value){remoteMiningFraction=value;}
     string networkResult;
     float networkResultUntil;
     public void NetworkBuildResult(bool built,string reason){if(built)Close();message=networkResult=reason;networkResultUntil=Time.unscaledTime+3;}
     DarkElfStructure mining;
-    Rect Panel => new Rect(NorthPoleGui.Width - 436, NorthPoleGui.Height - 416, 420, 400);
+    Rect Panel => NorthPoleMenuUI.Active ? BaseBuildingGame.NativePanel : new Rect(NorthPoleGui.Width - 436, NorthPoleGui.Height - 416, 420, 400);
     Rect Option(int index) => new Rect(Panel.x + 12, Panel.y + 65 + index * 48, Panel.width - 24, 44);
     Rect Cancel => new Rect(Panel.x + 12, Panel.yMax - 42, Panel.width - 24, 32);
     public static bool PointerOverPanel() => Instance != null && NorthPoleHome.PlayingEvilDwarf &&
@@ -192,8 +193,8 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
         if (!active) { tracking = false; touchRotating=false; return; }
         if(!NorthPoleNetwork.IsClient){TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();TickBuildings(Time.deltaTime);}
         if (NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape)) Close();
-        if (selected.HasValue && NorthPoleInput.MousePressed(1)) { rotating=!rotating; rotatePointer=NorthPoleInput.MousePosition; }
-        if (selected.HasValue && rotating && !NorthPoleInput.TouchHeld && !touchRotating && !(NorthPoleInput.PrimaryTouch?.press.wasReleasedThisFrame ?? false))
+        if (selected.HasValue && NorthPoleInput.MousePressed(1) && !NorthPoleUIInput.BlocksWorld) { rotating=!rotating; rotatePointer=NorthPoleInput.MousePosition; }
+        if (selected.HasValue && rotating && !NorthPoleUIInput.BlocksWorld && !NorthPoleInput.TouchHeld && !touchRotating && !(NorthPoleInput.PrimaryTouch?.press.wasReleasedThisFrame ?? false))
         {
             var pointer=(Vector2)NorthPoleInput.MousePosition;yaw=Mathf.Repeat(yaw+(pointer.x-rotatePointer.x)*.5f,360);rotatePointer=pointer;
         }
@@ -219,10 +220,10 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
         }
         if (touchDown || (!NorthPoleInput.TouchHeld && NorthPoleInput.MousePressed(0)))
         {
-            tracking = true; touchGesture = touchDown; dragged = CameraDrag.HasModifier;
-            pressPosition = NorthPoleInput.PointerPosition;
+            tracking = true; touchGesture = touchDown; dragged = CameraDrag.HasModifier || NorthPoleUIInput.BlocksWorld || NorthPoleUIInput.SuppressWorldTap;
+            pressPosition = touchDown ? touch.startPosition.ReadValue() : NorthPoleInput.PointerPosition;
         }
-        if (tracking && (NorthPoleInput.PointerPosition - pressPosition).sqrMagnitude > NorthPoleInput.TapSlop * NorthPoleInput.TapSlop) dragged = true;
+        if (tracking && (NorthPoleUIInput.SuppressWorldTap || NorthPoleUIInput.BlocksWorld || (NorthPoleInput.PointerPosition - pressPosition).sqrMagnitude > NorthPoleInput.TapSlop * NorthPoleInput.TapSlop)) dragged = true;
         bool released = touchGesture ? touch?.press.wasReleasedThisFrame ?? false : NorthPoleInput.MouseReleased(0);
         if (tracking && released)
         {
@@ -483,6 +484,7 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleMenuUI.Active) return;
         if (!NorthPoleHome.PlayingEvilDwarf || NorthPoleHome.LocalInputBlocked) return;
         using var scale = NorthPoleGui.Begin();
         if (mining != null) GUI.Box(new Rect(NorthPoleGui.Width / 2 - 180, NorthPoleGui.Height - 80, 360, 50), "Mining: " + Mathf.RoundToInt(mineProgress / DarkElfIndustry.MineSeconds * 100) + "% — hold R");

@@ -1,0 +1,23 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "choose-reference.png"},
+    "_meta": {"title": "Choose an opaque reference image"}
+  },
+  "2": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": ["1", 0],
+      "upscale_method": "lanczos",
+      "width": 1024,
+      "height": 0,
+      "crop": "disabled"
+    },
+    "_meta": {"title": "1024px wide, preserve aspect ratio, no crop"}
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {"images": ["2", 0], "filename_prefix": "dtnp/reference-prep"},
+    "_meta": {"title": "Save prepared reference"}
+  }
+}

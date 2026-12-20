@@ -4,7 +4,7 @@ using UnityEngine;
 public static class NorthPoleGui
 {
     public static float ScaleFor(int width,int height)=>Mathf.Max(.1f,Mathf.Min(width/1920f,height/1080f));
-    public static float Scale=>ScaleFor(Screen.width,Screen.height);
+    public static float Scale=>ScaleFor(Screen.width,Screen.height)*Mathf.Clamp(NorthPoleUIInput.ScalePreference,.85f,1.5f);
     public static float Width=>Screen.width/Scale;
     public static float Height=>Screen.height/Scale;
     public static Vector2 MouseBottom=>(Vector2)NorthPoleInput.MousePosition/Scale;

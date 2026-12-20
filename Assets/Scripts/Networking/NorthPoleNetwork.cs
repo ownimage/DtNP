@@ -16,6 +16,12 @@ public sealed class NorthPoleNetwork : MonoBehaviour
     static NorthPoleNetwork instance;
     static bool commandLineChecked;
     static string address = "127.0.0.1", portText = "7777";
+    internal static string Address { get => address; set => address = value; }
+    internal static string PortText { get => portText; set => portText = value; }
+    internal static string WaitingText => !Active ? "" : instance.remoteReady || instance.initialReceived
+        ? "Synchronising the North Pole…" : IsHost
+        ? "Waiting for the Evil Dwarf player…\nYour LAN address: " + instance.addresses + "\nTCP port: " + portText
+        : "Connecting to Santa's game…\n" + address + ":" + portText;
     public static string LastMessage { get; private set; } = "";
     public static bool Active => instance != null;
     public static bool IsHost => instance != null && instance.role == Role.Host;
@@ -23,14 +29,22 @@ public sealed class NorthPoleNetwork : MonoBehaviour
     public static bool InMatch => instance != null && instance.running;
     public static Vector3 DwarfMovement => RemoteFresh ? instance.remoteMovement : Vector3.zero;
     public static bool DwarfRunning => RemoteFresh && instance.remoteRunning;
-    public static bool DwarfChopping => IsHost ? RemoteFresh && instance.remoteChopping : NorthPoleInput.Held(UnityEngine.InputSystem.Key.R);
+    public static bool DwarfChopping => IsHost ? RemoteFresh && instance.remoteChopping : NorthPoleInput.WorkHeld;
     static bool RemoteFresh => IsHost && InMatch && Time.unscaledTime - instance.lastInput < .35f;
     public static IReadOnlyList<Marker> Markers => instance?.markers;
     public static float RemoteSantaHealth => instance != null ? instance.santaHealth : 100;
     public static int ReplicatedNodes => instance?.world?.NodeCount ?? 0;
     public static int LastSnapshotBytes => instance?.world?.LastPacketBytes ?? 0;
     public static bool BuildPending => IsClient && instance.buildPending;
-    public static Rect StatusRect => new Rect(450, NorthPoleGui.Height - 36, 600, 26);
+    int pressAlive, pressCap, portalAlive, portalCap;
+    public static int PressAlive => IsClient ? instance.pressAlive : SnowmanEnemyGame.Instance != null ? SnowmanEnemyGame.Instance.AliveCount : 0;
+    public static int PressCap => IsClient ? instance.pressCap : SnowmanEnemyGame.Instance != null ? SnowmanEnemyGame.Instance.PopulationLimit : 0;
+    public static int PortalAlive => IsClient ? instance.portalAlive : TopHatSnowmanSpawns.Instance != null ? TopHatSnowmanSpawns.Instance.AliveCount : 0;
+    public static int PortalCap => IsClient ? instance.portalCap : TopHatSnowmanSpawns.Instance != null ? TopHatSnowmanSpawns.Instance.PopulationLimit : 0;
+    public static Rect StatusRect => NorthPoleMenuUI.Active
+        ? new Rect(512, NorthPoleGui.Height - 68, Mathf.Max(180, Mathf.Min(600, NorthPoleGui.Width - 912)), 52)
+        : new Rect(450, NorthPoleGui.Height - 36, 600, 26);
+    internal static string StatusText => IsHost ? "TWO PLAYERS • You: Santa • Evil Dwarf connected" : "TWO PLAYERS • You: Evil Dwarf • Connected to Santa";
 
     Role role;
     DirectConnection connection;
@@ -142,7 +156,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
             {
                 if (behaviour.gameObject.scene != SceneManager.GetActiveScene() || behaviour.GetType().Assembly != typeof(SantaPlayer).Assembly) continue;
                 if (behaviour is NorthPoleHome || behaviour is NorthPoleRtsCamera || behaviour is NorthPoleMinimap
-                    || behaviour is NorthPoleAudio || behaviour is EvilDwarfBuilding || behaviour is DarkElfIndustry || behaviour is SantaResources) continue;
+                    || behaviour is NorthPoleAudio || behaviour is EvilDwarfBuilding || behaviour is DarkElfIndustry || behaviour is SantaResources || behaviour is INorthPoleLocalUI) continue;
                 behaviour.enabled = false;
             }
             foreach (var animator in FindObjectsByType<Animator>(FindObjectsInactive.Include)) animator.enabled = false;
@@ -204,7 +218,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
                 var camera = Camera.main.transform;
                 var movement = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(camera.forward, Vector3.up).normalized * input.y
                     + Vector3.ProjectOnPlane(camera.right, Vector3.up).normalized * input.x, 1);
-                SendInput(movement, allowed && NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift), allowed && NorthPoleInput.Held(UnityEngine.InputSystem.Key.R));
+                SendInput(movement, allowed && NorthPoleInput.RunHeld, allowed && NorthPoleInput.WorkHeld);
             }
         }
         catch (IOException error) { End("Connection closed: " + error.Message); }
@@ -328,6 +342,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
         var dwarf = DarkElfIndustry.Instance;
         w.Write(dwarf.Wood); w.Write(dwarf.Stone); w.Write(dwarf.Coal); w.Write(dwarf.Progress);
         w.Write(EvilDwarfBuilding.Instance.MiningFraction);
+        w.Write(PressAlive); w.Write(PressCap); w.Write(PortalAlive); w.Write(PortalCap);
         w.Write(BaseBuildingGame.Instance.Player.GetComponent<SantaHealth>().DisplayHealth);
         markers.Clear();
         foreach (var target in FindObjectsByType<SnowmanTarget>()) markers.Add(new Marker { kind = 1, position = target.transform.position, fraction = target.HealthFraction });
@@ -342,6 +357,10 @@ public sealed class NorthPoleNetwork : MonoBehaviour
         int wood = r.ReadInt32(), stone = r.ReadInt32(), coal = r.ReadInt32(); float chop = r.ReadSingle(), mine = r.ReadSingle();
         DarkElfIndustry.Instance.ApplyNetworkResources(wood, stone, coal, chop);
         EvilDwarfBuilding.Instance.ApplyNetworkMining(mine);
+        pressAlive = NorthPoleWorldSync.Count(r, SnowmanEnemyGame.MaximumPopulation);
+        pressCap = NorthPoleWorldSync.Count(r, SnowmanEnemyGame.MaximumPopulation);
+        portalAlive = NorthPoleWorldSync.Count(r, TopHatSnowmanSpawns.MaximumPopulation);
+        portalCap = NorthPoleWorldSync.Count(r, TopHatSnowmanSpawns.MaximumPopulation);
         santaHealth = r.ReadSingle();
         markers.Clear();
         for (int i = 0, count = NorthPoleWorldSync.Count(r, 2000); i < count; i++) markers.Add(new Marker { kind = r.ReadByte(), position = NorthPoleWorldSync.Vector(r), fraction = r.ReadSingle() });
@@ -394,7 +413,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
     {
         if (!running || NorthPoleHome.LocalInputBlocked) return;
         using var scale = NorthPoleGui.Begin();
-        GUI.Box(StatusRect, role == Role.Host ? "TWO PLAYERS • You: Santa • Evil Dwarf connected" : "TWO PLAYERS • You: Evil Dwarf • Connected to Santa");
+        if (!NorthPoleMenuUI.Active) GUI.Box(StatusRect, StatusText);
         if (role != Role.Client) return;
         DrawHealth(BaseBuildingGame.Instance.Player.transform.position, santaHealth / 100);
         foreach (var marker in markers) if (marker.kind == 1) DrawHealth(marker.position, marker.fraction);

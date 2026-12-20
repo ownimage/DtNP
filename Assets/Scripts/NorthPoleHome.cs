@@ -3,17 +3,18 @@ using UnityEngine.SceneManagement;
 
 public sealed class NorthPoleHome : MonoBehaviour
 {
-    enum Page { Level, Home, Showreels, Network, Restarting }
+    internal enum Page { Level, Home, Showreels, Network, Restarting }
     static NorthPoleHome instance;
     static string restartingLevelPath;
     public static bool PlayingEvilDwarf { get; private set; }
     static bool selectedEvilDwarf;
     public const string SantaObjective = "Santa: hold R to gather wood. Build three bases with walls, four igloos, four cannons, a Gingerbread House (20 wood) and Santa's Workshop.";
     public static bool IsPaused => NorthPoleNetwork.Active ? !NorthPoleNetwork.InMatch : instance != null && instance.page != Page.Level;
-    public static bool LocalInputBlocked => IsPaused || instance != null && instance.page != Page.Level;
+    public static bool LocalInputBlocked => IsPaused || instance != null && instance.page != Page.Level || SettingsInputBlocked;
+    internal static bool SettingsInputBlocked => NorthPoleMenuUI.Active && !NorthPoleNetwork.Active && SnowmanEnemyGame.Instance != null && SnowmanEnemyGame.Instance.ShowSettings;
     public static bool DwarfIsPlayerControlled => PlayingEvilDwarf || NorthPoleNetwork.IsHost;
     public static bool PointerOverButton => instance != null &&
-        (LocalInputBlocked || ExitButton.Contains(NorthPoleGui.Pointer) || NorthPoleNetwork.Active && NorthPoleNetwork.StatusRect.Contains(NorthPoleGui.Pointer));
+        (LocalInputBlocked || !NorthPoleMenuUI.Active && ExitButton.Contains(NorthPoleGui.Pointer) || NorthPoleNetwork.Active && NorthPoleNetwork.StatusRect.Contains(NorthPoleGui.Pointer));
 
     static Rect ExitButton => new Rect(728, 16, 180, 28);
     Page page;
@@ -23,6 +24,17 @@ public sealed class NorthPoleHome : MonoBehaviour
     float previousTimeScale;
     bool previousAudioPause;
     NorthPoleShowreels showreels;
+    internal Page CurrentPage => page;
+    internal bool LevelStarted => levelStarted;
+    internal bool SelectedEvilDwarf { get => selectedEvilDwarf; set => selectedEvilDwarf = value; }
+    internal NorthPoleShowreels Showreels => showreels;
+    internal void Navigate(Page next) { page = next; NorthPoleUIInput.ResetActions(); NorthPoleUIInput.ConsumeRelease(); }
+    internal void StartSelectedLevel()
+    {
+        if (levelStarted) { Restart(); return; }
+        PlayingEvilDwarf = selectedEvilDwarf;
+        levelStarted = true; initialPlayerFollowPending = true; Resume();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetRestartRequest()
@@ -37,6 +49,7 @@ public sealed class NorthPoleHome : MonoBehaviour
         instance = new GameObject("North Pole home").AddComponent<NorthPoleHome>();
         instance.level = santa.gameObject.scene;
         instance.showreels = new NorthPoleShowreels(santa);
+        instance.gameObject.AddComponent<NorthPoleMenuUI>().Initialize(instance);
         bool restarting = restartingLevelPath == instance.level.path;
         restartingLevelPath = null;
         instance.levelStarted = restarting;
@@ -51,8 +64,9 @@ public sealed class NorthPoleHome : MonoBehaviour
         else if (!restarting) instance.OpenHome();
     }
 
-    void OpenHome()
+    internal void OpenHome()
     {
+        NorthPoleUIInput.ResetActions(); NorthPoleUIInput.ConsumeRelease();
         previousTimeScale = Time.timeScale;
         previousAudioPause = AudioListener.pause;
         page = Page.Home;
@@ -60,7 +74,7 @@ public sealed class NorthPoleHome : MonoBehaviour
         AudioListener.pause = true;
     }
 
-    void Resume()
+    internal void Resume()
     {
         if(DwarfIsPlayerControlled && !NorthPoleNetwork.IsClient)TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();
         Time.timeScale = NorthPoleNetwork.InMatch ? 1 : previousTimeScale;
@@ -133,7 +147,7 @@ public sealed class NorthPoleHome : MonoBehaviour
         }
     }
 
-    static void ExitToWindows()
+    internal static void ExitToWindows()
     {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
@@ -159,6 +173,11 @@ public sealed class NorthPoleHome : MonoBehaviour
 
     void OnGUI()
     {
+        if (NorthPoleMenuUI.Active)
+        {
+            if (page == Page.Showreels && showreels.ViewingCharacter) showreels.CurrentViewer?.DrawHealthBars();
+            return;
+        }
         if (NorthPoleNetwork.Active && !NorthPoleNetwork.InMatch) { NorthPoleNetwork.DrawWaiting(); return; }
         using var scale = NorthPoleGui.Begin();
         if (page == Page.Level)

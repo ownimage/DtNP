@@ -54,10 +54,10 @@ public class SantaBazooka : MonoBehaviour
         if(held&&touch.press.wasPressedThisFrame)
         {
             tapTouchId=!blocked&&!CameraDrag.HasModifier?id:null;
-            tapStart=position;
+            tapStart=touch.startPosition.ReadValue();
         }
         float tapSlop=NorthPoleInput.TapSlop;
-        if(blocked||CameraDrag.HasModifier||tapTouchId!=id||
+        if(blocked||NorthPoleUIInput.SuppressWorldTap||CameraDrag.HasModifier||tapTouchId!=id||
             (position-tapStart).sqrMagnitude>tapSlop*tapSlop)tapTouchId=null;
         if(held)
         {
@@ -67,7 +67,7 @@ public class SantaBazooka : MonoBehaviour
         if(tapTouchId.HasValue&&touch.phase.ReadValue()==UnityEngine.InputSystem.TouchPhase.Ended)
         {
             Vector3 point=AimFromScreen(position,out var target);
-            if(target!=null)RequestShot(point);
+            if(target!=null||NorthPoleUIInput.AimAtGround)RequestShot(point);
         }
         tapTouchId=null;
         return false;
@@ -117,7 +117,7 @@ public class SantaBazooka : MonoBehaviour
             CancelAim();
             return;
         }
-        bool blocked=(BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.ConsumingGroundClick)||NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel();
+        bool blocked=(BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.ConsumingGroundClick)||NorthPoleInput.WorkHeld||BaseBuildingGame.PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel();
         if(HandleTouch(blocked))return;
         if(blocked){CancelAim();return;}
         var cameraController=Camera.main.GetComponent<NorthPoleRtsCamera>();
@@ -142,6 +142,7 @@ public class SantaBazooka : MonoBehaviour
     }
     void OnGUI()
     {
+        if (NorthPoleMenuUI.Active) return;
         if ((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         var p=NorthPoleGui.MouseBottom;GUI.Label(new Rect(p.x-7,NorthPoleGui.Height-p.y-12,25,25),"+");

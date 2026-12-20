@@ -40,7 +40,7 @@ public sealed class SantaHarvesting : MonoBehaviour
             }
             if(nearest!=Target)Progress=0;Target=nearest;
         }
-        if(Target==null||!NorthPoleInput.Held(UnityEngine.InputSystem.Key.R)||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
+        if(Target==null||!NorthPoleInput.WorkHeld||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
         Progress+=Time.deltaTime/ChopSeconds;
         if(Progress>=1){Chop(Target);Progress=0;Target=null;}
     }
@@ -50,7 +50,7 @@ public sealed class SantaHarvesting : MonoBehaviour
         using var guiScale=NorthPoleGui.Begin();
         if(Target==null||!Target.CanHarvest)return;
         float x=NorthPoleGui.Width/2-150,y=NorthPoleGui.Height-80;
-        GUI.Box(new Rect(x,y,300,54),"Hold R to chop tree  •  +10 wood");
+        GUI.Box(new Rect(x,y,300,54),"Hold Work / R to chop  •  +10 wood");
         var old=GUI.color;GUI.color=new Color(.65f,.4f,.16f);
         GUI.DrawTexture(new Rect(x+10,y+31,280*Mathf.Clamp01(Progress),12),Texture2D.whiteTexture);GUI.color=old;
     }

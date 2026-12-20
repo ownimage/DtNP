@@ -283,6 +283,12 @@ public sealed class NetworkPeerChecks : MonoBehaviour
             Check(Vector3.Distance(request.point,BaseBuildingGame.Instance.Player.transform.position)<.5f,"host Santa transform replicated");
             Check(NorthPoleAudio.Instance.Played[(int)NorthPoleAudio.Shot.Cannon] > 0, "host weapon sound replicated");
             Check(!FindObjectsByType<SantaPlayer>().Any(s => s.enabled), "client authoritative movement remains disabled");
+            Check(FindAnyObjectByType<NorthPoleMenuUI>() != null && FindAnyObjectByType<NorthPoleMenuUI>().enabled, "client native UI remains enabled");
+            Check(FindObjectsByType<NorthPoleTouchPad>().Any(p => !p.Work && p.enabled), "client touch movement remains enabled");
+            Check(NorthPoleNetwork.PressAlive > 0 && NorthPoleNetwork.PressAlive <= NorthPoleNetwork.PressCap, "press population HUD data replicated");
+            Check(NorthPoleNetwork.PortalAlive > 0 && NorthPoleNetwork.PortalAlive <= NorthPoleNetwork.PortalCap, "portal population HUD data replicated");
+            Check(FindObjectsByType<UnityEngine.UI.Text>().Any(t => t.text.Contains("YOUR EVIL DWARF")), "client dwarf owner HUD visible");
+            Check(FindObjectsByType<UnityEngine.UI.Text>().Any(t => t.text.Contains("WOOD " + DarkElfIndustry.Instance.Wood.ToString("N0")) && t.text.Contains("STONE " + DarkElfIndustry.Instance.Stone.ToString("N0")) && t.text.Contains("COAL " + DarkElfIndustry.Instance.Coal.ToString("N0"))), "client native wealth matches replicated balances");
             RenderEvidence(Path.Combine(folder,"client-world.png"));
             File.WriteAllText(Path.Combine(folder, "client-world-ok.txt"), "OK");
         }

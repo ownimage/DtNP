@@ -27,7 +27,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     public float Tracking { get; set; } = .7f;
     public float FireRange { get; set; } = 10f;
     public float RespawnSeconds { get; set; } = 12f;
-    public bool ShowSettings { get; set; } = true;
+    public bool ShowSettings { get; set; }
     public bool EnemiesPaused { get; set; }
     public int SettingsTab { get; set; } = 2;
     float treeRegrowthSeconds=60;
@@ -137,14 +137,15 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     }
     public static bool PointerOverPanel()
     {
-        if(EvilDwarfBuilding.PointerOverPanel()||NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
+        if(NorthPoleUIInput.BlocksWorld||EvilDwarfBuilding.PointerOverPanel()||NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
+        if (NorthPoleMenuUI.Active) return false;
         Vector2 p=NorthPoleGui.Pointer;
         return SantaResources.PointerOverPanel()||!NorthPoleNetwork.Active&&(Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p)));
     }
     void OnGUI()
     {
-        if (NorthPoleHome.LocalInputBlocked || NorthPoleNetwork.Active) return;
+        if (NorthPoleMenuUI.Active || NorthPoleHome.LocalInputBlocked || NorthPoleNetwork.Active) return;
         using var guiScale=NorthPoleGui.Begin();
         if(GUI.Button(Toggle,ShowSettings?"Hide settings  [F2]":"Settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;

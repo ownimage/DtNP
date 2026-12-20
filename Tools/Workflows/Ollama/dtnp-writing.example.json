@@ -1,0 +1,22 @@
+{
+  "model": "llama3.1:8b",
+  "system": "You write concise dialogue for Defend the North Pole, a stylised Christmas strategy game. Return only the requested text, with no explanation.",
+  "num_ctx": 4096,
+  "num_predict": 96,
+  "temperature": 0.6,
+  "seed": 42,
+  "jobs": [
+    {
+      "id": "dwarf_chopping",
+      "prompt": "Write three cheerful, distinct dwarf wood-chopping barks, each under eight words. One per line."
+    },
+    {
+      "id": "helper_building",
+      "prompt": "Write three gingerbread helper construction barks, each under eight words. One per line."
+    },
+    {
+      "id": "underwater_narration",
+      "prompt": "Write one warm, curious narrator sentence under twenty words as Santa sees a glowing parcel beneath the ice."
+    }
+  ]
+}

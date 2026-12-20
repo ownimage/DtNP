@@ -16,16 +16,17 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         {
             // Leave the lower-left construction panel clear at normal Game-view sizes.
             float side=Mathf.Clamp(NorthPoleGui.Height-504,80,220);
-            return new Rect(16,112,side+20,side+92);
+            return new Rect(16,NorthPoleMenuUI.Active?12:112,side+20,side+92);
         }
     }
     public Rect Map => new Rect(Panel.x+10,Panel.y+28,Panel.width-20,Panel.width-20);
     public Rect Controls => new Rect(Visible?Panel.xMax+8:16,112,164,190);
+    internal void ToggleVisible() { Visible = !Visible; }
     public static bool PointerOverPanel()
     {
         if(Instance==null)return false;
         Vector2 mouse=NorthPoleGui.Pointer;
-        return Instance.Controls.Contains(mouse)||(Instance.Visible&&Instance.Panel.Contains(mouse));
+        return (!NorthPoleMenuUI.Active&&Instance.Controls.Contains(mouse))||(Instance.Visible&&Instance.Panel.Contains(mouse));
     }
     public static Vector2 WorldToMap(Vector3 point) => new Vector2(point.x/NorthPoleLandscape.Size+.5f,.5f-point.z/NorthPoleLandscape.Size);
     public static Vector3 MapToWorld(Vector2 point) => new Vector3((Mathf.Clamp01(point.x)-.5f)*NorthPoleLandscape.Size,0,(.5f-Mathf.Clamp01(point.y))*NorthPoleLandscape.Size);
@@ -133,6 +134,8 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         if (NorthPoleHome.LocalInputBlocked) return;
         using var guiScale=NorthPoleGui.Begin();
         if(controller==null||terrain==null)return;
+        if (!NorthPoleMenuUI.Active)
+        {
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
         float x=Controls.x+8,y=Controls.y+8,width=Controls.width-16;
         if(GUI.Button(new Rect(x,y,width,28),"Follow Santa"))controller.FollowSanta();
@@ -147,6 +150,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         if(GUI.Button(new Rect(x,y+116,width,24),Visible?"Hide minimap  [M]":"Show minimap  [M]"))Visible=!Visible;
         if(GUI.Button(new Rect(x,y+146,width,32),controller.TouchOrbits?"Touch drag: Orbit":"Touch drag: Move"))
             controller.TouchOrbits=!controller.TouchOrbits;
+        }
         if(!Visible)return;
         Fill(Panel,new Color(.035f,.075f,.11f,.95f));
         GUI.Label(new Rect(Panel.x+10,Panel.y+4,Panel.width-20,22),"NORTH POLE     N ↑");

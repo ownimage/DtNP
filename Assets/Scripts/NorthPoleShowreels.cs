@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class NorthPoleShowreels : IDisposable
 {
-    internal const float ToolbarHeight = 114;
+    internal const float ToolbarHeight = 184;
 
     sealed class Tile
     {
@@ -63,6 +63,16 @@ public sealed class NorthPoleShowreels : IDisposable
     }
 
     public bool ViewingCharacter => current != null;
+    internal int Count => tiles.Length;
+    internal string NameAt(int index) => tiles[index].Name;
+    internal Texture PortraitAt(int index) => tiles[index].Viewer?.Portrait;
+    internal bool ReadyAt(int index) => tiles[index].Viewer != null;
+    internal string CurrentName => current?.Name ?? "";
+    internal NorthPoleCharacterViewer CurrentViewer => current?.Viewer;
+    internal void OpenTile(int index) { if (ReadyAt(index)) requested = tiles[index]; }
+    internal void CloseViewer() { requested = null; }
+    internal void RestartViewer() { restartRequested = true; }
+    internal void SwitchCutter(bool dwarf) { requestedDwarf = dwarf; }
 
     public void Update()
     {

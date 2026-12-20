@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(100)]
-public sealed class BaseBuildingGame : MonoBehaviour
+public sealed partial class BaseBuildingGame : MonoBehaviour
 {
     public static BaseBuildingGame Instance { get; private set; }
     public SantaPlayer Player { get; private set; }
@@ -17,11 +17,13 @@ public sealed class BaseBuildingGame : MonoBehaviour
     public int BuilderCount => helpers.Count(h => h.Role == HelperRole.Builder);
     public ElfBuilder SelectedHelper { get; private set; }
     bool managingHouse;
+    int? touchSelection;
+    Vector2 touchSelectionStart;
 
     void Start()
     {
         Inventory = Player.GetComponent<SantaResources>();
-        SpawnHelper(Player.transform.position, HelperRole.Builder);
+        SpawnHelper(Player.transform.position, HelperRole.WoodGatherer);
     }
 
     internal bool SpawnHelper(Vector3 origin, HelperRole role)
@@ -47,6 +49,24 @@ public sealed class BaseBuildingGame : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    // A confirmed plan must be able to start even after all helpers became gatherers.
+    internal void EnsureBuilderFor(FortBaseSite site)
+    {
+        if (site == null || !site.NeedsBuilders || BuilderCount > 0) return;
+        ElfBuilder nearest = null;
+        float distance = float.PositiveInfinity;
+        foreach (var helper in helpers)
+        {
+            if (helper == null || helper.Site != null || !helper.CanVisit(site)) continue;
+            float candidateDistance = (helper.transform.position - site.transform.position).sqrMagnitude;
+            if (candidateDistance >= distance) continue;
+            nearest = helper; distance = candidateDistance;
+        }
+        if (nearest == null) return;
+        nearest.SetRole(HelperRole.Builder);
+        site.AddWorker(nearest);
     }
 
     // Spread the available workforce evenly. Only move a builder between
@@ -134,7 +154,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
-        if (helpers.Count == 0) SpawnHelper(Player.transform.position, HelperRole.Builder);
+        if (helpers.Count == 0) SpawnHelper(Player.transform.position, HelperRole.WoodGatherer);
         DispatchBuilders();
         if (NorthPoleHome.PlayingEvilDwarf)
         {
@@ -149,15 +169,27 @@ public sealed class BaseBuildingGame : MonoBehaviour
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))
         {
-            ClearCandidate();
-            SelectedHelper = null;
-            managingHouse = false;
+            touchSelection = null; ClearCandidate(); SelectedHelper = null; managingHouse = false;
         }
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F))
         {
             var closest=Sites.Where(s=>s!=null).OrderBy(s=>(s.transform.position-Player.transform.position).sqrMagnitude).FirstOrDefault();
             if(closest!=null)Select(closest);
         }
+        var touch = NorthPoleInput.PrimaryTouch;
+        if (touch != null)
+        {
+            bool blocked = NorthPoleUIInput.BlocksWorld || CameraDrag.HasModifier || NorthPoleUIInput.SuppressWorldTap || NorthPoleUIInput.AimAtGround;
+            if (touch.press.wasPressedThisFrame) { touchSelection = blocked ? null : touch.touchId.ReadValue(); touchSelectionStart = touch.startPosition.ReadValue(); }
+            if (blocked || touchSelection != touch.touchId.ReadValue() || (touch.position.ReadValue() - touchSelectionStart).sqrMagnitude > NorthPoleInput.TapSlop * NorthPoleInput.TapSlop) touchSelection = null;
+            if (touch.press.wasReleasedThisFrame)
+            {
+                if (touchSelection.HasValue && Camera.main != null) SelectAtRay(Camera.main.ScreenPointToRay(touch.position.ReadValue()));
+                touchSelection = null;
+            }
+            return;
+        }
+        if (NorthPoleUIInput.BlocksWorld) { touchSelection = null; return; }
         if(!Application.isFocused||Camera.main==null||CameraDrag.HasModifier||
             !NorthPoleInput.MousePressed(0)||PointerOverPanel()||SnowmanEnemyGame.PointerOverPanel())return;
         SelectAtRay(Camera.main.ScreenPointToRay(NorthPoleInput.MousePosition));
@@ -324,6 +356,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
     }
     public static bool PointerOverPanel()
     {
+        if (NorthPoleMenuUI.Active) return NorthPoleUIInput.BlocksWorld;
         return !NorthPoleHome.PlayingEvilDwarf&&Instance!=null&&Instance.panel.Contains(NorthPoleGui.Pointer);
     }
     static void MakeMarker(Transform site,NorthPoleBaseKit kit)
@@ -427,6 +460,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
 
     void OnGUI()
     {
+        if (NorthPoleMenuUI.Active) return;
         if ((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Sites==null)return;
@@ -465,8 +499,8 @@ public sealed class BaseBuildingGame : MonoBehaviour
                     managingHouse = true;
             }
             GUILayout.Label("Igloos: "+plannedIgloos,copy);
-            plannedIgloos=GUILayout.SelectionGrid(plannedIgloos-1,new[]{"1","2","3","4"},4)+1;
-            plannedIgloos=Mathf.Max(plannedIgloos,site!=null?site.PlannedIgloos:1);
+            plannedIgloos=GUILayout.SelectionGrid(plannedIgloos,new[]{"0","1","2","3","4"},5);
+            plannedIgloos=Mathf.Max(plannedIgloos,site!=null?site.PlannedIgloos:0);
             plannedCannons=Mathf.Clamp(plannedCannons,site!=null?site.PlannedCannons:0,plannedIgloos);
             GUILayout.Label("Roof cannons: "+plannedCannons+" (one per igloo)",copy);
             plannedCannons=GUILayout.SelectionGrid(plannedCannons,Enumerable.Range(0,plannedIgloos+1).Select(i=>i.ToString()).ToArray(),plannedIgloos+1);
@@ -481,7 +515,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
             GUILayout.Label(site!=null?site.JobName:placementMessage,copy);
             if (site != null && site.NeedsBuilders)
                 GUILayout.Label($"Builders at work: {site.WorkingCount} of {site.CrewCount} assigned", copy);
-            if (BuilderCount == 0) GUILayout.Label("Click a gingerbread man and choose Builder to start work.", copy);
+            if (BuilderCount == 0) GUILayout.Label("The nearest available gingerbread helper will become a Builder when you confirm.", copy);
             if (plannedHouse && (site == null || !site.PlannedHouse) && Inventory.Wood < SantaResources.HouseCost)
             {
                 GUILayout.Label($"Need {SantaResources.HouseCost - Inventory.Wood} more wood or untick the house.", copy);

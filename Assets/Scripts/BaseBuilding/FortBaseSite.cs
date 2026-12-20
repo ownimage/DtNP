@@ -68,7 +68,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
     bool automatic;
     public static bool ValidPlan(int igloos, int roofs, int[] levels)
     {
-        if (igloos < 1 || igloos > 4 || roofs < 0 || roofs > igloos) return false;
+        if (igloos < 0 || igloos > 4 || roofs < 0 || roofs > igloos) return false;
         if (levels == null) return true;
         if (levels.Length < roofs) return false;
         for (int i = 0; i < roofs; i++)
@@ -85,7 +85,9 @@ public sealed partial class FortBaseSite : MonoBehaviour
         PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
         PlannedCannons=Mathf.Max(PlannedCannons,cannonTarget);
         PlannedHouse |= house; PlannedWorkshop |= workshop;
-        PlannedWalls|=walls;automatic=true;return true;
+        PlannedWalls|=walls;automatic=true;
+        BaseBuildingGame.Instance.EnsureBuilderFor(this);
+        return true;
     }
     void Update()
     {
@@ -157,7 +159,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
 
     bool BuildWalls()
     {
-        if(!HasAvailableBuilder()||sharedBusy||IglooCount==0||HasWalls)return false;
+        if(!HasAvailableBuilder()||sharedBusy||HasWalls)return false;
         BeginJob("Building circular fort walls",transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*(Radius-1.2f),transform.position+Quaternion.Euler(0,225,0)*Vector3.forward*Radius,
             CreateWalls,12,model=>
             {

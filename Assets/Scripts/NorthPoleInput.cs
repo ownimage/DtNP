@@ -5,20 +5,45 @@ using UnityEngine.InputSystem.Controls;
 // Shared device polling keeps gameplay and IMGUI pointer guards on the same backend.
 public static class NorthPoleInput
 {
+    static bool touchPointer;
+    static Vector2 lastWorldPointer;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetPointer() { touchPointer = false; lastWorldPointer = Vector2.zero; }
     static bool Blocked => NorthPoleNetwork.Active && (!Application.isFocused || NorthPoleHome.LocalInputBlocked);
     public static bool Held(Key key) => !Blocked && Keyboard.current != null && Keyboard.current[key].isPressed;
     public static bool Pressed(Key key) => !Blocked && Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
-    public static Vector2 Movement => new Vector2(
+    public static Vector2 Movement => NorthPoleHome.LocalInputBlocked ? Vector2.zero : Vector2.ClampMagnitude(NorthPoleUIInput.Movement + new Vector2(
         (Held(Key.D) || Held(Key.RightArrow) ? 1 : 0) - (Held(Key.A) || Held(Key.LeftArrow) ? 1 : 0),
-        (Held(Key.W) || Held(Key.UpArrow) ? 1 : 0) - (Held(Key.S) || Held(Key.DownArrow) ? 1 : 0));
+        (Held(Key.W) || Held(Key.UpArrow) ? 1 : 0) - (Held(Key.S) || Held(Key.DownArrow) ? 1 : 0)), 1);
+    public static bool WorkHeld => !NorthPoleHome.LocalInputBlocked && (Held(Key.R) || NorthPoleUIInput.WorkHeld);
+    public static bool RunHeld => !NorthPoleHome.LocalInputBlocked && (Held(Key.LeftShift) || NorthPoleUIInput.Run);
+    public static bool JumpPressed
+    {
+        get
+        {
+            bool jump = !NorthPoleHome.LocalInputBlocked && (Pressed(Key.Space) || NorthPoleUIInput.Jump);
+            NorthPoleUIInput.Jump = false; return jump;
+        }
+    }
     public static Vector3 MousePosition => Mouse.current != null ? (Vector3)Mouse.current.position.ReadValue() : Vector3.zero;
     // Input System 1.20 normalizes native platform wheel ticks to one by default.
     public static float Scroll => Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
     public static bool OrbitModifier => Held(Key.LeftAlt) || Held(Key.RightAlt);
-    public static TouchControl PrimaryTouch => Touchscreen.current?.primaryTouch;
+    public static TouchControl PrimaryTouch => NorthPoleUIInput.WorldTouch;
     public static bool TouchHeld => PrimaryTouch?.press.isPressed ?? false;
-    public static Vector2 PointerPosition => TouchHeld || (PrimaryTouch?.press.wasReleasedThisFrame ?? false)
-        ? PrimaryTouch.position.ReadValue() : (Vector2)MousePosition;
+    public static Vector2 PointerPosition
+    {
+        get
+        {
+            var touch = PrimaryTouch;
+            if (touch != null) { touchPointer = true; lastWorldPointer = touch.position.ReadValue(); return lastWorldPointer; }
+            var mouse = Mouse.current;
+            bool anyTouch = false;
+            if (Touchscreen.current != null) foreach (var contact in Touchscreen.current.touches) if (contact.press.isPressed) { anyTouch = true; break; }
+            if (!anyTouch && mouse != null && (mouse.delta.ReadValue().sqrMagnitude > .01f || mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) touchPointer = false;
+            return touchPointer ? lastWorldPointer : (Vector2)MousePosition;
+        }
+    }
     internal static float TapSlop => 12 * NorthPoleGui.Scale;
     static ButtonControl MouseButton(int button)
     {
@@ -41,6 +66,9 @@ internal struct CameraDrag
     Vector2 previous;
     bool touchDragging;
     CameraDragMode mouseMode;
+    int pinchA, pinchB;
+    Vector2 pinchCenter;
+    float pinchDistance;
 
     public bool CapturesLeftMouse => source == 0;
     public static bool HasModifier => Modifier.HasValue;
@@ -64,6 +92,29 @@ internal struct CameraDrag
         var modifier = Modifier;
         mode = modifier ?? touchMode;
         delta = Vector2.zero;
+        TouchControl first = null, second = null;
+        if (Touchscreen.current != null) foreach (var finger in Touchscreen.current.touches)
+        {
+            if (!finger.press.isPressed || NorthPoleUIInput.Owns(finger)) continue;
+            if (first == null) first = finger; else { second = finger; break; }
+        }
+        if (first != null && second != null)
+        {
+            source = null;
+            Vector2 a = first.position.ReadValue(), b = second.position.ReadValue();
+            Vector2 center = (a + b) * .5f; float distance = Mathf.Max(1, Vector2.Distance(a, b));
+            int idA = first.touchId.ReadValue(), idB = second.touchId.ReadValue();
+            if (!canDrag || pinchA != idA || pinchB != idB)
+            {
+                pinchA = idA; pinchB = idB; pinchDistance = distance; pinchCenter = center; return false;
+            }
+            float ratio = Mathf.Log(distance / Mathf.Max(1, pinchDistance));
+            delta = center - pinchCenter; pinchDistance = distance; pinchCenter = center;
+            if (Mathf.Abs(ratio) > .002f) { mode = CameraDragMode.Zoom; delta = new Vector2(0, ratio * Screen.height / 4); }
+            else mode = CameraDragMode.Orbit;
+            return delta.sqrMagnitude > .0001f;
+        }
+        pinchA = pinchB = 0;
 
         if (!Application.isFocused || (source == -1
             ? !touching || touch.touchId.ReadValue() != touchId

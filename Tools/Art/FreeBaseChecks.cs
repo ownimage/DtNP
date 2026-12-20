@@ -164,7 +164,7 @@ public static class FreeBaseChecks
                 Check(game.Sites.Length==0,"no predefined bases");
                 Check(game.HelperCount == 1 && game.Inventory.Wood == 0, "one initial helper, empty wood store");
                 var starter = game.GetComponentInChildren<ElfBuilder>();
-                Check(starter.Role == HelperRole.Builder && game.BuilderCount == 1, "starter is a dedicated builder");
+                Check(starter.Role == HelperRole.WoodGatherer && game.BuilderCount == 0, "starter collects wood");
                 Physics.SyncTransforms();
                 Call(game, "SelectAtRay", new Ray(starter.transform.position + Vector3.up * 5, Vector3.down));
                 Check(game.SelectedHelper == starter && game.ConsumingGroundClick, "helper click selects without firing");
@@ -182,7 +182,8 @@ public static class FreeBaseChecks
                     if (Clear(game,new Vector3(plot.x,0,plot.y))) plots++;
                 Check(plots >= 3, "at least three usable prepared plots");
                 first=Find(game);
-                Check(game.CreateBase(first,0,0,false)==null,"zero igloo plan rejected");
+                Check(game.CreateBase(first,-1,0,false)==null,"negative igloo plan rejected");
+                Check(FortBaseSite.ValidPlan(0,0,null) && !FortBaseSite.ValidPlan(0,1,null), "zero igloo plan permits no roof cannons");
                 // Reserve a temporarily felled tree's mature footprint.
                 var treeRoot=new GameObject("Verification regrowing tree");treeRoot.transform.position=first;
                 treeRoot.AddComponent<BoxCollider>().size=new Vector3(2,6,2);

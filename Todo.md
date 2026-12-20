@@ -1,10 +1,10 @@
 # Defend the North Pole — ordered implementation plan
 
-Created: 20 December 2026. Status: proposed roadmap; implementation has not started.
+Created: 20 December 2026. Updated: 20 December 2026. Status: implementation in progress; completed work is recorded below.
 
 The aim is a Christmas strategy game where you can fight as your commander, build an economy and command an army. First make the current game accessible, finishable and reliable on two PCs. Then expand its strategy, worlds and stories. Every numbered step should leave a playable build.
 
-This plan follows a source review of the current project, settings, player instructions and handoff. No new Unity play session, physical touchscreen test or two-PC test was performed for this review. Previous verification in `AGENTS.md` is historical evidence, not fresh validation. The reported main-menu touch failure is an acceptance requirement; its exact device-specific cause still needs reproduction.
+The original plan followed a source review of the project, settings, player instructions and handoff. Subsequent implementation and local verification are recorded in the affected steps and completion record. Physical touchscreen and two-PC acceptance checks remain pending; simulated input and headless layout checks do not replace them.
 
 ## Decisions to clarify
 
@@ -26,9 +26,9 @@ Questions have been raised in the chat. The first new faction is now selected: *
 | Match endings | [SantaHealth](Assets/Scripts/SantaHealth.cs) immediately restores Santa after zero health. [SnowRocket](Assets/Scripts/SnowRocket.cs) damages `SnowmanTarget`; [DarkElfIndustry](Assets/Scripts/DarkElfIndustry.cs) has no equivalent health/death path. | Both sides need explicit defeat rules, a damage path and a shared result screen. Simply removing dwarf protection is insufficient. |
 | Host choice | [NorthPoleNetwork](Assets/Scripts/Networking/NorthPoleNetwork.cs) and [NorthPoleHome](Assets/Scripts/NorthPoleHome.cs) explicitly associate host with Santa and client with Evil Dwarf. Remote input and placement messages are dwarf-specific. | A character dropdown alone will not work. Player identity must be separated from faction and connection role. |
 | Mirror matches | `DarkElfIndustry.Instance`, `BaseBuildingGame.Instance`, one Santa reference and character-specific enemy targeting assume one of each faction. | Two Santas/two dwarfs need separate owners, wallets, production, targeting and cameras. |
-| Touch | Home uses IMGUI buttons. [NorthPoleInput](Assets/Scripts/NorthPoleInput.cs) polls primary touch for some world actions, but movement uses keys. Santa base selection in [BaseBuildingGame](Assets/Scripts/BaseBuilding/BaseBuildingGame.cs) checks mouse presses. | Repair the front door immediately, then verify the entire game without keyboard modifiers or a mouse. Keep Input System-only handling. |
+| Touch | Implemented runtime uGUI menus/gameplay controls, shared pointer ownership, touch movement/actions, software connection keyboard and camera gestures. Local simulated-input and headless checks passed; physical Yoga validation remains pending. | Finish handedness/training work and verify the full physical-device acceptance route. Keep Input System-only handling. |
 | Dwarf wealth | [SantaResources](Assets/Scripts/SantaResources.cs) already draws a small wood/stone/coal panel for the dwarf, and networking sends those balances. Santa has a much larger styled wealth/workforce panel. | Improve the existing dwarf display and verify the joining PC; do not assume its data is wholly missing. |
-| Workers | Gingerbread helpers already support wood gathering, building, dust collection and mixed gathering. The initial helper starts as a builder, but human plans do not automatically recruit a helper whose role was changed to gathering. | Add a clear automatic first-builder policy, then reuse job concepts for dwarf helpers. |
+| Workers | The initial helper now collects wood. Confirming a valid affordable plan with no builders recruits the nearest eligible helper; zero-igloo house-only plans work. | Automatic return to the previous role, a toggle, manual job locks and queued resource/availability retries remain Step 6 follow-ups. |
 | Workshop | [FortBaseSite](Assets/Scripts/BaseBuilding/FortBaseSite.cs) constructs the workshop and records completion; it has no workshop production/research queue. | The workshop is an excellent place for new gameplay, but needs production systems. |
 | Economy | Santa has wood and collectible pixie dust; stone/coal are present in the currency enum. Dwarf balances live separately in `DarkElfIndustry`. Dust currently has no recipe. | Give existing resources useful spending choices before adding many more. |
 | Terrain | [NorthPoleLandscape](Assets/Scripts/NorthPoleLandscape.cs) generates a fixed 440-metre landscape. Clearings, dwarf industry sites, navigation bounds and minimap mapping contain fixed assumptions. The two enabled Santa scenes are not a general level system. | Introduce map definitions and remove coordinate assumptions before producing many terrains or a level designer. |
@@ -45,30 +45,37 @@ Questions have been raised in the chat. The first new faction is now selected: *
 - Test the relevant solo modes and both Santa scenes until the map system replaces that requirement. For networking changes, use both host/client assignments when available. For touch changes, use a real touchscreen as well as simulated input.
 - A release gate includes a complete play session, readable UI, no blocking exceptions and a distributable build. Compilation alone does not pass it.
 - Update `Instructions.md`, the relevant `AGENTS.md` sections and the construction guide when implemented behaviour changes. Keep proposals here until they are delivered.
-- Use `[ ]` for planned work and `[x]` only after implementation and the stated checks pass. Record build location, date, evidence and remaining limitations alongside completion.
+- Update this file as work is completed. Use `Step N (done) — Title` for a fully completed step, and `Step N (partial) — Title` while any of its stated work or acceptance checks remain. Within a partial step, mark completed items `[x]` with `Step N.M (done)` labels; retain unfinished items as `[ ]`. Record date, actual checks, build location and limitations alongside completion. A local test result must not be recorded as physical-device or two-PC acceptance.
 
-## Step 1 — Preserve a working baseline and reproduce the critical problems
+## Step 1 (partial) — Preserve a working baseline and reproduce the critical problems
 
 **Priority: immediate. Depends on: nothing. Keep this bounded; it must not delay the first fixes.**
 
-- [ ] Preserve the existing multiplayer release and record the current source/build version without disturbing staged artwork.
-- [ ] Establish a short repeatable smoke route: Home → start/host/join → movement → harvest → place/build → manufacture one unit → leave → start solo again.
+- [x] **Step 1.1 (done)** — Preserve the existing multiplayer release and record source/build versions without disturbing staged artwork.
+- [x] **Step 1.2 (done)** — Establish the repeatable Home/start/host/join/movement/harvest/build/production/leave/solo smoke route in `Tools/Verification/SmokeRoute.md`.
+- [x] **Step 1.3 (done)** — Reproduce the missing-EventSystem Start failure with simulated Input System touch in an untouched scratch copy.
 - [ ] Reproduce the main-menu failure on the target touchscreen, recording Windows scaling, screen size, device and which controls respond. Include touch text entry into host address/port.
 - [ ] Check the current worker/art changes in a current verification copy before treating old checks as a baseline. Reuse relevant `NetworkPeerChecks`, construction and input helpers rather than creating an unrelated test framework.
 
 **Playable gate:** a known fallback build exists and the first touch failure has a reproducible description. Broader regression work continues alongside the next steps.
 
-## Step 2 — Make the menus touchable and give Evil Dwarf a proper HUD
+**Progress, 20 December 2026:** baseline manifests are in `baseline-before-menus` under the earlier touch evidence folder listed in the completion record. `BASELINE_TOUCH_HOME_FAILURE_REPRODUCED` records the simulated failure. Preserved fallback: `Builds/Windows-2026-12-19-Multiplayer`. Target-device reproduction/scaling and the complete current worker/art baseline remain open.
+
+## Step 2 (partial) — Make the menus touchable and give Evil Dwarf a proper HUD
 
 **Priority: immediate. Depends on: Step 1.**
 
-- [ ] Make Home, character choice, Start/Continue/Restart, Host/Join, connection cancellation, Return/Leave, settings and showreel navigation usable by touch.
-- [ ] Use a shared Unity UI input path. Recommended direction: migrate these screens in small slices to uGUI with `EventSystem` and `InputSystemUIInputModule`, using the packages already installed. Keep `activeInputHandler: 1`; enabling the legacy Input Manager is not the fix.
-- [ ] Give buttons generous physical targets, responsive layout and visible pressed/disabled states. Start with at least 48 logical pixels at the chosen reference scale, then verify the actual device. Add software-keyboard support for connection fields.
-- [ ] Replace the dwarf's small resource strip with a panel of equal prominence to Santa's: wood, stone, coal, selected job progress, unit count/cap and a clear owner/name. Add reserved spending and helpers when those features arrive.
-- [ ] Check touch release, dragging off a button and rapid taps. One contact must cause at most one action; UI touches must never fire or place something behind the panel.
+- [x] **Step 2.1 (done)** — Implement native touch menus for Home, character choice, Start/Continue/Restart, Host/Join, connection cancellation, Return/Leave, settings and showreels; exercise them with queued touches.
+- [x] **Step 2.2 (done)** — Use uGUI, `EventSystem` and `InputSystemUIInputModule` with shared input ownership and the existing Input System configuration.
+- [x] **Step 2.3 (done)** — Add large controls, pressed/disabled states, scrolling, UI scaling and a built-in connection-field keyboard.
+- [x] **Step 2.4 (done)** — Give Evil Dwarf a prominent wood/stone/coal, work-progress, owner and separate press/portal alive/cap display, including network snapshot fields. Add reserved spending/helpers when those later features arrive.
+- [x] **Step 2.5 (done)** — Check simulated release, dragged-off cancellation, concurrent touch and UI/world separation through the existing touch suite.
+- [x] **Step 2.6 (done)** — Fix Santa's clipped plan window with a pinned action footer and scrollbar; move the minimap top left and arrange Home/Settings/Camera/Follow in one top row.
+- [ ] Verify physical target sizes, Windows scaling, rapid finger taps and the complete fingers-only host/join/failure/leave route on the Yoga. Recheck the remote HUD on two physical PCs.
 
 **Playable gate:** start, join, leave and recover from a failed join using fingers only. The remote dwarf's balances update after chopping, mining and buying a building, without overlap at the target screen sizes.
+
+**Progress, 20 December 2026:** implementation/local checks complete; the physical playable gate remains open. `TOUCH_MENU_ALL_OK` passed both Santa scenes, and `MENU_PLAYER_BUILD_OK` records the touch release build. `Builds/Windows-2026-12-20-Touch` predates the later HUD and worker refinements. The latest HUD refinement passed 288 headless layout cases at simulated sizes/scales; no physical screen result is claimed.
 
 ## Step 3 — Let Evil Dwarf be defeated and give matches a real ending
 
@@ -97,30 +104,38 @@ Questions have been raised in the chat. The first new faction is now selected: *
 
 **Playable gate / Release A:** two people can start, finish and replay a LAN match on separate PCs. Local loopback or two processes on one PC does not satisfy this gate.
 
-## Step 5 — Finish touch-only gameplay, not just touch menus
+## Step 5 (partial) — Finish touch-only gameplay, not just touch menus
 
 **Priority: immediate. Depends on: Steps 2–4.**
 
-- [ ] Provide an on-screen movement stick or drag pad, attack, harvest/mine, run toggle, recenter, build, confirm and cancel. Let the player choose handedness and UI scale.
-- [ ] Keep one-finger world drag for camera movement; support pinch zoom and two-finger orbit. Provide visible camera/rotation buttons as alternatives. No essential action should require Alt, Shift, right-click or a hardware keyboard.
-- [ ] Create shared pointer ownership: UI, camera, targeting, selection and placement cannot all consume the same contact. Capture each finger until release; handle focus loss and cancelled touches.
-- [ ] Support simultaneous movement plus an action. Replace single-primary-touch assumptions where necessary. Keep the familiar mouse/keyboard controls working.
-- [ ] Migrate Santa's base/worker/house selection and the remaining gameplay panels to the shared input route. Include sliders, scrolling, minimap and showreels.
+- [x] **Step 5.1 (done)** — Provide on-screen movement, attack/aim, held harvest/mine, run, jump, recenter and build/confirm/cancel controls, plus UI scale choices.
+- [x] **Step 5.2 (done)** — Support world camera drag, pinch zoom, two-finger orbit and visible camera/placement rotation controls without keyboard modifiers.
+- [x] **Step 5.3 (done)** — Capture each UI contact through release and share ownership with camera/targeting/selection/placement, including focus-loss cleanup.
+- [x] **Step 5.4 (done)** — Support concurrent movement and a second-finger action through the existing gameplay/network input route.
+- [x] **Step 5.5 (done)** — Move Santa base/worker/house controls, sliders, scrolling, minimap touch and showreels onto the native/shared input route.
+- [ ] Add a handedness choice and verify the complete mouse/keyboard and physical multitouch routes on the target device.
 - [ ] Add a short touch training area: move, pan, shoot a target, gather, rotate a building and confirm/cancel it.
 
 **Playable gate:** play a complete match as each character with keyboard and mouse disconnected. Verify UI touches do not shoot, drags do not place, and two-finger gestures do not generate taps.
 
-## Step 6 — Automatically recruit the first gingerbread builder
+**Progress, 20 December 2026:** simulated touches passed movement/release, harvesting as both characters, helper/house roles, paid construction, aimed and second-finger shooting, camera gestures and accidental-placement guards. Latest panel layout checks passed separately. Handedness, the training area and complete physical-device/match acceptance remain open; match endings also depend on Step 3.
+
+## Step 6 (partial) — Automatically recruit the first gingerbread builder
 
 **Priority: early quality-of-life fix. Depends on: Steps 2 and 5; can be delivered earlier if isolated.**
 
-- [ ] Add **Auto builder: On** by default. When a confirmed build plan has an affordable next step, use an available builder first; otherwise temporarily assign the first eligible gingerbread helper to building.
-- [ ] Prefer the original helper when available, then the nearest eligible helper. Respect explicit manual job locks and an active construction step. Show “Building automatically; returns to wood gathering afterwards.”
-- [ ] When no plan needs him, let the initial helper gather wood. Check again when wood arrives, a new plan is accepted or a worker becomes available; the player must not need to toggle roles manually.
-- [ ] Preserve the previous role and release tree/dust claims correctly. Reserve/deduct the current step's cost once. Unaffordable plans show what is missing and do not repeatedly steal workers.
-- [ ] Show why building is waiting: resources, worker, blocked station or route. Provide an undo/role override.
+- [x] **Step 6.1 (done)** — Start Santa's first gingerbread helper as a wood collector, including the empty-crew spawn retry.
+- [x] **Step 6.2 (done)** — On accepted affordable plan confirmation, retain existing builders or convert exactly the nearest eligible available helper into a Builder and assign him to the site. The user's nearest-helper request supersedes the original-helper preference proposed here.
+- [x] **Step 6.3 (done)** — Release the recruited helper's gathering target, skip workers assigned elsewhere or temporarily blocked from the site, and avoid charges/recruitment for invalid, unaffordable or completed plans. Repeated confirmation does not duplicate payment or crew.
+- [x] **Step 6.4 (done)** — Add 0–4 igloo choices and house-only plans; zero igloos clears cannons and skips the first-igloo construction prerequisite. Existing manual role controls remain available.
+- [ ] Add the explicit **Auto builder: On/Off** setting and temporary-role tracking so automatically recruited helpers return to their previous job after work finishes. Current recruited helpers remain Builders.
+- [ ] Add explicit manual job locks and their status text. Existing active construction assignments are already protected from recruitment.
+- [ ] Reevaluate automatic recruitment when resources arrive or a helper becomes available, beyond the current accepted-plan trigger. Unaffordable house plans currently require resources and confirmation again.
+- [ ] Complete waiting explanations for resources, worker, blocked station/route, and an undo policy beyond the existing manual role override.
 
 **Playable gate / Release B:** switch the first cookie to gathering, queue a plan and watch him gather enough wood, build and return to his prior job without intervention. Repeat with multiple sites, manual locks, pause and a blocked approach.
+
+**Progress, 20 December 2026:** the user-requested startup, nearest-builder and zero-igloo behaviours are implemented. `HOUSE_PLAN_ALL_OK` passed 21 checks with simple test geometry, actual navigator/CharacterController travel and explicit scheduler ticks; the zero-choice UI check and 288 layout cases passed too. `wood-start-build.log` and `wood-start-checks.log` record the final startup refinement compile/build and retained recruitment checks. Full authored-scene startup and this broader automatic-return/queued-plan playable gate have not been run/passed.
 
 ## Step 7 — Separate player, faction, team and network role
 
@@ -506,4 +521,15 @@ Unity [ScriptableObject data containers](https://docs.unity3d.com/6000.1/Documen
 
 ## Completion record
 
-No implementation steps are complete yet. When a step ships, add its completion date, actual scope, build path, checks performed and known limitations here, and tick only the work that passed.
+Updated 20 December 2026. Completed substeps are marked `(done)` above. Steps 1, 2, 5 and 6 are partial because their remaining acceptance checks/features are listed explicitly. Steps 3–4 and 7–27 remain planned; no physical two-PC or match-ending release gate is complete.
+
+| Step | Completed work | Evidence and remaining scope |
+| --- | --- | --- |
+| 1 | Release preservation, source/build manifests, smoke route, simulated baseline touch failure | `CaptureBaseline.ps1`, `SmokeRoute.md`, `baseline-before-menus`, `BASELINE_TOUCH_HOME_FAILURE_REPRODUCED`. Physical Yoga reproduction/scaling and full current worker/art baseline remain. |
+| 2 | Native touch menus/input, software keyboard, prominent dwarf HUD, corrected Santa planner and top toolbar | `TOUCH_MENU_ALL_OK`, `MENU_PLAYER_BUILD_OK`; 288 later headless layout cases. Physical finger/remote two-PC acceptance remains. |
+| 5 | Native gameplay controls, pointer capture, concurrent actions, camera gestures and gameplay panels | Existing two-scene simulated touch suite and later layout checks. Handedness, training area and complete physical match remain. |
+| 6 | Wood-collector startup, accepted-plan nearest-builder recruitment, zero-igloo house-only construction | `HOUSE_PLAN_ALL_OK` (21 assertions), zero-choice check and `HUD_LAYOUT_ALL_OK` (288 cases), successful isolated player builds. Auto toggle/return, manual locks, queued retries and broader acceptance remain. |
+
+Earlier touch/baseline evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a292a5-7319-7711-b47c-7274247d63ee`. Later HUD/worker evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a29314-e823-77c1-b41c-4891779c0267`, especially `layout-checks-3.log`, `house-checks.log` and `wood-start-checks.log`. These are dated local reports, not new test runs during this documentation update.
+
+Preserved release: `Builds/Windows-2026-12-19-Multiplayer`. Touch release: `Builds/Windows-2026-12-20-Touch`; `menu-release-build.log` contains `MENU_PLAYER_BUILD_OK`. Later HUD/worker fixes are source changes with an isolated check-player build at the later evidence root's `layout-verify/Builds/HudLayout/HudLayout.exe`, not an updated distributable game release.
