@@ -69,7 +69,7 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
     void OnApplicationFocus(bool focused){if(!focused)drag=default;}
     void LateUpdate()
     {
-        if (NorthPoleHome.IsPaused) { drag=default; return; }
+        if (NorthPoleHome.LocalInputBlocked) { drag=default; return; }
         if(Target==null||view==null)return;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Home))Recenter();
         Rotate(((NorthPoleInput.Held(UnityEngine.InputSystem.Key.E)?1:0)-(NorthPoleInput.Held(UnityEngine.InputSystem.Key.Q)?1:0))*60*Time.deltaTime);

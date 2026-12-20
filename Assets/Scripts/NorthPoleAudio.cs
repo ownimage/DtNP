@@ -39,7 +39,7 @@ public sealed class NorthPoleAudio : MonoBehaviour
         for(int i=0;i<voices.Length;i++)if(voices[i]!=null)voices[i].volume=gains[i]*effectsVolume*scale;
     }
     void Update(){RefreshVoices();}
-    public static void Play(Shot kind,Vector3 position){if(Instance!=null)Instance.PlayShot(kind,position,false);}
+    public static void Play(Shot kind,Vector3 position){NorthPoleNetwork.PlaySound(kind,position);if(Instance!=null)Instance.PlayShot(kind,position,false);}
     public static void PlayImpact(Shot kind,Vector3 position){if(Instance!=null)Instance.PlayShot(kind,position,true);}
     void PlayShot(Shot kind,Vector3 position,bool impact)
     {

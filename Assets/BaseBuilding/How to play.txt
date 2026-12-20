@@ -14,6 +14,8 @@ Santa respawn: at zero health, Santa returns to clear ground in the courtyard of
 
 Works in SantaExploration and NorthPoleBaseBuilding. Stop and restart Play to load these changes; existing standalone executables require rebuilding.
 
+Two-player direct hosting: Home > Two players — Host / Join. Host plays Santa and the other PC joins as Evil Dwarf using the host's LAN address and TCP port (default 7777). Use the same complete game build on both PCs. The host owns construction, costs and combat; the joining dwarf's placements are confirmed by the host. Santa uses the normal base planner. Opening Home does not pause a network match; Leave match ends it for both players. F2 gameplay settings are single-player only. See Instructions.md for connection details.
+
 Resources and settings: stand still near a pine and hold R for 2.5 seconds to gather 10 wood. Santa starts with zero wood and one builder. The top-right WOOD counter shows your balance. Click Builders or Gatherers to cycle through helpers in that role.
 
 Click a gingerbread man and choose Builder or Wood gatherer. Builders wait for plans between jobs. Gatherers automatically chop trees for 10 wood each. Switching to Builder releases a tree immediately. A busy builder finishes the current step before switching to gathering. Plans wait if there are no builders.

@@ -31,7 +31,7 @@ public sealed class SantaResources : MonoBehaviour
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.LocalInputBlocked) return;
         using var guiScale=NorthPoleGui.Begin();
         var dwarf = NorthPoleHome.PlayingEvilDwarf ? DarkElfIndustry.Instance : null;
         if (dwarf != null)

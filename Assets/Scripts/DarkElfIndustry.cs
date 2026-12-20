@@ -79,7 +79,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
     public void Tick(float dt)
     {
         if(game==null||game.Player==null)return;
-        if(NorthPoleHome.PlayingEvilDwarf){TickPlayer(dt);return;}
+        if(NorthPoleNetwork.IsClient)return;
+        if(NorthPoleHome.DwarfIsPlayerControlled){TickPlayer(dt);return;}
         elapsed+=dt;working=false;
         if(game.EnemiesPaused){navigator.Stand(dt);Animate();return;}
         RunPress(dt);
@@ -131,6 +132,11 @@ public sealed class DarkElfIndustry : MonoBehaviour
     }
     public void RecordPlayerSnowman(){SnowmenMade++;}
     public void AddMineral(bool coal){if(coal)Coal+=5;else Stone+=10;}
+    public void ApplyNetworkResources(int wood,int stone,int coal,float progress)
+    {
+        if(!NorthPoleNetwork.IsClient)return;
+        Wood=wood;Stone=stone;Coal=coal;Progress=progress;
+    }
     float playerFallSpeed;
     void TickPlayer(float dt)
     {
@@ -140,9 +146,11 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var input=NorthPoleInput.Movement;
         var direction=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized*input.y+
             Vector3.ProjectOnPlane(camera.right,Vector3.up).normalized*input.x,1);
+        bool running=NorthPoleNetwork.IsHost?NorthPoleNetwork.DwarfRunning:NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift);
+        if(NorthPoleNetwork.IsHost)direction=NorthPoleNetwork.DwarfMovement;
         if(body.isGrounded&&playerFallSpeed<0)playerFallSpeed=-2;
         playerFallSpeed+=Physics.gravity.y*dt;
-        body.Move((direction*(NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift)?RunSpeed:5)+Vector3.up*playerFallSpeed)*dt);
+        body.Move((direction*(running?RunSpeed:5)+Vector3.up*playerFallSpeed)*dt);
         if(direction.sqrMagnitude>.01f){GetComponent<EvilDwarfBuilding>()?.StopMining();Face(transform.position+direction,dt);tree=null;Progress=0;}
         else
         {
@@ -164,14 +172,14 @@ public sealed class DarkElfIndustry : MonoBehaviour
                 nearest=candidate;best=distance;
             }
             if(tree!=nearest){tree=nearest;Progress=0;}
-            if(tree!=null&&body.isGrounded&&NorthPoleInput.Held(UnityEngine.InputSystem.Key.R))
+            if(tree!=null&&body.isGrounded&&NorthPoleNetwork.DwarfChopping)
             {
                 FaceWork(tree.transform.position,dt,true);working=true;Progress+=dt/ChopSeconds;
                 if(Progress>=1){if(tree.Fell(transform.position)){Wood+=HarvestableTree.WoodYield;TreesCut++;}tree=null;Progress=0;}
             }
             else Progress=0;
         }
-        if(animator!=null){animator.SetBool("Working",working);animator.SetFloat("Speed",direction.magnitude*(NorthPoleInput.Held(UnityEngine.InputSystem.Key.LeftShift)?RunSpeed:5));}
+        if(animator!=null){animator.SetBool("Working",working);animator.SetFloat("Speed",direction.magnitude*(running?RunSpeed:5));}
     }
     Vector3 EscapeGoal(Vector3 away)
     {
@@ -278,7 +286,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.LocalInputBlocked) return;
         using var guiScale=NorthPoleGui.Begin();
         if(NorthPoleHome.PlayingEvilDwarf)
             GUI.Box(new Rect(16,16,700,65),"EVIL DWARF — WASD / arrows: move • Shift: run • Hold R: chop / mine\nClick / tap snow to build • Home: follow Evil Dwarf\nWood: "+Wood+" • Stone: "+Stone+" • Coal: "+Coal+" • Chop: "+Mathf.RoundToInt(Progress*100)+"%");

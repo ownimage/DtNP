@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SantaExploration.unity
     guid: a8e03e5f3de228b4b9defc1e5a325439
+  - enabled: 1
+    path: Assets/Scenes/NorthPoleBaseBuilding.unity
+    guid: 1b7087075a0420b428b4c77d3cd8d143
   m_configObjects: {}

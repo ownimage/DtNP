@@ -39,6 +39,12 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
     Material ringMaterial;
     string message = "Click / tap empty snow to choose a building.";
     float mineProgress;
+    public float MiningFraction => mining!=null?mineProgress/DarkElfIndustry.MineSeconds:0;
+    float remoteMiningFraction;
+    public void ApplyNetworkMining(float value){remoteMiningFraction=value;}
+    string networkResult;
+    float networkResultUntil;
+    public void NetworkBuildResult(bool built,string reason){if(built)Close();message=networkResult=reason;networkResultUntil=Time.unscaledTime+3;}
     DarkElfStructure mining;
     Rect Panel => new Rect(NorthPoleGui.Width - 436, NorthPoleGui.Height - 416, 420, 400);
     Rect Option(int index) => new Rect(Panel.x + 12, Panel.y + 65 + index * 48, Panel.width - 24, 44);
@@ -177,14 +183,14 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
 
     void Update()
     {
-        bool active = NorthPoleHome.PlayingEvilDwarf && !NorthPoleHome.IsPaused;
+        if(NorthPoleNetwork.IsHost){if(!NorthPoleHome.IsPaused)TickBuildings(Time.deltaTime);return;}
+        bool active = NorthPoleHome.PlayingEvilDwarf && !NorthPoleHome.LocalInputBlocked;
         if (ring != null) ring.gameObject.SetActive(active && selected.HasValue && hasSite);
         if (accessRing != null) accessRing.gameObject.SetActive(active && selected.HasValue && hasSite);
         if (padRing != null) padRing.gameObject.SetActive(false);
         if (preview != null) preview.SetActive(active && selected.HasValue && hasSite);
         if (!active) { tracking = false; touchRotating=false; return; }
-        TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();
-        TickBuildings(Time.deltaTime);
+        if(!NorthPoleNetwork.IsClient){TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();TickBuildings(Time.deltaTime);}
         if (NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape)) Close();
         if (selected.HasValue && NorthPoleInput.MousePressed(1)) { rotating=!rotating; rotatePointer=NorthPoleInput.MousePosition; }
         if (selected.HasValue && rotating && !NorthPoleInput.TouchHeld && !touchRotating && !(NorthPoleInput.PrimaryTouch?.press.wasReleasedThisFrame ?? false))
@@ -274,13 +280,14 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
 
     public static bool ReservesGround(Vector3 point, float radius)
     {
-        if(Instance==null||!NorthPoleHome.PlayingEvilDwarf)return false;
+        if(Instance==null||!NorthPoleHome.DwarfIsPlayerControlled)return false;
         foreach(var job in Instance.jobs)if(job.structure!=null)foreach(var area in JobAreas(job))if(area.Near(point,radius))return true;
         return false;
     }
     public bool CanPlace(Choice choice,Vector3 point,out string reason) => CanPlace(choice,point,Quaternion.Euler(0,yaw,0),out reason);
     public bool CanPlace(Choice choice,Vector3 point,Quaternion rotation,out string reason)
     {
+        if(NorthPoleNetwork.IsClient)return NorthPoleNetwork.CheckPlacement(choice,point,rotation,out reason);
         point=SnowmanEnemyGame.Ground(point);var pad=Support(choice,point,rotation);
         if(pad.needed&&pad.Height>1.5f){reason=$"Terrain needs a foundation {pad.Height:F2} m high (maximum 1.50 m). Choose gentler ground.";return false;}
         float height=pad.needed?pad.top:point.y;
@@ -328,7 +335,8 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
     public bool TryBuild(Choice choice,Vector3 point,out string reason) => TryBuild(choice,point,Quaternion.Euler(0,yaw,0),out reason);
     public bool TryBuild(Choice choice,Vector3 point,Quaternion rotation,out string reason)
     {
-        if (!NorthPoleHome.PlayingEvilDwarf || NorthPoleHome.IsPaused) { reason = "Construction is paused."; return false; }
+        if(NorthPoleNetwork.IsClient)return NorthPoleNetwork.RequestBuild(choice,point,rotation,out reason);
+        if (!NorthPoleHome.DwarfIsPlayerControlled || NorthPoleHome.IsPaused) { reason = "Construction is paused."; return false; }
         if (!CanPlace(choice, point, rotation, out reason)) return false;
         Cost(choice, out int wood, out int stone, out int coal);
         if (!owner.CanAfford(wood, stone, coal)) { reason = "Insufficient resources. Chop trees or mine, then try again."; return false; }
@@ -390,7 +398,7 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
     public bool Mine(float dt, out Vector3 target)
     {
         target = default;
-        if (!NorthPoleHome.PlayingEvilDwarf || !NorthPoleInput.Held(UnityEngine.InputSystem.Key.R) || !GetComponent<CharacterController>().isGrounded)
+        if (!NorthPoleHome.DwarfIsPlayerControlled || !NorthPoleNetwork.DwarfChopping || !GetComponent<CharacterController>().isGrounded)
         { mining = null; mineProgress = 0; return false; }
         DarkElfStructure nearest = null; float best = 4.5f * 4.5f;
         foreach (var job in jobs)
@@ -467,15 +475,18 @@ public sealed class EvilDwarfBuilding : MonoBehaviour
         var rotation=Quaternion.Euler(0,yaw,0);var point=SnowmanEnemyGame.Ground(site);var pad=Support(selected.Value,point,rotation);
         bool clear=CanPlace(selected.Value,point,rotation,out var reason);ringMaterial.color=clear?Color.green:Color.red;
         message=reason+"\nRight-click or Alt + touch drag: rotate; left-click / tap: build. Escape: cancel.";
+        if(NorthPoleNetwork.BuildPending)message="Waiting for the host to confirm placement…\n"+message;
+        else if(NorthPoleNetwork.IsClient&&Time.unscaledTime<networkResultUntil)message=networkResult+"\n"+message;
         DrawOutline(ring,Area(Footprint(selected.Value),point,rotation));DrawOutline(accessRing,Area(ExitArea(selected.Value,pad),point,rotation));
         padRing.gameObject.SetActive(pad.needed);if(pad.needed)DrawOutline(padRing,PadArea(pad,point,rotation));
         UpdatePreview(rotation,pad);
     }
     void OnGUI()
     {
-        if (!NorthPoleHome.PlayingEvilDwarf || NorthPoleHome.IsPaused) return;
+        if (!NorthPoleHome.PlayingEvilDwarf || NorthPoleHome.LocalInputBlocked) return;
         using var scale = NorthPoleGui.Begin();
         if (mining != null) GUI.Box(new Rect(NorthPoleGui.Width / 2 - 180, NorthPoleGui.Height - 80, 360, 50), "Mining: " + Mathf.RoundToInt(mineProgress / DarkElfIndustry.MineSeconds * 100) + "% — hold R");
+        if(NorthPoleNetwork.IsClient&&remoteMiningFraction>0)GUI.Box(new Rect(NorthPoleGui.Width/2-180,NorthPoleGui.Height-80,360,50),"Mining: "+Mathf.RoundToInt(remoteMiningFraction*100)+"% — hold R");
         if (!menu && !selected.HasValue) return;
         GUI.Box(Panel, "EVIL DWARF CONSTRUCTION");
         var copy = new GUIStyle(GUI.skin.label) { wordWrap = true };

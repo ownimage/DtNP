@@ -130,7 +130,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.LocalInputBlocked) return;
         using var guiScale=NorthPoleGui.Begin();
         if(controller==null||terrain==null)return;
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
@@ -157,6 +157,14 @@ public sealed class NorthPoleMinimap : MonoBehaviour
             Fill(new Rect(0,u*Map.height,Map.width,1),new Color(.25f,.4f,.48f,.35f));
         }
         var game=SnowmanEnemyGame.Instance;
+        if(NorthPoleNetwork.IsClient)
+        {
+            foreach(var marker in NorthPoleNetwork.Markers)
+            {
+                var color=marker.kind==1?new Color(1,.15f,.13f):marker.kind==2?new Color(1,.4f,.05f):marker.kind==3?new Color(1,.72f,.1f):new Color(.1f,.8f,1);
+                Marker(marker.position,color,marker.kind==3?7:marker.kind==2?4:3);
+            }
+        }
         if(game!=null&&game.SpawnPoints!=null)foreach(var spawn in game.SpawnPoints)if(spawn!=null)Marker(spawn.position,new Color(.1f,.8f,1),3);
         var hats=TopHatSnowmanSpawns.Instance;
         if(hats!=null)foreach(var point in hats.Points)if(point!=null)Marker(point.position,new Color(1,.4f,.05f),4);

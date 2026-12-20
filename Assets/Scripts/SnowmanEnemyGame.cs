@@ -115,7 +115,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
-        if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F2))ShowSettings=!ShowSettings;
+        if(!NorthPoleNetwork.Active&&NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.F2))ShowSettings=!ShowSettings;
         if(Player==null||EnemiesPaused)return;
     }
     public void RegisterPress(Transform output) { SpawnPoints=new[]{output}; }
@@ -140,11 +140,11 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         if(EvilDwarfBuilding.PointerOverPanel()||NorthPoleHome.PointerOverButton||NorthPoleMinimap.PointerOverPanel())return true;
         if(Instance==null)return false;
         Vector2 p=NorthPoleGui.Pointer;
-        return SantaResources.PointerOverPanel()||Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p));
+        return SantaResources.PointerOverPanel()||!NorthPoleNetwork.Active&&(Instance.Toggle.Contains(p)||(Instance.ShowSettings&&Instance.Panel.Contains(p)));
     }
     void OnGUI()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.LocalInputBlocked || NorthPoleNetwork.Active) return;
         using var guiScale=NorthPoleGui.Begin();
         if(GUI.Button(Toggle,ShowSettings?"Hide settings  [F2]":"Settings  [F2]"))ShowSettings=!ShowSettings;
         if(!ShowSettings)return;

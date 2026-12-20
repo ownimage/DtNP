@@ -145,6 +145,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
             return;
         }
 
+        if(NorthPoleHome.LocalInputBlocked)return;
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))
         {
@@ -426,7 +427,7 @@ public sealed class BaseBuildingGame : MonoBehaviour
 
     void OnGUI()
     {
-        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
+        if ((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Sites==null)return;
         if(title==null){title=new GUIStyle(GUI.skin.label){fontSize=20,fontStyle=FontStyle.Bold};copy=new GUIStyle(GUI.skin.label){wordWrap=true,fontSize=14};}

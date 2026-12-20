@@ -35,7 +35,7 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
         if(prefab==null){Debug.LogError("Portal textured snowman prefab missing: run Import Textured Snowman.");return;}
         stonePrefab=Resources.Load<GameObject>("Buildings/StoneSnowman");
         if(stonePrefab==null){Debug.LogError("Stone snowman spawn prefab missing: run Import Stone Snowman Spawn Point.");return;}
-        if(NorthPoleHome.PlayingEvilDwarf)ConfigurePlayerMode();else RebuildPoints();
+        if(NorthPoleHome.DwarfIsPlayerControlled)ConfigurePlayerMode();else RebuildPoints();
     }
     void RebuildPoints()
     {
@@ -115,6 +115,6 @@ public sealed class TopHatSnowmanSpawns : MonoBehaviour
             if(TrySpawnAt(i))clocks[i]=0;
         }
     }
-    void Update(){if(NorthPoleHome.PlayingEvilDwarf)ConfigurePlayerMode();if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
+    void Update(){if(NorthPoleHome.DwarfIsPlayerControlled)ConfigurePlayerMode();if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     void OnDestroy(){if(Instance==this)Instance=null;}
 }

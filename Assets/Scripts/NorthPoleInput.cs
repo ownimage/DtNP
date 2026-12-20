@@ -5,8 +5,9 @@ using UnityEngine.InputSystem.Controls;
 // Shared device polling keeps gameplay and IMGUI pointer guards on the same backend.
 public static class NorthPoleInput
 {
-    public static bool Held(Key key) => Keyboard.current != null && Keyboard.current[key].isPressed;
-    public static bool Pressed(Key key) => Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
+    static bool Blocked => NorthPoleNetwork.Active && (!Application.isFocused || NorthPoleHome.LocalInputBlocked);
+    public static bool Held(Key key) => !Blocked && Keyboard.current != null && Keyboard.current[key].isPressed;
+    public static bool Pressed(Key key) => !Blocked && Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame;
     public static Vector2 Movement => new Vector2(
         (Held(Key.D) || Held(Key.RightArrow) ? 1 : 0) - (Held(Key.A) || Held(Key.LeftArrow) ? 1 : 0),
         (Held(Key.W) || Held(Key.UpArrow) ? 1 : 0) - (Held(Key.S) || Held(Key.DownArrow) ? 1 : 0));
@@ -25,9 +26,9 @@ public static class NorthPoleInput
         if (mouse == null) return null;
         return button == 0 ? mouse.leftButton : button == 1 ? mouse.rightButton : mouse.middleButton;
     }
-    public static bool MouseHeld(int button) => MouseButton(button)?.isPressed ?? false;
-    public static bool MousePressed(int button) => MouseButton(button)?.wasPressedThisFrame ?? false;
-    public static bool MouseReleased(int button) => MouseButton(button)?.wasReleasedThisFrame ?? false;
+    public static bool MouseHeld(int button) => !Blocked && (MouseButton(button)?.isPressed ?? false);
+    public static bool MousePressed(int button) => !Blocked && (MouseButton(button)?.wasPressedThisFrame ?? false);
+    public static bool MouseReleased(int button) => !Blocked && (MouseButton(button)?.wasReleasedThisFrame ?? false);
 }
 
 internal enum CameraDragMode { Move, Orbit, Zoom }

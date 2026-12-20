@@ -46,7 +46,7 @@ public sealed class SantaHarvesting : MonoBehaviour
     }
     void OnGUI()
     {
-        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
+        if ((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)) return;
         using var guiScale=NorthPoleGui.Begin();
         if(Target==null||!Target.CanHarvest)return;
         float x=NorthPoleGui.Width/2-150,y=NorthPoleGui.Height-80;
