@@ -1,6 +1,6 @@
 # Defend the North Pole — ordered implementation plan
 
-Created: 20 December 2026. Updated: 20 December 2026. Status: implementation in progress; completed work is recorded below.
+Created: 20 December 2026. Updated: 21 December 2026. Status: implementation in progress; completed work is recorded below.
 
 The aim is a Christmas strategy game where you can fight as your commander, build an economy and command an army. First make the current game accessible, finishable and reliable on two PCs. Then expand its strategy, worlds and stories. Every numbered step should leave a playable build.
 
@@ -77,20 +77,27 @@ Questions have been raised in the chat. The first new faction is now selected: *
 
 **Progress, 20 December 2026:** implementation/local checks complete; the physical playable gate remains open. `TOUCH_MENU_ALL_OK` passed both Santa scenes, and `MENU_PLAYER_BUILD_OK` records the touch release build. `Builds/Windows-2026-12-20-Touch` predates the later HUD and worker refinements. The latest HUD refinement passed 288 headless layout cases at simulated sizes/scales; no physical screen result is claimed.
 
-## Step 3 — Let Evil Dwarf be defeated and give matches a real ending
+## Step 3 (partial) — Let Evil Dwarf be defeated and give matches a real ending
 
 **Priority: immediate. Depends on: Steps 1–2.**
 
-- [ ] Add a small shared damage/death contract, adapting existing Santa/snowman behaviour. Give Evil Dwarf health, readable damage feedback and a death state that stops movement, harvesting and new production commands.
-- [ ] Route rockets, splash damage and cannon hits through it. Update touch targeting too: the current bazooka tap path recognises snowman targets. Dwarf must be targetable with a finger.
-- [ ] Introduce **Commander Duel**: a defeated commander loses. Disable Santa's unconditional full-health recovery in this mode. Preserve the existing recovery behaviour in an explicitly named Sandbox mode.
-- [ ] Give the player dwarf a short, telegraphed axe attack with range, cooldown and obstacle checks so he can directly fight Santa. Combat and chopping must be distinct actions; no damage from a harvesting animation alone.
-- [ ] Rebalance the AI dwarf's 12 m/s evasion. Use a territory/leash and moments of commitment while working so he can be caught; immunity must not be replaced by endless running.
-- [ ] Add host-owned match states: loading, playing, finished. Broadcast one result, winner and reason; stop combat/economy together. Show Victory/Defeat/Draw with Return Home and a two-player rematch agreement. Define simultaneous deaths as a draw.
-- [ ] Resolve defeat before retiring the commander object, so snapshots, cameras and queued work cannot fail on a missing actor while the result is being sent.
-- [ ] Distinguish surrender from connection failure. A dropped connection reports an interrupted match, rather than falsely claiming a combat victory.
+- [x] **Step 3.1 (done)** — Add a small shared damage/death contract, adapting existing Santa/snowman behaviour. Give Evil Dwarf health, readable damage feedback and a death state that stops movement, harvesting and new production commands.
+- [x] **Step 3.2 (done)** — Route rockets, splash damage and cannon hits through it. Update touch targeting too: the current bazooka tap path recognises snowman targets. Dwarf must be targetable with a finger.
+- [x] **Step 3.3 (done)** — Introduce **Commander Duel**: a defeated commander loses. Disable Santa's unconditional full-health recovery in this mode. Preserve the existing recovery behaviour in an explicitly named Sandbox mode.
+- [x] **Step 3.4 (done)** — Give the player dwarf a short, telegraphed axe attack with range, cooldown and obstacle checks so he can directly fight Santa. Combat and chopping must be distinct actions; no damage from a harvesting animation alone.
+- [x] **Step 3.5 (done)** — Rebalance the AI dwarf's 12 m/s evasion. Use a territory/leash and moments of commitment while working so he can be caught; immunity must not be replaced by endless running.
+- [x] **Step 3.6 (done)** — Add host-owned match states: loading, playing, finished. Broadcast one result, winner and reason; stop combat/economy together. Show Victory/Defeat/Draw with Return Home and a two-player rematch agreement. Define simultaneous deaths as a draw.
+- [x] **Step 3.7 (done)** — Resolve defeat before retiring the commander object, so snapshots, cameras and queued work cannot fail on a missing actor while the result is being sent.
+- [x] **Step 3.8 (done)** — Distinguish surrender from connection failure. A dropped connection reports an interrupted match, rather than falsely claiming a combat victory.
+
+- [ ] Complete the physical two-PC/finger acceptance route with this release, including readable result/factory controls and a full human-played win/loss/rematch.
 
 **Playable gate:** complete a solo win and loss, and a network win and loss, with both PCs agreeing. No extra charges, spawns or damage occur after the result. Touch can hit the dwarf. A rematch starts cleanly.
+
+
+**Progress, 21 December 2026:** all eight implementation substeps above are complete. Added Army helpers and per-house L1–L3 factory upgrades at the user's request, documented in Step 16.1 and `Instructions.md`. Unity 6000.6.8f1 compilation and standalone check/release builds passed. `DuelChecks` passed **192 assertions** across six headless process runs: 36 solo checks per scene, plus 39 host / 21 client checks per scene pair. Both Santa scenes passed solo victory/defeat/draw/replay/Sandbox, actual rocket and gumdrop hits, dwarf aim-ray targeting, exact upgrade costs/caps/newborn levels/retained existing levels, three volley sizes, axe windup/cooldown/cover/dodge, frozen results, network win/loss/draw/surrender, four rematches and interruption. The second network pair also loaded the host's base scene from the client's exploration startup. Final gameplay logs have no runtime exceptions. The test runner invokes gameplay entry points, uses configured combat positions and terminal damage in some outcome cases; it is not a complete human session or physical finger test.
+
+Complete release: `Builds/Windows-2026-12-21-CommanderDuel`; distributable: `Builds/DefendTheNorthPole-CommanderDuel-Windows-2026-12-21.zip`. The packaged non-development executable passed a headless two-process start/handshake/disconnect smoke check; runtime test helpers are absent. Runtime sources match the verification copy. Prior release folders/ZIPs and staged artwork are preserved. Evidence: `C:/Users/Keith/.codex/visualizations/2026/12/21/01a298b7-c34d-7912-a31d-248018fc8ce7`, particularly `check-build-verified.log`, `solo-final.log`, `solo-base-final.log`, `network-*-final.log`, `release-build.log`, `release-smoke.json` and `release-files.json`. A known bindpose warning remains in client logs, also present in the prior touch-network baseline. No desktop control or rendered UI review was performed. Step 3 remains **partial solely at its physical two-PC/finger acceptance gate**; Step 4's LAN/performance/device work remains open.
 
 ## Step 4 — Prove the current two-player game on two physical PCs
 
@@ -257,9 +264,11 @@ Questions have been raised in the chat. The first new faction is now selected: *
 
 **Playable gate:** make, cancel, equip and use one product from each supported category on either PC. A blocked doorway holds output without charging again or creating duplicates.
 
-## Step 16 — Add attack upgrades that change tactics
+## Step 16 (partial) — Add attack upgrades that change tactics
 
 **Depends on: Steps 12, 14–15. Numbers below are initial tuning proposals.**
+
+- [x] **Step 16.1 (done)** — User-requested early slice (21 December 2026): Army gingerbread role, 1/2/3 gumdrop volleys and per-house factory upgrades for future helpers, with 100/150/200-percent wood/dust work rate. L2 costs 40 wood + 10 dust; L3 costs 80 wood + 25 dust. Broader research branches below remain planned. Verification is recorded under Step 3.
 
 - [ ] Add two research tiers and a small choice of unit specialisations. Cap stacking, display exact effects and show research to the owning remote player. Decide whether each upgrade is faction-wide or per-unit in its definition.
 
@@ -521,15 +530,19 @@ Unity [ScriptableObject data containers](https://docs.unity3d.com/6000.1/Documen
 
 ## Completion record
 
-Updated 20 December 2026. Completed substeps are marked `(done)` above. Steps 1, 2, 5 and 6 are partial because their remaining acceptance checks/features are listed explicitly. Steps 3–4 and 7–27 remain planned; no physical two-PC or match-ending release gate is complete.
+Updated 21 December 2026. Steps 1, 2, 3, 5, 6 and 16 are partial; completed substeps are marked `(done)`. Step 3 implementation and local two-scene solo/network verification are complete, with a packaged Windows release. Physical two-PC/finger acceptance remains open. Other roadmap steps remain planned.
 
 | Step | Completed work | Evidence and remaining scope |
 | --- | --- | --- |
 | 1 | Release preservation, source/build manifests, smoke route, simulated baseline touch failure | `CaptureBaseline.ps1`, `SmokeRoute.md`, `baseline-before-menus`, `BASELINE_TOUCH_HOME_FAILURE_REPRODUCED`. Physical Yoga reproduction/scaling and full current worker/art baseline remain. |
 | 2 | Native touch menus/input, software keyboard, prominent dwarf HUD, corrected Santa planner and top toolbar | `TOUCH_MENU_ALL_OK`, `MENU_PLAYER_BUILD_OK`; 288 later headless layout cases. Physical finger/remote two-PC acceptance remains. |
+| 3 | Commander Duel/Sandbox, damageable dwarf, axe attack, bounded evasion, shared results/draw/surrender/interruption and mutual rematch | `DuelChecks`: 192 assertions across both scenes; `DUEL_PLAYER_BUILD_OK`; complete 2026-12-21 CommanderDuel folder/ZIP. Physical LAN/finger/full human session gate remains. |
+| 16 | Early requested slice: Army helpers, gumdrop volleys and independent L1–L3 factory upgrades for future helpers | Costs, newborn levels, retained old levels, work rates and actual projectile damage passed in both scenes. Broader research/specialisation remains. |
 | 5 | Native gameplay controls, pointer capture, concurrent actions, camera gestures and gameplay panels | Existing two-scene simulated touch suite and later layout checks. Handedness, training area and complete physical match remain. |
 | 6 | Wood-collector startup, accepted-plan nearest-builder recruitment, zero-igloo house-only construction | `HOUSE_PLAN_ALL_OK` (21 assertions), zero-choice check and `HUD_LAYOUT_ALL_OK` (288 cases), successful isolated player builds. Auto toggle/return, manual locks, queued retries and broader acceptance remain. |
 
 Earlier touch/baseline evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a292a5-7319-7711-b47c-7274247d63ee`. Later HUD/worker evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a29314-e823-77c1-b41c-4891779c0267`, especially `layout-checks-3.log`, `house-checks.log` and `wood-start-checks.log`. These are dated local reports, not new test runs during this documentation update.
 
 Preserved release: `Builds/Windows-2026-12-19-Multiplayer`. Touch release: `Builds/Windows-2026-12-20-Touch`; `menu-release-build.log` contains `MENU_PLAYER_BUILD_OK`. Later HUD/worker fixes are source changes with an isolated check-player build at the later evidence root's `layout-verify/Builds/HudLayout/HudLayout.exe`, not an updated distributable game release.
+
+Latest complete release: `Builds/Windows-2026-12-21-CommanderDuel`; ZIP: `Builds/DefendTheNorthPole-CommanderDuel-Windows-2026-12-21.zip`. This includes the earlier touch/HUD/worker refinements as well as the new duel and Army/factory work.

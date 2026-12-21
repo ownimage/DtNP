@@ -13,4 +13,4 @@ Ask for a short desktop-access session before focusing the Editor/Game view, usi
 7. Repeat relevant menus at 1920×1080, 1280×720 and 3840×2160, with the menu UI scale choices. On the Yoga also record Windows scaling and test fingers with the mouse unused.
 8. Check the Editor/player logs for compilation/runtime errors, verify clean recovery and retain the complete verified build folder. Record which steps were simulated, automated with a mouse or performed on physical hardware.
 
-Current matches have no combat victory condition; smoke checks exit through Home/Leave. Match endings belong to Todo Step 3.
+Current Commander Duel checks: defeat each commander, agree on Victory/Defeat, test same-frame draw, verify the frozen world, request a rematch from one side (must wait), then both (must reload cleanly). Test Home > Surrender separately from a dropped connection (Interrupted). Tap Evil Dwarf to fire and use the Axe button independently of Work. Test factory upgrades with insufficient/exact balances and confirm future helpers inherit L2/L3 while old helpers keep their level. Record physical two-PC/finger evidence separately from headless checks.

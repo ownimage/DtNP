@@ -13,12 +13,12 @@ public sealed class SantaResources : MonoBehaviour
     public int Stone => balances[1];
     public int Coal => balances[2];
     public int PixieDust => balances[3];
-    public void AddPixieDust(int amount){if(amount>0)balances[3]=(int)System.Math.Min(int.MaxValue,(long)balances[3]+amount);}
-    public void AddWood(int amount){if(amount>0)balances[0]=(int)System.Math.Min(int.MaxValue,(long)balances[0]+amount);}
+    public void AddPixieDust(int amount){if(NorthPoleMatch.CanChange&&amount>0)balances[3]=(int)System.Math.Min(int.MaxValue,(long)balances[3]+amount);}
+    public void AddWood(int amount){if(NorthPoleMatch.CanChange&&amount>0)balances[0]=(int)System.Math.Min(int.MaxValue,(long)balances[0]+amount);}
     public bool TrySpend(NorthPoleCurrency currency,int amount)
     {
         int index=(int)currency;
-        if(index<0||index>=balances.Length||amount<0||balances[index]<amount)return false;
+        if(!NorthPoleMatch.CanChange||index<0||index>=balances.Length||amount<0||balances[index]<amount)return false;
         balances[index]-=amount;return true;
     }
     public static Rect Panel => NorthPoleHome.PlayingEvilDwarf

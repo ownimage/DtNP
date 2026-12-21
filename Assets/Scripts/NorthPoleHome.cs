@@ -9,7 +9,7 @@ public sealed class NorthPoleHome : MonoBehaviour
     public static bool PlayingEvilDwarf { get; private set; }
     static bool selectedEvilDwarf;
     public const string SantaObjective = "Santa: hold R to gather wood. Build three bases with walls, four igloos, four cannons, a Gingerbread House (20 wood) and Santa's Workshop.";
-    public static bool IsPaused => NorthPoleNetwork.Active ? !NorthPoleNetwork.InMatch : instance != null && instance.page != Page.Level;
+    public static bool IsPaused => NorthPoleMatch.Finished || (NorthPoleNetwork.Active ? !NorthPoleNetwork.InMatch : instance != null && instance.page != Page.Level);
     public static bool LocalInputBlocked => IsPaused || instance != null && instance.page != Page.Level || SettingsInputBlocked;
     internal static bool SettingsInputBlocked => NorthPoleMenuUI.Active && !NorthPoleNetwork.Active && SnowmanEnemyGame.Instance != null && SnowmanEnemyGame.Instance.ShowSettings;
     public static bool DwarfIsPlayerControlled => PlayingEvilDwarf || NorthPoleNetwork.IsHost;
@@ -33,7 +33,7 @@ public sealed class NorthPoleHome : MonoBehaviour
     {
         if (levelStarted) { Restart(); return; }
         PlayingEvilDwarf = selectedEvilDwarf;
-        levelStarted = true; initialPlayerFollowPending = true; Resume();
+        levelStarted = true; initialPlayerFollowPending = true; NorthPoleMatch.Begin(); Resume();
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -47,6 +47,7 @@ public sealed class NorthPoleHome : MonoBehaviour
     {
         if (instance != null) return;
         instance = new GameObject("North Pole home").AddComponent<NorthPoleHome>();
+        instance.gameObject.AddComponent<NorthPoleMatch>();
         instance.level = santa.gameObject.scene;
         instance.showreels = new NorthPoleShowreels(santa);
         instance.gameObject.AddComponent<NorthPoleMenuUI>().Initialize(instance);
@@ -62,6 +63,7 @@ public sealed class NorthPoleHome : MonoBehaviour
             NorthPoleNetwork.LevelLoaded();
         }
         else if (!restarting) instance.OpenHome();
+        else NorthPoleMatch.Begin();
     }
 
     internal void OpenHome()
@@ -76,6 +78,7 @@ public sealed class NorthPoleHome : MonoBehaviour
 
     internal void Resume()
     {
+        if(NorthPoleMatch.Finished)return;
         if(DwarfIsPlayerControlled && !NorthPoleNetwork.IsClient)TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();
         Time.timeScale = NorthPoleNetwork.InMatch ? 1 : previousTimeScale;
         AudioListener.pause = previousAudioPause;
@@ -100,6 +103,7 @@ public sealed class NorthPoleHome : MonoBehaviour
     public static void NetworkStarted()
     {
         if (instance == null) return;
+        NorthPoleMatch.Begin();
         instance.previousTimeScale = 1;
         instance.previousAudioPause = false;
         instance.page = Page.Level;
@@ -122,9 +126,10 @@ public sealed class NorthPoleHome : MonoBehaviour
 #endif
     }
 
-    void Restart()
+    internal void Restart()
     {
         PlayingEvilDwarf = selectedEvilDwarf;
+        previousTimeScale = 1;
         Time.timeScale = previousTimeScale;
         AudioListener.pause = previousAudioPause;
         page = Page.Restarting;

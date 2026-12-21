@@ -1,20 +1,23 @@
 using UnityEngine;
 
-public sealed class SantaHealth : MonoBehaviour
+public sealed class SantaHealth : MonoBehaviour, INorthPoleDamageable
 {
     public float Health { get; private set; } = 100;
     public int HitsTaken { get; private set; }
     public float DisplayHealth { get; private set; } = 100;
     public bool Invulnerable => Time.time < protectedUntil;
+    public NorthPoleSide Side => NorthPoleSide.Santa;
+    public bool IsDead => Health <= 0;
     Vector3 start;
     float hitUntil,respawnUntil,protectedUntil;
     void Awake(){start=transform.position;}
     public void Damage(float amount)
     {
-        if(amount<=0||Invulnerable)return;
+        if(!NorthPoleMatch.CanChange||IsDead||amount<=0||float.IsNaN(amount)||Invulnerable)return;
         HitsTaken++;Health=Mathf.Max(0,Health-amount);hitUntil=Time.time+.2f;
         protectedUntil=Time.time+1; // A crowd cannot drain Santa instantly.
         if(Health>0)return;
+        if(!NorthPoleMatch.Sandbox){NorthPoleMatch.Defeated(Side);return;}
         var player=GetComponent<SantaPlayer>();
         var bases=BaseBuildingGame.Instance;
         Vector3 point=default;

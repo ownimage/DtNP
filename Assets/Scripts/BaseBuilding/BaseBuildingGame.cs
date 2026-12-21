@@ -26,8 +26,9 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
         SpawnHelper(Player.transform.position, HelperRole.WoodGatherer);
     }
 
-    internal bool SpawnHelper(Vector3 origin, HelperRole role)
+    internal bool SpawnHelper(Vector3 origin, HelperRole role, FortBaseSite factory = null)
     {
+        if(!NorthPoleMatch.CanChange)return false;
         var body = kit.elf.GetComponent<CharacterController>();
         float scale = kit.elf.transform.localScale.y;
         float radius = body.radius * scale + .06f;
@@ -44,6 +45,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
             Physics.IgnoreCollision(capsule, Player.GetComponent<CharacterController>());
             foreach (var other in helpers) Physics.IgnoreCollision(capsule, other.GetComponent<CharacterController>());
             var helper = model.GetComponent<ElfBuilder>();
+            helper.SetFactory(factory, factory != null ? factory.FactoryLevel : 1);
             helper.SetRole(role);
             helpers.Add(helper);
             return true;
@@ -59,7 +61,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
         float distance = float.PositiveInfinity;
         foreach (var helper in helpers)
         {
-            if (helper == null || helper.Site != null || !helper.CanVisit(site)) continue;
+            if (helper == null || helper.Role == HelperRole.Army || helper.Site != null || !helper.CanVisit(site)) continue;
             float candidateDistance = (helper.transform.position - site.transform.position).sqrMagnitude;
             if (candidateDistance >= distance) continue;
             nearest = helper; distance = candidateDistance;
@@ -75,6 +77,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     {
         foreach (var helper in helpers)
         {
+            if(helper.Role == HelperRole.Army)continue;
             var current = helper.Site;
             if (current != null && (current.Busy || current.CrewCount <= 1)) continue;
             bool recruit = helper.Role != HelperRole.Builder;
@@ -117,7 +120,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     {
         get
         {
-            float height = managingHouse || SelectedHelper != null ? 300 :
+            float height = managingHouse || SelectedHelper != null ? 420 :
                 Selected == null && !candidate.HasValue ? 222 :
                 470 + (plannedCannons > 0 ? 28 + 32 * plannedCannons : 0);
             return new Rect(16, NorthPoleGui.Height - height - 16, 390, height);
@@ -154,6 +157,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
+        helpers.RemoveAll(h=>h==null);
         if (helpers.Count == 0) SpawnHelper(Player.transform.position, HelperRole.WoodGatherer);
         DispatchBuilders();
         if (NorthPoleHome.PlayingEvilDwarf)
@@ -406,6 +410,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     public static string RoleName(HelperRole role) => role switch
     {
         HelperRole.Builder => "Builder",
+        HelperRole.Army => "Army",
         HelperRole.PixieDustCollector => "Pixie dust collector",
         HelperRole.Gatherer => "Gatherer",
         _ => "Wood collector"
@@ -414,7 +419,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     HelperRole RoleButtons(HelperRole choice)
     {
         var saved = GUI.backgroundColor;
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 5; i++)
         {
             var role = (HelperRole)i;
             GUI.backgroundColor = choice == role ? new Color(.25f, .95f, .65f) : saved;
@@ -436,25 +441,30 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
             GUI.Label(new Rect(x, y + 33, 360, 30), RoleName(helper.Role) + "  /  " + helper.Activity, copy);
             var choice = RoleButtons(helper.RequestedRole);
             if (choice != helper.RequestedRole) helper.SetRole(choice);
-            GUI.Label(new Rect(x, y + 166, 360, 66), helper.Role != helper.RequestedRole
+            GUI.Label(new Rect(x, y + 212, 360, 66), helper.Role != helper.RequestedRole
                 ? "Will become a " + RoleName(helper.RequestedRole).ToLowerInvariant() + " after this construction step."
                 : helper.Role == HelperRole.Builder ? "Takes queued build orders and waits between plans."
+                : helper.Role == HelperRole.Army ? $"L{helper.Level}: fires {helper.Level} gumdrop buttons at nearby enemies."
                 : helper.Role == HelperRole.Gatherer ? "Collects the nearest wood or dust at 80% work rate; normal travel speed."
                 : helper.Role == HelperRole.PixieDustCollector ? "Collects 5 pixie dust per clump in 2 seconds."
                 : "Collects wood for Santa until you change this role.", copy);
             Vector3 point = NorthPoleGui.WorldToScreenPoint(Camera.main, helper.transform.position + Vector3.up * 2);
             if (point.z > 0) GUI.Box(new Rect(point.x - 75, NorthPoleGui.Height - point.y - 25, 150, 24), RoleName(helper.Role));
-            if (GUI.Button(new Rect(x, y + 242, 362, 32), "Done")) SelectedHelper = null;
+            if (GUI.Button(new Rect(x, y + 370, 362, 32), "Done")) SelectedHelper = null;
         }
         else
         {
             GUI.Label(new Rect(x, y, 360, 30), "Gingerbread House", title);
             GUI.Label(new Rect(x, y + 33, 360, 30), Selected.siteName + "  /  New helpers", copy);
             Selected.OutputRole = RoleButtons(Selected.OutputRole);
-            Selected.Heating = GUI.Toggle(new Rect(x, y + 166, 360, 24), Selected.Heating,
+            Selected.Heating = GUI.Toggle(new Rect(x, y + 212, 360, 24), Selected.Heating,
                 $"Heat house ({SantaResources.FuelCost} wood per helper)");
-            GUI.Label(new Rect(x, y + 196, 360, 34), Selected.HeatStatus, copy);
-            if (GUI.Button(new Rect(x, y + 242, 362, 32), "Back to base plan")) managingHouse = false;
+            GUI.Label(new Rect(x, y + 242, 360, 34), Selected.HeatStatus, copy);
+            GUI.Label(new Rect(x,y+280,360,42),$"Factory L{Selected.FactoryLevel}; future helpers only",copy);
+            GUI.enabled=Selected.CanUpgradeFactory;
+            if(GUI.Button(new Rect(x,y+326,362,38),Selected.UpgradeDescription))Selected.UpgradeFactory();
+            GUI.enabled=true;
+            if (GUI.Button(new Rect(x, y + 370, 362, 32), "Back to base plan")) managingHouse = false;
         }
     }
 

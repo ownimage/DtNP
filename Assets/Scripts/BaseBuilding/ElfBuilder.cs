@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum HelperRole { WoodGatherer, Builder, PixieDustCollector, Gatherer }
+public enum HelperRole { WoodGatherer, Builder, PixieDustCollector, Gatherer, Army }
 
 [RequireComponent(typeof(CharacterController))]
-public sealed class ElfBuilder : MonoBehaviour
+public sealed partial class ElfBuilder : MonoBehaviour
 {
     public GameObject hammer;
     CharacterController controller;
@@ -25,7 +25,7 @@ public sealed class ElfBuilder : MonoBehaviour
     public HarvestableTree Tree { get; private set; }
     public PixieDustClump Dust { get; private set; }
     readonly HashSet<PixieDustClump> rejectedDust = new();
-    public float GatheringEfficiency => Role == HelperRole.Gatherer ? .8f : 1f;
+    public float GatheringEfficiency => (Role == HelperRole.Gatherer ? .8f : 1f) * (1 + (Level-1)*.5f);
     readonly HashSet<HarvestableTree> rejected = new();
     FortBaseSite blockedSite;
     Vector3 approach, lastPosition;
@@ -34,7 +34,7 @@ public sealed class ElfBuilder : MonoBehaviour
     public bool Arrived => !hasDestination;
     public HelperRole Role { get; private set; }
     public HelperRole RequestedRole { get; private set; }
-    public string Activity => Site != null ? Site.JobName :
+    public string Activity => Role == HelperRole.Army ? $"Army L{Level}: {Level} gumdrop buttons / volley" : Site != null ? Site.JobName :
         Role == HelperRole.Builder ? "Available for construction" :
         Dust != null ? (Working ? "Collecting pixie dust" : "Walking to pixie dust") :
         Tree != null ? (Working ? "Chopping wood" : "Walking to a tree") :
@@ -43,6 +43,7 @@ public sealed class ElfBuilder : MonoBehaviour
 
     public void SetRole(HelperRole role)
     {
+        if(!NorthPoleMatch.CanChange || !System.Enum.IsDefined(typeof(HelperRole),role))return;
         RequestedRole = role;
         if (role == Role || (Site != null && Site.Busy && Working)) return;
         if (Site != null) Site.ReleaseWorker(this);
@@ -309,7 +310,8 @@ public sealed class ElfBuilder : MonoBehaviour
         Vector3 start = transform.position;
         if (Site == null)
         {
-            if (Role == HelperRole.WoodGatherer) GatherWood(dt);
+            if (Role == HelperRole.Army) TickArmy(dt);
+            else if (Role == HelperRole.WoodGatherer) GatherWood(dt);
             else if (Role == HelperRole.PixieDustCollector || Role == HelperRole.Gatherer) Gather(dt);
             else navigator.Stand(dt);
         }

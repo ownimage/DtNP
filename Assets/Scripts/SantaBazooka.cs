@@ -27,7 +27,7 @@ public class SantaBazooka : MonoBehaviour
     void CancelAim(){pendingShot=false;hasAim=false;aimHeld=false;if(pose!=null)pose.ClearAimPoint();}
     Vector3 CursorAim() => AimFromScreen(NorthPoleInput.MousePosition,out _);
 
-    Vector3 AimFromScreen(Vector2 position,out SnowmanTarget target)
+    Vector3 AimFromScreen(Vector2 position,out MonoBehaviour target)
     {
         var camera=Camera.main;var ray=camera.ScreenPointToRay(position);
         target=null;
@@ -40,7 +40,8 @@ public class SantaBazooka : MonoBehaviour
             if(aimHits[i].transform.IsChildOf(transform)||aimHits[i].distance>=nearest)continue;
             nearest=aimHits[i].distance;aim=aimHits[i].point;hitTransform=aimHits[i].transform;
         }
-        if(hitTransform!=null)target=hitTransform.GetComponentInParent<SnowmanTarget>();
+        if(hitTransform!=null)target=NorthPoleDamage.Target(hitTransform.GetComponent<Collider>());
+        if(!NorthPoleDamage.Hostile(target,NorthPoleSide.Santa))target=null;
         if(float.IsPositiveInfinity(nearest)&&new Plane(Vector3.up,Vector3.up).Raycast(ray,out float enter))aim=ray.GetPoint(enter);
         return aim;
     }
@@ -88,7 +89,7 @@ public class SantaBazooka : MonoBehaviour
     }
     public bool TryFire()
     {
-        if(!pendingShot||!hasAim||muzzle==null||Time.time<nextShot)return false;
+        if(!NorthPoleMatch.CanChange||GetComponent<SantaHealth>()?.IsDead==true||!pendingShot||!hasAim||muzzle==null||Time.time<nextShot)return false;
         if(Time.time>pendingUntil){pendingShot=false;return false;}
         Vector3 facing;
         if(player!=null&&player.IsMoving)facing=player.MovementDirection;
@@ -109,8 +110,16 @@ public class SantaBazooka : MonoBehaviour
         NorthPoleAudio.Play(NorthPoleAudio.Shot.Bazooka,muzzle.position);
         nextShot=Time.time+.65f;pendingShot=false;ShotsFired++;return true;
     }
+    float nextAiShot;
     void Update()
     {
+        if(NorthPoleHome.PlayingEvilDwarf && !NorthPoleNetwork.Active && !NorthPoleHome.IsPaused)
+        {
+            var dwarf=DarkElfIndustry.Instance;
+            if(dwarf!=null && Vector3.Distance(transform.position,dwarf.transform.position)<35 && Time.time>=nextAiShot)
+            { RequestShot(dwarf.transform.position+Vector3.up*1.2f);nextAiShot=Time.time+2.2f; }
+            return;
+        }
         if((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)||Camera.main==null||Time.timeScale==0||muzzle==null||!Application.isFocused)
         {
             tapTouchId=null;
@@ -135,7 +144,7 @@ public class SantaBazooka : MonoBehaviour
     }
     void LateUpdate()
     {
-        if((NorthPoleHome.LocalInputBlocked || NorthPoleHome.PlayingEvilDwarf)||!hasAim||muzzle==null)return;
+        if(NorthPoleHome.IsPaused||NorthPoleNetwork.IsClient||!hasAim||muzzle==null)return;
         // The RTS camera moves in LateUpdate; use its finished pose for aiming.
         if(aimHeld&&Camera.main!=null)aimPoint=CursorAim();
         AimAt(aimPoint,Time.deltaTime);TryFire();

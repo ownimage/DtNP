@@ -48,7 +48,7 @@ public class SantaPlayer : MonoBehaviour
 
     void Update()
     {
-        if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleHome.IsPaused || GetComponent<SantaHealth>()?.IsDead == true) return;
         if (NorthPoleHome.PlayingEvilDwarf) { BuildThreeBases(Time.deltaTime); return; }
         Move(NorthPoleInput.Movement,
             NorthPoleInput.RunHeld, NorthPoleInput.JumpPressed, Time.deltaTime);

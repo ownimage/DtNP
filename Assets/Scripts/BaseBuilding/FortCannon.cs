@@ -17,7 +17,7 @@ public sealed class FortCannon : MonoBehaviour
         new[] { new Vector2(-.32f, -.31f), new Vector2(.32f, -.31f), new Vector2(-.32f, .31f), new Vector2(.32f, .31f) }
     };
     readonly Transform[] barrels = new Transform[MaxLevel];
-    SnowmanTarget target;
+    MonoBehaviour target;
     const float RecoilSeconds = .24f;
     float nextSearch, nextShot, recoilTime;
 
@@ -54,8 +54,9 @@ public sealed class FortCannon : MonoBehaviour
             nextSearch = Time.time + .4f;
             float best = 22 * 22;
             target = null;
-            foreach (var enemy in FindObjectsByType<SnowmanTarget>())
+            foreach (var enemy in FindObjectsByType<MonoBehaviour>())
             {
+                if (!NorthPoleDamage.Hostile(enemy, NorthPoleSide.Santa)) continue;
                 float distance = (enemy.transform.position - transform.position).sqrMagnitude;
                 if (distance < best) { best = distance; target = enemy; }
             }
@@ -65,7 +66,7 @@ public sealed class FortCannon : MonoBehaviour
         if (!AimAt(aim, Time.deltaTime) || Time.time < nextShot) return;
         // Use one sight line for the entire volley. Each SnowRocket still collides independently.
         if (!Physics.Raycast(muzzle.position, (aim - muzzle.position).normalized, out var hit, 22,
-            ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.collider.GetComponentInParent<SnowmanTarget>() != target)
+            ~(1 << 2), QueryTriggerInteraction.Ignore) || NorthPoleDamage.Target(hit.collider) != target)
             return;
         for (int i = 0; i < Level; i++)
         {

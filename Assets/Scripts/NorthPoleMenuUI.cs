@@ -58,16 +58,17 @@ public sealed partial class NorthPoleMenuUI : MonoBehaviour, INorthPoleLocalUI
         if (home == null || canvas == null) return;
         canvas.scaleFactor = NorthPoleGui.Scale;
         content.sizeDelta = touchControls.sizeDelta = new Vector2(Width, Height);
-        bool game = home.CurrentPage == NorthPoleHome.Page.Level && (!NorthPoleNetwork.Active || NorthPoleNetwork.InMatch);
+        bool game = !NorthPoleMatch.Finished && home.CurrentPage == NorthPoleHome.Page.Level && (!NorthPoleNetwork.Active || NorthPoleNetwork.InMatch);
         var encounter = SnowmanEnemyGame.Instance;
         bool settings = !NorthPoleNetwork.Active && encounter != null && encounter.ShowSettings;
         var reels = home.Showreels;
-        string next = $"{home.CurrentPage}:{home.LevelStarted}:{home.SelectedEvilDwarf}:{NorthPoleNetwork.Active}:{NorthPoleNetwork.InMatch}:{Screen.width}:{Screen.height}:{NorthPoleUIInput.ScalePreference}:{settings}:{encounter?.SettingsTab}:{reels.CurrentName}:{cameraMenu}:{NorthPoleMinimap.Instance?.Visible}:{BaseBuildingGame.Instance?.UIKey}:{EvilDwarfBuilding.Instance?.UIKey}";
+        string next = $"{NorthPoleMatch.Finished}:{NorthPoleMatch.Sandbox}:{NorthPoleMatch.Instance?.Result}:{home.CurrentPage}:{home.LevelStarted}:{home.SelectedEvilDwarf}:{NorthPoleNetwork.Active}:{NorthPoleNetwork.InMatch}:{Screen.width}:{Screen.height}:{NorthPoleUIInput.ScalePreference}:{settings}:{encounter?.SettingsTab}:{reels.CurrentName}:{cameraMenu}:{NorthPoleMinimap.Instance?.Visible}:{BaseBuildingGame.Instance?.UIKey}:{EvilDwarfBuilding.Instance?.UIKey}";
         if (key != next)
         {
             key = next; bindings.Clear();
             CloseKeyboard(); Clear(content);
-            if (NorthPoleNetwork.Active && !NorthPoleNetwork.InMatch) BuildWaiting();
+            if (NorthPoleMatch.Finished) BuildResult();
+            else if (NorthPoleNetwork.Active && !NorthPoleNetwork.InMatch) BuildWaiting();
             else if (settings) BuildSettings();
             else if (game) BuildGame();
             else if (home.CurrentPage == NorthPoleHome.Page.Showreels)
@@ -186,11 +187,11 @@ public sealed partial class NorthPoleMenuUI : MonoBehaviour, INorthPoleLocalUI
         {
             Label(list, new Rect(16, 8, width - 48, 90), "The match keeps running while Home is open.\nYour character stops until you return.");
             Button(list, new Rect(24, 118, width - 64, 72), "Return to match", home.Resume);
-            Button(list, new Rect(24, 210, width - 64, 72), "Leave match", NorthPoleNetwork.Leave); return;
+            Button(list, new Rect(24, 210, width - 64, 72), "Surrender", NorthPoleNetwork.Surrender); return;
         }
         Button(list, new Rect(24, 12, (width - 80) / 2, 72), "Play as Santa", () => { home.SelectedEvilDwarf = false; Rebuild(); }, !home.SelectedEvilDwarf);
         Button(list, new Rect(width / 2, 12, (width - 80) / 2, 72), "Play as Evil Dwarf", () => { home.SelectedEvilDwarf = true; Rebuild(); }, home.SelectedEvilDwarf);
-        Label(list, new Rect(24, 92, width - 64, 80), home.SelectedEvilDwarf ? "Chop wood, mine stone and coal, and build your snowman industry." : "Gather wood, assign gingerbread helpers and build your North Pole bases.");
+        Button(list,new Rect(24,92,width-64,72),NorthPoleMatch.Sandbox ? "Mode: Sandbox (Santa recovers)" : "Mode: Commander Duel",()=>{NorthPoleMatch.Sandbox=!NorthPoleMatch.Sandbox;Rebuild();},enabled:()=>!home.LevelStarted);
         Button(list, new Rect(24, 184, width - 64, 64), "Continue level", home.Resume, enabled: () => home.LevelStarted);
         Button(list, new Rect(24, 260, width - 64, 72), home.LevelStarted ? "Restart level" : "Start level", home.StartSelectedLevel);
         Button(list, new Rect(24, 348, width - 64, 64), "Two players — Host / Join", () => home.Navigate(NorthPoleHome.Page.Network));

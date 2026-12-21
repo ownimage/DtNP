@@ -40,8 +40,8 @@ public sealed class SnowmanNose : MonoBehaviour
             if(showreelImpact!=null)showreelImpact();
             else
             {
-                var health=hit.GetComponentInParent<SantaHealth>();
-                if(health!=null)health.Damage(2);
+                var health=NorthPoleDamage.Target(hit);
+                if(NorthPoleDamage.Hostile(health,NorthPoleSide.Dwarf))((INorthPoleDamageable)health).Damage(2);
                 NorthPoleAudio.PlayImpact(NorthPoleAudio.Shot.Carrot,transform.position+direction*nearest);
             }
             Destroy(gameObject);enabled=false;return;

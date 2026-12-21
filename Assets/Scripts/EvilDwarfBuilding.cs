@@ -336,6 +336,7 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
     public bool TryBuild(Choice choice,Vector3 point,out string reason) => TryBuild(choice,point,Quaternion.Euler(0,yaw,0),out reason);
     public bool TryBuild(Choice choice,Vector3 point,Quaternion rotation,out string reason)
     {
+        if(NorthPoleMatch.Finished){reason="The match has finished.";return false;}
         if(NorthPoleNetwork.IsClient)return NorthPoleNetwork.RequestBuild(choice,point,rotation,out reason);
         if (!NorthPoleHome.DwarfIsPlayerControlled || NorthPoleHome.IsPaused) { reason = "Construction is paused."; return false; }
         if (!CanPlace(choice, point, rotation, out reason)) return false;

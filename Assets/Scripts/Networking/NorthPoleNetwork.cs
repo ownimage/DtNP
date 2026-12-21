@@ -8,10 +8,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(-10000)]
-public sealed class NorthPoleNetwork : MonoBehaviour
+public sealed partial class NorthPoleNetwork : MonoBehaviour
 {
     enum Role { Host, Client }
-    enum Message : byte { Hello = 1, Welcome, Ready, World, Applied, Start, Input, Build, BuildResult, Placement, PlacementResult, Heartbeat, Sound }
+    enum Message : byte { Hello = 1, Welcome, Ready, World, Applied, Start, Input, Build, BuildResult, Placement, PlacementResult, Heartbeat, Sound, Axe, Result, Surrender, RematchVote, Rematch }
     public struct Marker { public byte kind; public Vector3 position; public float fraction; }
     static NorthPoleNetwork instance;
     static bool commandLineChecked;
@@ -219,6 +219,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
                 var movement = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(camera.forward, Vector3.up).normalized * input.y
                     + Vector3.ProjectOnPlane(camera.right, Vector3.up).normalized * input.x, 1);
                 SendInput(movement, allowed && NorthPoleInput.RunHeld, allowed && NorthPoleInput.WorkHeld);
+                if (allowed && NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Q)) RequestAxe();
             }
         }
         catch (IOException error) { End("Connection closed: " + error.Message); }
@@ -227,6 +228,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
     void LateUpdate() { if (role == Role.Client && prepared) world.Interpolate(); }
     void Receive(Message message, BinaryReader r)
     {
+        if(ReceiveMatch(message,r))return;
         if (message == Message.Hello && role == Role.Host && !welcomed)
         {
             int version = r.ReadInt32(); string fingerprint = r.ReadString();
@@ -343,7 +345,8 @@ public sealed class NorthPoleNetwork : MonoBehaviour
         w.Write(dwarf.Wood); w.Write(dwarf.Stone); w.Write(dwarf.Coal); w.Write(dwarf.Progress);
         w.Write(EvilDwarfBuilding.Instance.MiningFraction);
         w.Write(PressAlive); w.Write(PressCap); w.Write(PortalAlive); w.Write(PortalCap);
-        w.Write(BaseBuildingGame.Instance.Player.GetComponent<SantaHealth>().DisplayHealth);
+        w.Write(BaseBuildingGame.Instance.Player.GetComponent<SantaHealth>().Health);
+        w.Write(dwarf.GetComponent<DwarfHealth>().Health);
         markers.Clear();
         foreach (var target in FindObjectsByType<SnowmanTarget>()) markers.Add(new Marker { kind = 1, position = target.transform.position, fraction = target.HealthFraction });
         foreach (var point in TopHatSnowmanSpawns.Instance.Points) if (point != null) markers.Add(new Marker { kind = 2, position = point.position });
@@ -362,6 +365,7 @@ public sealed class NorthPoleNetwork : MonoBehaviour
         portalAlive = NorthPoleWorldSync.Count(r, TopHatSnowmanSpawns.MaximumPopulation);
         portalCap = NorthPoleWorldSync.Count(r, TopHatSnowmanSpawns.MaximumPopulation);
         santaHealth = r.ReadSingle();
+        DarkElfIndustry.Instance.GetComponent<DwarfHealth>().ApplyNetworkHealth(r.ReadSingle());
         markers.Clear();
         for (int i = 0, count = NorthPoleWorldSync.Count(r, 2000); i < count; i++) markers.Add(new Marker { kind = r.ReadByte(), position = NorthPoleWorldSync.Vector(r), fraction = r.ReadSingle() });
     }
@@ -370,6 +374,11 @@ public sealed class NorthPoleNetwork : MonoBehaviour
     {
         if (instance != this) return;
         LastMessage = reason; Debug.Log("NETWORK_MATCH_ENDED " + reason);
+        if(running && NorthPoleMatch.Instance!=null)
+        {
+            NorthPoleMatch.Finish(NorthPoleMatch.Outcome.Interrupted,reason);
+            CloseSession(reason);return;
+        }
         running = false; connection?.Dispose(); world?.Dispose(); Application.runInBackground=previousRunInBackground; instance = null;
         Destroy(gameObject);
         NorthPoleHome.ReturnFromNetwork();

@@ -4,7 +4,7 @@ public sealed partial class BaseBuildingGame
 {
     float optionsScrollPosition = 1;
     string optionsScrollKey;
-    internal string UIKey => $"{Selected?.GetEntityId()}:{SelectedHelper?.GetEntityId()}:{SelectedHelper?.RequestedRole}:{managingHouse}:{candidate.HasValue}:{plannedIgloos}:{plannedCannons}:{plannedWalls}:{plannedHouse}:{plannedWorkshop}:{string.Join(",", plannedLevels)}:{Selected?.HasHouse}:{Selected?.HasWorkshop}";
+    internal string UIKey => $"{Selected?.GetEntityId()}:{SelectedHelper?.GetEntityId()}:{SelectedHelper?.RequestedRole}:{managingHouse}:{candidate.HasValue}:{plannedIgloos}:{plannedCannons}:{plannedWalls}:{plannedHouse}:{plannedWorkshop}:{string.Join(",", plannedLevels)}:{Selected?.HasHouse}:{Selected?.HasWorkshop}:{Selected?.FactoryLevel}";
     internal static Rect NativePanel
     {
         get
@@ -21,7 +21,7 @@ public sealed partial class BaseBuildingGame
         bool planning = Selected != null || candidate.HasValue;
         var panel = ui.Panel(root, area, "Santa construction and jobs");
         float footerHeight = assignment ? 84 : planning ? 156 : 0;
-        float optionsHeight = assignment ? 374 : !planning ? 200 : 588 + plannedCannons * 70 + (Selected != null && Selected.HasHouse ? 222 : 148);
+        float optionsHeight = assignment ? 640 : !planning ? 200 : 588 + plannedCannons * 70 + (Selected != null && Selected.HasHouse ? 222 : 148);
         string viewKey = $"{Selected?.GetEntityId()}:{SelectedHelper?.GetEntityId()}:{managingHouse}:{candidate.HasValue}";
         if (optionsScrollKey != viewKey) { optionsScrollKey = viewKey; optionsScrollPosition = 1; }
         var list = ui.Scroll(panel, new Rect(0, 0, area.width, area.height - footerHeight), optionsHeight, "Base options — scroll for more", true);
@@ -35,7 +35,7 @@ public sealed partial class BaseBuildingGame
             var house = Selected;
             ui.Label(list, new Rect(12, 8, 430, 50), worker != null ? worker.name : "Gingerbread House", 25);
             ui.LiveLabel(list, new Rect(12, 62, 430, 66), () => worker != null ? worker.Activity : house != null ? house.HeatStatus : "", 21);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
             {
                 var role = (HelperRole)i;
                 bool selected = worker != null ? worker.RequestedRole == role : house != null && house.OutputRole == role;
@@ -46,8 +46,13 @@ public sealed partial class BaseBuildingGame
                 }, selected);
             }
             if (worker == null && house != null)
-                ui.Choice(list, new Rect(12, 300, 436, 60), $"Heat house ({SantaResources.FuelCost} wood / helper)", () => house.Heating, value => house.Heating = value);
-            else ui.LiveLabel(list, new Rect(12, 298, 430, 64), () => worker != null && worker.RequestedRole != worker.Role ? "Changes role after the current construction step." : "Role applies to this helper. House roles apply to future helpers.", 20);
+                ui.Choice(list, new Rect(12, 378, 436, 60), $"Heat house ({SantaResources.FuelCost} wood / helper)", () => house.Heating, value => house.Heating = value);
+            else ui.LiveLabel(list, new Rect(12, 378, 430, 100), () => worker != null && worker.RequestedRole != worker.Role ? "Changes role after the current construction step." : "Role applies to this helper. House roles apply to future helpers.", 20);
+            if(worker==null && house!=null)
+            {
+                ui.LiveLabel(list,new Rect(12,450,430,80),()=> $"Factory L{house.FactoryLevel}: future helpers fire {house.FactoryLevel} buttons and gather at {100+(house.FactoryLevel-1)*50}%. Existing helpers keep their level.",20);
+                ui.Button(list,new Rect(12,540,436,78),house.UpgradeDescription,()=>{house.UpgradeFactory();ui.Rebuild();},enabled:()=>house.CanUpgradeFactory);
+            }
             ui.Button(footer, new Rect(12, 12, 436, 60), "Done", () => { SelectedHelper = null; managingHouse = false; ui.Rebuild(); }); return;
         }
         ui.Label(list, new Rect(12, 4, 436, 48), "NORTH POLE OUTPOSTS", 25);

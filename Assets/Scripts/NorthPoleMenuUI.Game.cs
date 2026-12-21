@@ -52,7 +52,7 @@ public sealed partial class NorthPoleMenuUI
     void BuildWealth()
     {
         float width = 560, left = Width - width - 16;
-        var panel = Panel(content, new Rect(left, 12, width, NorthPoleHome.PlayingEvilDwarf ? 168 : 122), "Player resources");
+        var panel = Panel(content, new Rect(left, 12, width, NorthPoleHome.PlayingEvilDwarf ? 208 : 122), "Player resources");
         if (NorthPoleHome.PlayingEvilDwarf)
         {
             Label(panel, new Rect(12, 4, width - 24, 34), NorthPoleNetwork.IsClient ? "YOUR EVIL DWARF • JOINING PLAYER" : "YOUR EVIL DWARF", 23).color = Gold;
@@ -67,16 +67,17 @@ public sealed partial class NorthPoleMenuUI
                 float mine = EvilDwarfBuilding.Instance != null ? EvilDwarfBuilding.Instance.DisplayMiningFraction : 0;
                 float chop = DarkElfIndustry.Instance != null ? DarkElfIndustry.Instance.Progress : 0;
                 return mine > 0 ? $"Mining {Mathf.RoundToInt(mine * 100)}% • hold Work / R" : chop > 0 ? $"Chopping {Mathf.RoundToInt(chop * 100)}% • hold Work / R" : "Stand near a tree/mine, then hold Work";
-            }, 20); return;
+            }, 20);
+            LiveLabel(panel,new Rect(12,164,width-24,36),()=> $"HEALTH {DarkElfIndustry.Instance?.GetComponent<DwarfHealth>()?.Health:0}/100 • Axe: Q / Axe attack",22); return;
         }
         var game = BaseBuildingGame.Instance;
         LiveLabel(panel, new Rect(8, 4, width - 16, 45), () => game == null ? "Loading resources…" : $"WOOD {game.Inventory.Wood:N0}     PIXIE DUST {game.Inventory.PixieDust:N0}", 27).color = Gold;
-        string[] jobs = { "Wood", "Builders", "Dust", "Gatherers" };
-        for (int i = 0; i < 4; i++)
+        string[] jobs = { "Wood", "Builders", "Dust", "Gatherers", "Army" };
+        for (int i = 0; i < 5; i++)
         {
             var role = (HelperRole)i;
-            var button = Button(panel, new Rect(8 + i * 138, 56, 130, 58), jobs[i], () => { game.CycleHelper(role); Rebuild(); }, enabled: () => game != null && game.RoleCount(role) > 0);
-            var label = button.GetComponentInChildren<UnityEngine.UI.Text>(); int index = i;
+            var button = Button(panel, new Rect(8 + i * 110, 56, 103, 58), jobs[i], () => { game.CycleHelper(role); Rebuild(); }, enabled: () => game != null && game.RoleCount(role) > 0);
+            var label = button.GetComponentInChildren<UnityEngine.UI.Text>(); label.fontSize = 18; int index = i;
             bindings.Add(() => { if (label != null) label.text = jobs[index] + "\n" + (game != null ? game.RoleCount(role) : 0); });
         }
     }
@@ -90,7 +91,7 @@ public sealed partial class NorthPoleMenuUI
         work.gameObject.AddComponent<NorthPoleTouchPad>().Work = true;
         Label(work, new Rect(4, 0, 162, 64), "Hold Work\nChop / mine", 22);
         Button(touchControls, new Rect(0, 0, 170, 56), "Run on / off", () => NorthPoleUIInput.Run = !NorthPoleUIInput.Run);
-        Button(touchControls, new Rect(0, 0, 170, 56), "Jump", () => NorthPoleUIInput.Jump = true);
+        Button(touchControls, new Rect(0, 0, 170, 56), "Jump / Axe", () => {if(NorthPoleHome.PlayingEvilDwarf)DwarfAxe.Request();else NorthPoleUIInput.Jump = true;});
         Button(touchControls, new Rect(0, 0, 170, 56), "Ground aim", () => NorthPoleUIInput.AimAtGround = !NorthPoleUIInput.AimAtGround);
     }
     void PositionTouchControls()
@@ -102,7 +103,8 @@ public sealed partial class NorthPoleMenuUI
         Place((RectTransform)touchControls.GetChild(2), new Rect(x - 190, Height - 156, 170, 56));
         Place((RectTransform)touchControls.GetChild(3), new Rect(x - 190, Height - 220, 170, 56));
         Place((RectTransform)touchControls.GetChild(4), new Rect(x, Height - 258, 170, 56));
-        touchControls.GetChild(3).gameObject.SetActive(!NorthPoleHome.PlayingEvilDwarf);
+        touchControls.GetChild(3).gameObject.SetActive(true);
+        touchControls.GetChild(3).GetComponentInChildren<UnityEngine.UI.Text>().text=NorthPoleHome.PlayingEvilDwarf ? "Axe attack" : "Jump";
         touchControls.GetChild(4).gameObject.SetActive(!NorthPoleHome.PlayingEvilDwarf);
         touchControls.GetChild(2).GetComponentInChildren<UnityEngine.UI.Text>().text = NorthPoleUIInput.Run ? "Run: ON" : "Run: off";
         touchControls.GetChild(4).GetComponentInChildren<UnityEngine.UI.Text>().text = NorthPoleUIInput.AimAtGround ? "Ground aim: ON" : "Ground aim: off";

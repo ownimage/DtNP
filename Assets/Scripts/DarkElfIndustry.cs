@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class DarkElfIndustry : MonoBehaviour
 {
     public const int StoneMineWood=30,CoalMineWood=40,PressStone=40,PressCoal=20,CoalPerSnowman=2;
-    public const float RunSpeed=12,ChopSeconds=2.5f,MineSeconds=5,BuildMineSeconds=8,BuildPressSeconds=12;
+    public const float RunSpeed=7,ChopSeconds=2.5f,MineSeconds=5,BuildMineSeconds=8,BuildPressSeconds=12;
     public static DarkElfIndustry Instance { get; private set; }
     public enum Task { GatherWood,BuildStoneMine,MineStone,BuildCoalMine,MineCoal,BuildPress,FuelPress }
     public Task CurrentTask { get; private set; }
@@ -33,7 +33,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
     HarvestableTree tree;
     Vector3 treeApproach,fleeGoal;
     readonly HashSet<HarvestableTree> rejected=new HashSet<HarvestableTree>();
-    float retryAt,elapsed,pressClock;
+    float retryAt,elapsed,pressClock,evadeUntil,commitUntil;
+    Vector3 territory;
     bool working;
     Vector2 statusScroll;
     public static void Begin(SnowmanEnemyGame encounter)
@@ -48,7 +49,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void Awake(){Instance=this;body=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();navigator=new DarkElfNavigator(transform,body);}
     public void Initialize(SnowmanEnemyGame encounter)
     {
-        game=encounter;
+        game=encounter;territory=transform.position;
+        gameObject.AddComponent<DwarfHealth>();gameObject.AddComponent<DwarfAxe>();
         gameObject.AddComponent<EvilDwarfBuilding>();
         ClearBuildingTrees();
         foreach(var actor in FindObjectsByType<CharacterController>())if(actor!=body)Physics.IgnoreCollision(body,actor);
@@ -78,21 +80,23 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     public void Tick(float dt)
     {
-        if(game==null||game.Player==null)return;
+        if(!NorthPoleMatch.CanChange||GetComponent<DwarfHealth>()?.IsDead==true||game==null||game.Player==null)return;
         if(NorthPoleNetwork.IsClient)return;
         if(NorthPoleHome.DwarfIsPlayerControlled){TickPlayer(dt);return;}
         elapsed+=dt;working=false;
         if(game.EnemiesPaused){navigator.Stand(dt);Animate();return;}
         RunPress(dt);
         var away=Vector3.ProjectOnPlane(transform.position-game.Player.transform.position,Vector3.up);
-        if(away.magnitude<10&&!Evading){Evading=true;fleeGoal=EscapeGoal(away);}
+        if(away.magnitude<3.2f)GetComponent<DwarfAxe>()?.TryAttack();
+        if(GetComponent<DwarfAxe>()?.Attacking==true){navigator.Stand(dt);working=true;Animate();return;}
+        if(away.magnitude<10&&!Evading&&elapsed>=commitUntil){Evading=true;evadeUntil=elapsed+2;fleeGoal=EscapeGoal(away);}
         if(Evading)
         {
-            if(away.magnitude>=16){Evading=false;if(tree!=null)navigator.SetWorkTree(tree);}
+            if(away.magnitude>=16||elapsed>=evadeUntil){Evading=false;commitUntil=elapsed+4;if(tree!=null)navigator.SetWorkTree(tree);}
             else
             {
                 navigator.ReleaseWorkTreeWhenClear();
-                if(navigator.MoveTo(fleeGoal,dt,RunSpeed)||navigator.Failed)fleeGoal=EscapeGoal(away);
+                if(navigator.MoveTo(fleeGoal,dt,5.5f)||navigator.Failed)fleeGoal=EscapeGoal(away);
                 Animate();return;
             }
         }
@@ -121,7 +125,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     public bool CanAfford(int wood,int stone,int coal) => Wood>=wood&&Stone>=stone&&Coal>=coal;
     public bool Spend(int wood,int stone,int coal)
     {
-        if(wood<0||stone<0||coal<0||!CanAfford(wood,stone,coal))return false;
+        if(!NorthPoleMatch.CanChange||GetComponent<DwarfHealth>()?.IsDead==true||wood<0||stone<0||coal<0||!CanAfford(wood,stone,coal))return false;
         Wood-=wood;Stone-=stone;Coal-=coal;return true;
     }
     public void RecordPlayerBuilding(DarkElfStructure building)
@@ -131,7 +135,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         else Press=building;
     }
     public void RecordPlayerSnowman(){SnowmenMade++;}
-    public void AddMineral(bool coal){if(coal)Coal+=5;else Stone+=10;}
+    public void AddMineral(bool coal){if(!NorthPoleMatch.CanChange)return;if(coal)Coal+=5;else Stone+=10;}
     public void ApplyNetworkResources(int wood,int stone,int coal,float progress)
     {
         if(!NorthPoleNetwork.IsClient)return;
@@ -141,6 +145,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void TickPlayer(float dt)
     {
         if(Camera.main==null)return;
+        if(GetComponent<DwarfAxe>()?.Attacking==true){working=true;Animate();return;}
         Evading=false;working=false;
         var camera=Camera.main.transform;
         var input=NorthPoleInput.Movement;
@@ -186,7 +191,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         if(away.sqrMagnitude<.1f)away=Vector3.right;
         foreach(float angle in new[]{0f,45f,-45f,90f,-90f,135f,-135f})
         {
-            var goal=SnowmanEnemyGame.Ground(transform.position+Quaternion.Euler(0,angle,0)*away.normalized*20);
+            var goal=SnowmanEnemyGame.Ground(territory+Vector3.ClampMagnitude(transform.position+Quaternion.Euler(0,angle,0)*away.normalized*12-territory,38));
             if(navigator.Clear(goal))return goal;
         }
         return SnowmanEnemyGame.Ground(transform.position+Vector3.forward*8);

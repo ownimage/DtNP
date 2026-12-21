@@ -1,9 +1,10 @@
 using UnityEngine;
-public class SnowmanTarget : MonoBehaviour {
+public class SnowmanTarget : MonoBehaviour, INorthPoleDamageable {
+ public NorthPoleSide Side=>NorthPoleSide.Dwarf; public bool IsDead=>dead;
  public float maximumHealth=100; float health; bool dead;
  public float HealthFraction=>maximumHealth>0?health/maximumHealth:0;
  void Awake(){health=maximumHealth;}
- public void Damage(float amount){if(dead)return;health=Mathf.Max(0,health-amount);if(health<=0){dead=true;var puff=GameObject.CreatePrimitive(PrimitiveType.Sphere);puff.name="Snow puff";puff.transform.position=transform.position+Vector3.up;puff.transform.localScale=Vector3.one*1.5f;Destroy(puff.GetComponent<Collider>());Destroy(puff,.15f);Destroy(gameObject);}}
+ public void Damage(float amount){if(!NorthPoleMatch.CanChange||dead||amount<=0||float.IsNaN(amount))return;health=Mathf.Max(0,health-amount);if(health<=0){dead=true;var puff=GameObject.CreatePrimitive(PrimitiveType.Sphere);puff.name="Snow puff";puff.transform.position=transform.position+Vector3.up;puff.transform.localScale=Vector3.one*1.5f;Destroy(puff.GetComponent<Collider>());Destroy(puff,.15f);Destroy(gameObject);}}
  internal static Color HealthBarColor(float fraction) => Color.Lerp(new Color(.9f,.15f,.1f),new Color(.2f,.85f,.3f),fraction);
  void OnGUI(){
         if (NorthPoleHome.LocalInputBlocked) return;

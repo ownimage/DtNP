@@ -26,7 +26,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
         warmTime = Mathf.Min(SantaResources.HeatSeconds, warmTime + Time.deltaTime);
         if (warmTime < SantaResources.HeatSeconds || Time.time < retrySpawn) return;
         retrySpawn = Time.time + 1;
-        if (!game.SpawnHelper(Lot(false) - LotDirection(false) * 3.6f, OutputRole)) return;
+        if (!game.SpawnHelper(Lot(false) - LotDirection(false) * 3.6f, OutputRole, this)) return;
         game.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.FuelCost);
         warmTime = 0;
     }
@@ -77,7 +77,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
     }
     public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null, bool house = false, bool workshop = false)
     {
-        if (!ValidPlan(iglooTarget, cannonTarget, levels)) return false;
+        if (!NorthPoleMatch.CanChange || !ValidPlan(iglooTarget, cannonTarget, levels)) return false;
         if (house && !PlannedHouse &&
             !BaseBuildingGame.Instance.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.HouseCost)) return false;
         for (int i = 0; i < cannonTarget; i++)
