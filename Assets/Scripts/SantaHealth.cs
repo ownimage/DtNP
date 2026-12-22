@@ -10,6 +10,7 @@ public sealed class SantaHealth : MonoBehaviour, INorthPoleDamageable
     public bool IsDead => Health <= 0;
     Vector3 start;
     float hitUntil,respawnUntil,protectedUntil;
+    internal void ApplyNetworkHealth(float health) { if(NorthPoleNetwork.IsClient) Health=DisplayHealth=health; }
     void Awake(){start=transform.position;}
     public void Damage(float amount)
     {
@@ -17,7 +18,7 @@ public sealed class SantaHealth : MonoBehaviour, INorthPoleDamageable
         HitsTaken++;Health=Mathf.Max(0,Health-amount);hitUntil=Time.time+.2f;
         protectedUntil=Time.time+1; // A crowd cannot drain Santa instantly.
         if(Health>0)return;
-        if(!NorthPoleMatch.Sandbox){NorthPoleMatch.Defeated(Side);return;}
+        if(!NorthPoleMatch.Sandbox){NorthPoleMatch.Defeated(Side,transform);return;}
         var player=GetComponent<SantaPlayer>();
         var bases=BaseBuildingGame.Instance;
         Vector3 point=default;

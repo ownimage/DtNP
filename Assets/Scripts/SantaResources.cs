@@ -9,6 +9,7 @@ public sealed class SantaResources : MonoBehaviour
     public const int FuelCost = 10;
     public const float HeatSeconds = 30;
     readonly int[] balances=new int[4];
+    internal void ApplyNetwork(int wood,int dust) { if(NorthPoleNetwork.IsClient){balances[0]=wood;balances[3]=dust;} }
     public int Wood => balances[0];
     public int Stone => balances[1];
     public int Coal => balances[2];

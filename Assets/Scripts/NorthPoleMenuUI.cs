@@ -210,17 +210,19 @@ public sealed partial class NorthPoleMenuUI : MonoBehaviour, INorthPoleLocalUI
     {
         BackgroundScreen(); Heading("Two players — Direct connection");
         float width = Mathf.Min(940, Width - 48);
-        var list = Scroll(content, new Rect((Width - width) / 2, 106, width, Height - 126), 730, "Connection settings");
-        Label(list, new Rect(24, 8, width - 64, 64), "Host plays Santa. Joining player plays Evil Dwarf.", 25);
-        Input(list, new Rect(24, 118, width - 240, 64), "Host address", NorthPoleNetwork.Address, v => NorthPoleNetwork.Address = v, 253, false);
-        Input(list, new Rect(24, 250, width - 240, 64), "Port (both PCs)", NorthPoleNetwork.PortText, v => NorthPoleNetwork.PortText = v, 5, true);
+        var list = Scroll(content, new Rect((Width - width) / 2, 106, width, Height - 126), 770, "Connection settings");
+        Label(list, new Rect(24, 8, width - 64, 64), "Choose your commander. Either player can host or join.", 25);
+        Button(list,new Rect(24,76,210,58),"Santa",()=>{NorthPoleNetwork.SelectedFaction=NorthPoleSide.Santa;Rebuild();},NorthPoleNetwork.SelectedFaction==NorthPoleSide.Santa);
+        Button(list,new Rect(248,76,230,58),"Evil Dwarf",()=>{NorthPoleNetwork.SelectedFaction=NorthPoleSide.Dwarf;Rebuild();},NorthPoleNetwork.SelectedFaction==NorthPoleSide.Dwarf);
+        Input(list, new Rect(24, 190, width - 240, 64), "Host address", NorthPoleNetwork.Address, v => NorthPoleNetwork.Address = v, 253, false);
+        Input(list, new Rect(24, 306, width - 240, 64), "Port (both PCs)", NorthPoleNetwork.PortText, v => NorthPoleNetwork.PortText = v, 5, true);
         bool Valid() => int.TryParse(NorthPoleNetwork.PortText, out int p) && p >= 1024 && p <= 65535;
-        Button(list, new Rect(24, 348, (width - 80) / 2, 72), "Host game — Santa", () => { if (Valid()) NorthPoleNetwork.Host(int.Parse(NorthPoleNetwork.PortText)); }, enabled: Valid);
-        Button(list, new Rect(width / 2, 348, (width - 80) / 2, 72), "Join game — Evil Dwarf", () => { if (Valid()) NorthPoleNetwork.Join(NorthPoleNetwork.Address, int.Parse(NorthPoleNetwork.PortText)); }, enabled: () => Valid() && !string.IsNullOrWhiteSpace(NorthPoleNetwork.Address));
-        LiveLabel(list, new Rect(24, 422, width - 64, 40), () => Valid() ? "" : "Choose a port from 1024 to 65535.", 20);
-        Label(list, new Rect(24, 472, width - 64, 100), "On the same network, enter the host PC's LAN address. Use the same complete build on both PCs. Internet direct hosting needs a reachable address and TCP port forwarding.", 21);
-        LiveLabel(list, new Rect(24, 580, width - 64, 60), () => NorthPoleNetwork.LastMessage, 20);
-        Button(list, new Rect(24, 648, width - 64, 64), "Back to home", () => home.Navigate(NorthPoleHome.Page.Home));
+        Button(list, new Rect(24, 388, (width - 80) / 2, 72), "Host game", () => { if (Valid()) NorthPoleNetwork.Host(int.Parse(NorthPoleNetwork.PortText)); }, enabled: Valid);
+        Button(list, new Rect(width / 2, 388, (width - 80) / 2, 72), "Join game", () => { if (Valid()) NorthPoleNetwork.Join(NorthPoleNetwork.Address, int.Parse(NorthPoleNetwork.PortText)); }, enabled: () => Valid() && !string.IsNullOrWhiteSpace(NorthPoleNetwork.Address));
+        LiveLabel(list, new Rect(24, 462, width - 64, 40), () => Valid() ? "" : "Choose a port from 1024 to 65535.", 20);
+        Label(list, new Rect(24, 512, width - 64, 100), "On the same network, enter the host PC's LAN address. Use the same complete build on both PCs. Internet direct hosting needs a reachable address and TCP port forwarding.", 21);
+        LiveLabel(list, new Rect(24, 620, width - 64, 60), () => NorthPoleNetwork.LastMessage, 20);
+        Button(list, new Rect(24, 688, width - 64, 64), "Back to home", () => home.Navigate(NorthPoleHome.Page.Home));
     }
     void Input(Transform parent, Rect rect, string title, string value, Action<string> write, int limit, bool numeric)
     {

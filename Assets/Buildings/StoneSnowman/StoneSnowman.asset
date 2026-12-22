@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Carved regular snowman with open front tunnel
+  m_Name: StoneSnowman
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -155,7 +155,7 @@ Mesh:
     m_Extent: {x: 3.4522054, y: 4.4967637, z: 2.7137954}
   m_CookingOptions: 30
   m_PreBakeConvexCollisionMesh: 0
-  m_PreBakeTriangleCollisionMesh: 0
+  m_PreBakeTriangleCollisionMesh: 1
   m_BakedConvexCollisionMesh: 
   m_BakedTriangleCollisionMesh: 
   'm_MeshMetrics[0]': 1

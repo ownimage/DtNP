@@ -29,7 +29,7 @@ public static class SnowmanFactoryImport
             string path=Root+"/Materials/Material"+i.ToString("D2")+".mat";
             var m=AssetDatabase.LoadAssetAtPath<Material>(path);
             if(m==null){m=new Material(Shader.Find("Universal Render Pipeline/Lit"));AssetDatabase.CreateAsset(m,path);}
-            m.name=info.name;m.color=new Color(info.color[0],info.color[1],info.color[2],info.color[3]).gamma;
+            m.name=Path.GetFileNameWithoutExtension(path);m.color=new Color(info.color[0],info.color[1],info.color[2],info.color[3]).gamma;
             m.SetFloat("_Metallic",info.metallic);m.SetFloat("_Smoothness",1-info.roughness);m.enableInstancing=true;EditorUtility.SetDirty(m);materials[i]=m;
         }
         var meshes=new Dictionary<int,Mesh>();var materialIds=new Dictionary<int,int>();

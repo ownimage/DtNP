@@ -32,14 +32,14 @@ public sealed partial class ElfBuilder : INorthPoleDamageable
             float best = 35*35;
             foreach (var target in FindObjectsByType<MonoBehaviour>())
             {
-                if (!NorthPoleDamage.Hostile(target,Side)) continue;
+                if (!NorthPoleDamage.Hostile(target,Side,transform)) continue;
                 float distance = (target.transform.position-transform.position).sqrMagnitude;
                 if (distance < best) { best = distance; armyTarget = target; }
             }
         }
-        if (!NorthPoleDamage.Hostile(armyTarget,Side))
+        if (!NorthPoleDamage.Hostile(armyTarget,Side,transform))
         {
-            var santa = BaseBuildingGame.Instance.Player.transform;
+            var santa = OwnedGame.Player.transform;
             if (Vector3.Distance(santa.position,transform.position) > 6) Travel(santa.position,dt);
             else navigator.Stand(dt);
             return;

@@ -11,12 +11,14 @@ public static class FactorySurfaceDetails
     public static void Build(GameObject root)
     {
         var brass=AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/Material03.mat");
-        // Resolve by authored name, avoiding assumptions about glTF material order.
-        foreach(var guid in AssetDatabase.FindAssets("t:Material",new[]{Root+"/Materials"}))
+        // The manifest retains descriptive names; native object names match their filenames.
+        var data=JsonUtility.FromJson<SnowmanFactoryImport.Manifest>(File.ReadAllText(Root+"/Source/Factory.json"));
+        for(int i=0;i<data.materials.Length;i++)
         {
-            var m=AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
-            if(m.name=="Aged brass")brass=m;
-            if(m.name.Contains("enamel")||m.name=="Aged brass")Wear(m);
+            var info=data.materials[i];if(info.gameTexture)continue;
+            var m=AssetDatabase.LoadAssetAtPath<Material>(Root+"/Materials/Material"+i.ToString("D2")+".mat");
+            if(info.name=="Aged brass")brass=m;
+            if(info.name.Contains("enamel")||info.name=="Aged brass")Wear(m);
         }
         string path=Root+"/Meshes/Rivet.asset";var rivet=AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if(rivet==null)

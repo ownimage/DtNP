@@ -30,14 +30,14 @@ public sealed class DwarfAxe : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused || !NorthPoleMatch.CanChange || GetComponent<DwarfHealth>().IsDead) return;
-        if (NorthPoleHome.PlayingEvilDwarf && NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Q)) TryAttack();
+        if (NorthPoleTeam.LocalActor(this) && NorthPoleHome.PlayingEvilDwarf && NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Q)) TryAttack();
         if (!Attacking || Time.time < strikeAt) return;
         Attacking = false; Destroy(warning); Destroy(warningMaterial);
         var seen = new System.Collections.Generic.HashSet<MonoBehaviour>();
         foreach (var collider in Physics.OverlapSphere(transform.position, Range))
         {
             var target = NorthPoleDamage.Target(collider);
-            if (!NorthPoleDamage.Hostile(target, NorthPoleSide.Dwarf) || !seen.Add(target) ||
+            if (!NorthPoleDamage.Hostile(target, NorthPoleSide.Dwarf,transform) || !seen.Add(target) ||
                 Vector3.Distance(target.transform.position, transform.position) > Range ||
                 !NorthPoleDamage.Visible(transform.position + Vector3.up*1.2f, target, transform)) continue;
             ((INorthPoleDamageable)target).Damage(18); Hits++;

@@ -41,7 +41,7 @@ public class SantaBazooka : MonoBehaviour
             nearest=aimHits[i].distance;aim=aimHits[i].point;hitTransform=aimHits[i].transform;
         }
         if(hitTransform!=null)target=NorthPoleDamage.Target(hitTransform.GetComponent<Collider>());
-        if(!NorthPoleDamage.Hostile(target,NorthPoleSide.Santa))target=null;
+        if(!NorthPoleDamage.Hostile(target,NorthPoleSide.Santa,transform))target=null;
         if(float.IsPositiveInfinity(nearest)&&new Plane(Vector3.up,Vector3.up).Raycast(ray,out float enter))aim=ray.GetPoint(enter);
         return aim;
     }
@@ -76,6 +76,7 @@ public class SantaBazooka : MonoBehaviour
     // Retain a short click during a turn, but cancel it for UI/chopping or expiry.
     public void RequestShot(Vector3 point)
     {
+        if (NorthPoleNetwork.IsClient) { NorthPoleNetwork.RequestShot(point); return; }
         aimPoint=point;hasAim=true;
         if(Time.time>=nextShot){pendingShot=true;pendingUntil=Time.time+.4f;}
     }
@@ -113,6 +114,7 @@ public class SantaBazooka : MonoBehaviour
     float nextAiShot;
     void Update()
     {
+        if (NorthPoleTeam.RemoteActor(this)) return;
         if(NorthPoleHome.PlayingEvilDwarf && !NorthPoleNetwork.Active && !NorthPoleHome.IsPaused)
         {
             var dwarf=DarkElfIndustry.Instance;

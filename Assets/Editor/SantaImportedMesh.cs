@@ -220,7 +220,7 @@ public static class SantaImportedMesh
             surface(new[]{bootTop+.13f,bootTop+.11f,bootTop+.05f,bootTop-.025f},new[]{ankleRadius,ankleRadius*1.09f,ankleRadius*1.09f,ankleRadius},true);
         }
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Root+"/SantaLowerClothing.asset");if(mesh==null){mesh=new Mesh();AssetDatabase.CreateAsset(mesh,Root+"/SantaLowerClothing.asset");}
-        mesh.Clear();mesh.name="Closed fitted Santa trousers and cuffs";mesh.vertices=v.ToArray();mesh.uv=uv.ToArray();mesh.boneWeights=bw.ToArray();
+        mesh.Clear();mesh.name="SantaLowerClothing";mesh.vertices=v.ToArray();mesh.uv=uv.ToArray();mesh.boneWeights=bw.ToArray();
         mesh.bindposes=bones.Select(b=>b.worldToLocalMatrix*parent.localToWorldMatrix).ToArray();mesh.subMeshCount=2;mesh.SetTriangles(pants,0);mesh.SetTriangles(cuffs,1);mesh.RecalculateNormals();mesh.RecalculateBounds();EditorUtility.SetDirty(mesh);
         var materials=new Material[2];
         for(int i=0;i<2;i++)

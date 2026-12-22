@@ -5,7 +5,8 @@ using UnityEngine.SceneManagement;
 [DefaultExecutionOrder(100)]
 public sealed partial class BaseBuildingGame : MonoBehaviour
 {
-    public static BaseBuildingGame Instance { get; private set; }
+    static BaseBuildingGame fallback;
+    public static BaseBuildingGame Instance { get => NorthPoleNetwork.Active && NorthPoleTeam.Local != null ? NorthPoleTeam.Local.Bases ?? fallback : fallback; private set => fallback = value; }
     public SantaPlayer Player { get; private set; }
     public FortBaseSite[] Sites { get; private set; }
     public FortBaseSite Selected { get; private set; }
@@ -20,6 +21,9 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     int? touchSelection;
     Vector2 touchSelectionStart;
 
+    internal void NetworkReply(bool success,string text) { placementMessage=text;if(success)ClearCandidate(); }
+    internal void ConfigurePlayer(SantaPlayer player) { Player = player; Inventory = player.GetComponent<SantaResources>(); }
+    internal void RefreshReplicas() { Sites = GetComponentsInChildren<FortBaseSite>(); helpers.Clear(); helpers.AddRange(GetComponentsInChildren<ElfBuilder>()); }
     void Start()
     {
         Inventory = Player.GetComponent<SantaResources>();
@@ -81,7 +85,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
             var current = helper.Site;
             if (current != null && (current.Busy || current.CrewCount <= 1)) continue;
             bool recruit = helper.Role != HelperRole.Builder;
-            if (recruit && !NorthPoleHome.PlayingEvilDwarf) continue;
+            if (recruit && (NorthPoleNetwork.Active || !NorthPoleHome.PlayingEvilDwarf)) continue;
             FortBaseSite target = null;
             int least = current != null ? current.CrewCount - 2 : recruit ? 0 : int.MaxValue;
             float nearest = float.PositiveInfinity;
@@ -157,10 +161,11 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
+        if (NorthPoleNetwork.IsClient) { if (NorthPoleTeam.LocalActor(this)) ReadLocalSelection(); return; }
         helpers.RemoveAll(h=>h==null);
         if (helpers.Count == 0) SpawnHelper(Player.transform.position, HelperRole.WoodGatherer);
         DispatchBuilders();
-        if (NorthPoleHome.PlayingEvilDwarf)
+        if (!NorthPoleNetwork.Active && NorthPoleHome.PlayingEvilDwarf)
         {
             // Autonomous Santa needs his starting helper to earn the first house.
             foreach (var helper in helpers)
@@ -169,6 +174,11 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
             return;
         }
 
+        if (!NorthPoleTeam.LocalActor(this)) return;
+        ReadLocalSelection();
+    }
+    void ReadLocalSelection()
+    {
         if(NorthPoleHome.LocalInputBlocked)return;
         if(!NorthPoleInput.MouseHeld(0))ConsumingGroundClick=false;
         if(NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape))
@@ -235,14 +245,14 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
                 helper = actor;
             }
         }
-        if (helper != null)
+        if (helper != null && helper.GetComponentInParent<BaseBuildingGame>() == this)
         {
             SelectHelper(helper);
             ConsumingGroundClick = true;
             return;
         }
         var existing=hit.collider.GetComponentInParent<FortBaseSite>();
-        if (existing != null)
+        if (existing != null && existing.GetComponentInParent<BaseBuildingGame>() == this)
         {
             Select(existing);
             managingHouse = existing.House != null && hit.transform.IsChildOf(existing.House);
@@ -284,7 +294,7 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
         if(EvilDwarfBuilding.ReservesGround(point,r)){reason="This footprint overlaps a dwarf construction site.";return false;}
         if(Mathf.Abs(center.x)+r>NorthPoleLandscape.Size/2-1||Mathf.Abs(center.z)+r>NorthPoleLandscape.Size/2-1)
             reason="The full base must fit inside the snowfield.";
-        else if(Sites.Any(s=>s!=null&&Vector3.ProjectOnPlane(s.transform.position-point,Vector3.up).magnitude<r*2+1))
+        else if(FindObjectsByType<FortBaseSite>().Any(s=>s!=null&&Vector3.ProjectOnPlane(s.transform.position-point,Vector3.up).magnitude<r*2+1))
             reason="Leave room between bases.";
         // Reserve actual future structures, work points and the first three outlet metres.
         // The much larger tree-free factory clearing/lane is traversable land, not a building plot.
@@ -317,6 +327,8 @@ public sealed partial class BaseBuildingGame : MonoBehaviour
     }
     public FortBaseSite CreateBase(Vector3 point,int igloos,int cannons,bool walls, int[] levels = null, bool house = true, bool workshop = true)
     {
+        if (NorthPoleNetwork.IsClient) { NorthPoleNetwork.RequestPlan(null, point, igloos, cannons, walls, levels, house, workshop); return null; }
+        if (!NorthPoleMatch.CanChange) return null;
         if(!FortBaseSite.ValidPlan(igloos,cannons,levels)||!CanPlaceBase(point,out var center,out placementMessage))return null;
         var root=new GameObject("Santa base "+(Sites.Length+1));root.transform.SetParent(transform);root.transform.position=center;
         var site=root.AddComponent<FortBaseSite>();site.siteName=root.name;site.kit=kit;

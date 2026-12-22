@@ -22,7 +22,8 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
             }
         }
     }
-    public static SnowmanEnemyGame Instance { get; private set; }
+    static SnowmanEnemyGame fallback;
+    public static SnowmanEnemyGame Instance { get => NorthPoleNetwork.Active && NorthPoleTeam.Local != null ? NorthPoleTeam.Local.Press ?? fallback : fallback; private set => fallback = value; }
     public float MoveSpeed { get; set; } = 1.1f;
     public float Tracking { get; set; } = .7f;
     public float FireRange { get; set; } = 10f;
@@ -33,6 +34,7 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
     float treeRegrowthSeconds=60;
     public float TreeRegrowthSeconds { get => treeRegrowthSeconds; set => treeRegrowthSeconds=Mathf.Clamp(value,5,300); }
     public SantaPlayer Player { get; private set; }
+    public Transform Opponent => NorthPoleNetwork.Active ? NorthPoleTeam.Players[1-(NorthPoleTeam.Of(this)?.Slot ?? 1)]?.Commander : Player != null ? Player.transform : null;
     public Transform[] SpawnPoints { get; private set; }
     public int AliveCount { get { int n=0; foreach(var slot in slots) if(slot.enemy!=null)n++; return n; } }
     sealed class Slot { public SnowmanEnemy enemy; public float diedAt=-1000, nextAttempt; public int generation; }
@@ -58,8 +60,9 @@ public sealed class SnowmanEnemyGame : MonoBehaviour
         SpawnPoints=new Transform[0];
         // Keep original scene art available, but begin with Santa and the Dark Elf only.
         foreach(var snowman in FindObjectsByType<SnowmanPlayer>())
+            if (snowman.GetComponentInParent<NorthPoleTeam>() == null)
             if(snowman.gameObject!=template)snowman.gameObject.SetActive(false);
-        foreach(var target in FindObjectsByType<SnowmanTarget>())target.gameObject.SetActive(false);
+        foreach(var target in FindObjectsByType<SnowmanTarget>())if(target.GetComponentInParent<NorthPoleTeam>()==null)target.gameObject.SetActive(false);
         Physics.SyncTransforms();
         for(int i=0;i<MaximumPopulation;i++)slots.Add(new Slot());
 

@@ -15,7 +15,7 @@ public sealed class DwarfHealth : MonoBehaviour, INorthPoleDamageable
             GetComponent<EvilDwarfBuilding>()?.StopMining();
             var animator = GetComponentInChildren<Animator>();
             if (animator != null) { animator.SetBool("Working", false); animator.SetFloat("Speed", 0); }
-            NorthPoleMatch.Defeated(Side);
+            NorthPoleMatch.Defeated(Side,transform);
         }
     }
     public void ApplyNetworkHealth(float health) { if (NorthPoleNetwork.IsClient) Health = health; }

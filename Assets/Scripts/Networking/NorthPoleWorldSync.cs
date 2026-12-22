@@ -267,6 +267,7 @@ internal sealed class NorthPoleWorldSync : IDisposable
         {
             var t = node.transform;
             w.Write(node.id); w.Write(Id(t.parent));
+            NorthPoleReplica.Write(t,w);
             Vector(w, t.localPosition); Rotation(w, t.localRotation); Vector(w, t.localScale); w.Write(t.gameObject.activeSelf);
             var renderer = t.GetComponent<Renderer>();
             w.Write(renderer != null);
@@ -324,6 +325,8 @@ internal sealed class NorthPoleWorldSync : IDisposable
         LastPacketBytes = (int)(writer.BaseStream.Position - start);
     }
 
+    internal int NetworkId(Transform t) { if(!client)return Id(t);foreach(var pair in nodes)if(pair.Value.transform==t)return pair.Key;return 0; }
+    internal Transform TransformForNetwork(int id) => TransformById(id);
     Transform TransformById(int id) => id != 0 && nodes.TryGetValue(id, out var node) ? node.transform : null;
     public void Apply(BinaryReader r)
     {
@@ -382,6 +385,7 @@ internal sealed class NorthPoleWorldSync : IDisposable
             if (!nodes.TryGetValue(id, out var node) || node.transform == null) throw new InvalidDataException("Unknown world node.");
             var t = node.transform;
             t.SetParent(TransformById(parent), false);
+            NorthPoleReplica.Read(t,r);
             bool first = node.previous == null;
             node.fromPosition = t.localPosition; node.fromRotation = t.localRotation; node.fromScale = t.localScale;
             node.position = Vector(r); node.rotation = Rotation(r); node.scale = Vector(r); node.received = Time.unscaledTime;

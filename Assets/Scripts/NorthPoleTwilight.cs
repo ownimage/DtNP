@@ -8,20 +8,20 @@ public static class NorthPoleTwilight
     public static void Apply(Camera camera)
     {
         RenderSettings.ambientMode=AmbientMode.Trilight;
-        RenderSettings.ambientSkyColor=new Color(.32f,.38f,.57f);
-        RenderSettings.ambientEquatorColor=new Color(.30f,.32f,.43f);
-        RenderSettings.ambientGroundColor=new Color(.20f,.24f,.34f);
-        RenderSettings.reflectionIntensity=.45f;
+        RenderSettings.ambientSkyColor=new Color(.64f,.69f,.80f);
+        RenderSettings.ambientEquatorColor=new Color(.58f,.61f,.69f);
+        RenderSettings.ambientGroundColor=new Color(.40f,.45f,.54f);
+        RenderSettings.reflectionIntensity=.65f;
         RenderSettings.fog=true;
         RenderSettings.fogMode=FogMode.Linear;
-        RenderSettings.fogColor=new Color(.23f,.27f,.40f);
+        RenderSettings.fogColor=new Color(.46f,.52f,.64f);
         RenderSettings.fogStartDistance=150;RenderSettings.fogEndDistance=440;
         foreach(var light in Object.FindObjectsByType<Light>())
         {
             if(light.type!=LightType.Directional || light.gameObject.scene!=camera.gameObject.scene)continue;
-            light.color=new Color(1,.76f,.62f);
-            light.intensity=.65f;
-            light.transform.rotation=Quaternion.Euler(18,-35,0);
+            light.color=new Color(1,.93f,.84f);
+            light.intensity=1.25f;
+            light.transform.rotation=Quaternion.Euler(38,-35,0);
             light.shadows=LightShadows.Soft;
         }
         camera.clearFlags=CameraClearFlags.SolidColor;

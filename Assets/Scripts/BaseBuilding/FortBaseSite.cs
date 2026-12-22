@@ -4,6 +4,7 @@ using UnityEngine;
 
 public sealed partial class FortBaseSite : MonoBehaviour
 {
+    BaseBuildingGame OwnedGame => GetComponentInParent<BaseBuildingGame>() ?? BaseBuildingGame.Instance;
     public const float Radius=13.5f;
     const int WallCount = 120; // 0.71 m between centres for 0.77 m blocks.
     const float IglooOpening = 8.5f;
@@ -11,17 +12,19 @@ public sealed partial class FortBaseSite : MonoBehaviour
     public bool PlannedWorkshop { get; private set; }
     public bool HasHouse { get; private set; }
     public Transform House { get; private set; }
-    public HelperRole OutputRole { get; set; } = HelperRole.WoodGatherer;
-    public bool Heating { get; set; } = true;
+    HelperRole outputRole;
+    public HelperRole OutputRole { get => outputRole; set { if (NorthPoleNetwork.IsClient) NorthPoleNetwork.RequestSantaAction(this,2,(int)value); else if (NorthPoleMatch.CanChange && System.Enum.IsDefined(typeof(HelperRole),value)) outputRole=value; } }
+    bool heating = true;
+    public bool Heating { get => heating; set { if (NorthPoleNetwork.IsClient) NorthPoleNetwork.RequestSantaAction(this,3,value?1:0); else if (NorthPoleMatch.CanChange) heating=value; } }
     float warmTime, retrySpawn;
     public string HeatStatus => !Heating ? "Heating off" :
-        BaseBuildingGame.Instance.Inventory.Wood < SantaResources.FuelCost ? "Cold - waiting for wood" :
+        OwnedGame.Inventory.Wood < SantaResources.FuelCost ? "Cold - waiting for wood" :
         warmTime >= SantaResources.HeatSeconds ? "Waiting for a clear doorway" :
         $"Next helper in {Mathf.CeilToInt(SantaResources.HeatSeconds - warmTime)} seconds";
 
     void HeatHouse()
     {
-        var game = BaseBuildingGame.Instance;
+        var game = OwnedGame;
         if (!Heating || game.Inventory.Wood < SantaResources.FuelCost) return;
         warmTime = Mathf.Min(SantaResources.HeatSeconds, warmTime + Time.deltaTime);
         if (warmTime < SantaResources.HeatSeconds || Time.time < retrySpawn) return;
@@ -38,7 +41,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
     public NorthPoleBaseKit kit;
     readonly List<ElfBuilder> crew = new();
     readonly HashSet<ElfBuilder> sentToStation = new();
-    public int CrewCount => crew.Count;
+    public int CrewCount => NorthPoleNetwork.IsClient ? replicaCrew : crew.Count;
     public int WorkingCount { get; private set; }
     public bool NeedsBuilders => automatic && (Busy || !PlanComplete());
     ConstructionReveal reveal;
@@ -50,7 +53,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
     public bool HasWalls { get; private set; }
     public float Progress { get; private set; }
     public string JobName { get; private set; }="Ready to build";
-    public int IglooCount => igloos.Count;
+    public int IglooCount => NorthPoleNetwork.IsClient ? replicaIgloos : igloos.Count;
     public int CannonCount { get; private set; }
     public readonly List<GameObject> igloos=new List<GameObject>();
     readonly FortCannon[] cannons = new FortCannon[4];
@@ -59,8 +62,8 @@ public sealed partial class FortBaseSite : MonoBehaviour
     public int CannonLevel(int index) => index >= 0 && index < cannons.Length && cannons[index] != null ? cannons[index].Level : 0;
     public int PlannedLevel(int index) => index >= 0 && index < PlannedCannons ? plannedLevels[index] : 0;
     public bool HasCannon(int index) => CannonLevel(index) > 0;
-    public bool CanInteract => BaseBuildingGame.Instance!=null&&BaseBuildingGame.Instance.Player!=null
-        &&Vector3.Distance(BaseBuildingGame.Instance.Player.transform.position,transform.position)<10;
+    public bool CanInteract => OwnedGame!=null&&OwnedGame.Player!=null
+        &&Vector3.Distance(OwnedGame.Player.transform.position,transform.position)<10;
 
     public int PlannedIgloos { get; private set; }
     public int PlannedCannons { get; private set; }
@@ -77,16 +80,17 @@ public sealed partial class FortBaseSite : MonoBehaviour
     }
     public bool SetPlan(int iglooTarget,int cannonTarget,bool walls, int[] levels = null, bool house = false, bool workshop = false)
     {
+        if (NorthPoleNetwork.IsClient) return NorthPoleNetwork.RequestPlan(this, transform.position, iglooTarget, cannonTarget, walls, levels, house, workshop);
         if (!NorthPoleMatch.CanChange || !ValidPlan(iglooTarget, cannonTarget, levels)) return false;
         if (house && !PlannedHouse &&
-            !BaseBuildingGame.Instance.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.HouseCost)) return false;
+            !OwnedGame.Inventory.TrySpend(NorthPoleCurrency.Wood, SantaResources.HouseCost)) return false;
         for (int i = 0; i < cannonTarget; i++)
             plannedLevels[i] = Mathf.Max(plannedLevels[i], levels == null ? 1 : levels[i]);
         PlannedIgloos=Mathf.Max(PlannedIgloos,iglooTarget);
         PlannedCannons=Mathf.Max(PlannedCannons,cannonTarget);
         PlannedHouse |= house; PlannedWorkshop |= workshop;
         PlannedWalls|=walls;automatic=true;
-        BaseBuildingGame.Instance.EnsureBuilderFor(this);
+        OwnedGame.EnsureBuilderFor(this);
         return true;
     }
     void Update()
@@ -150,7 +154,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
             {
                 if (workshop) HasWorkshop = true;
                 else { HasHouse = true; House = model.transform; }
-                var player = BaseBuildingGame.Instance.Player;
+                var player = OwnedGame.Player;
                 var local = model.transform.InverseTransformPoint(player.transform.position);
                 if (Mathf.Abs(local.x) < (workshop ? 3.5f : 2.25f) + .8f && Mathf.Abs(local.z) < depth + .8f)
                     TeleportSanta(transform.position + Vector3.up * .1f);
@@ -164,7 +168,7 @@ public sealed partial class FortBaseSite : MonoBehaviour
             CreateWalls,12,model=>
             {
                 HasWalls=true;
-                var player=BaseBuildingGame.Instance.Player;
+                var player=OwnedGame.Player;
                 Vector3 delta=Vector3.ProjectOnPlane(player.transform.position-transform.position,Vector3.up);
                 if(Mathf.Abs(delta.magnitude-Radius)<.8f)TeleportSanta(transform.position+Vector3.up*.1f);
             },true);
@@ -308,12 +312,12 @@ public sealed partial class FortBaseSite : MonoBehaviour
     }
     void MoveSantaClear(Vector3 center,float radius)
     {
-        if(Vector3.ProjectOnPlane(BaseBuildingGame.Instance.Player.transform.position-center,Vector3.up).magnitude<radius)
+        if(Vector3.ProjectOnPlane(OwnedGame.Player.transform.position-center,Vector3.up).magnitude<radius)
             TeleportSanta(transform.position+Vector3.up*.1f);
     }
     void TeleportSanta(Vector3 point)
     {
-        BaseBuildingGame.Instance.Player.Teleport(point);
+        OwnedGame.Player.Teleport(point);
     }
     void OnGUI()
     {

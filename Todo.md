@@ -19,7 +19,7 @@ Questions have been raised in the chat. The first new faction is now selected: *
 | Campaign format | Begin with authored story missions; add a territory campaign after that works. | Steps 22, 23, 25 |
 | First new faction | **Selected: Snow Queen's Court**, led by Queen Isolde. **A playable unicorn is required in its first release.** Toyroom Brigade becomes an optional later faction. | Steps 24–26 |
 
-## What the review found
+## What the original review found
 
 | Area | Current evidence | Planning implication |
 | --- | --- | --- |
@@ -144,41 +144,51 @@ Complete release: `Builds/Windows-2026-12-21-CommanderDuel`; distributable: `Bui
 
 **Progress, 20 December 2026:** the user-requested startup, nearest-builder and zero-igloo behaviours are implemented. `HOUSE_PLAN_ALL_OK` passed 21 checks with simple test geometry, actual navigator/CharacterController travel and explicit scheduler ticks; the zero-choice UI check and 288 layout cases passed too. `wood-start-build.log` and `wood-start-checks.log` record the final startup refinement compile/build and retained recruitment checks. Full authored-scene startup and this broader automatic-return/queued-plan playable gate have not been run/passed.
 
-## Step 7 — Separate player, faction, team and network role
+## Step 7 (partial) — Separate player, faction, team and network role
 
 **Priority: foundation for flexible matches. Depends on: Steps 3–6.**
 
-- [ ] Introduce match-owned player records: player ID, team ID, faction, commander entity, wallet, roster, production and spawn point. Being the host must no longer imply being Santa.
-- [ ] Give units, buildings, projectiles, jobs and deposits explicit ownership/claims. Use stable gameplay entity IDs distinct from the visual node IDs already used by world synchronisation.
-- [ ] Add a relationship query for friendly/hostile/neutral. Update combat, targeting, splash damage, cannons, minimap, selection and construction access to use it.
-- [ ] Adapt the current Santa/dwarf managers behind per-player services, one subsystem at a time. Replace authoritative uses of singleton actor/wallet references only as each subsystem migrates.
-- [ ] Introduce small data definitions for factions, units, buildings and upgrades. Preserve existing costs and timings initially. Store definitions separately from mutable match state.
-- [ ] Generalise commands to include owner, entity IDs, action and sequence. The host validates ownership, availability, costs and target legality, then returns an acknowledgement. Repeated commands must not spend twice.
+- [x] **Step 7.1 (done)** — Introduce two match-owned player/team slots with independent faction, commander, wallet, workforce, production and starting position. Connection role no longer determines faction.
+- [x] **Step 7.2 (done)** — Route Santa construction/helper/factory services and dwarf industry/press/portal services through their owning team. Keep local UI/camera entry points separate from authoritative service references.
+- [x] **Step 7.3 (done)** — Use ownership for hostility, rockets/splash, gumdrops, carrots/hats, axes, cannons, helper selection and construction reservations. Replicate owner-aware minimap data.
+- [x] **Step 7.4 (done)** — Add host-validated remote Santa firing, plans/extensions, helper jobs, house jobs/heating and factory upgrade requests, with a pending-request guard and acknowledgements. Preserve existing dwarf placement sequencing.
+- [ ] Introduce stable gameplay entity IDs distinct from presentation graph IDs; current prototype Santa requests resolve live graph IDs and validate their owner.
+- [ ] Introduce small faction/unit/building/upgrade definitions, separating static definitions from mutable match state.
+- [ ] Generalise command sequencing/retry handling across future factions and perform the broader ownership/deposit regression and physical acceptance gate.
 
-**Playable gate:** the existing Santa-versus-dwarf match remains identical from the player's perspective. Both wallets and all production belong to the correct owner. Invalid ownership requests fail without changing the world.
+**Playable gate:** correct separate wallets, production and owner validation on both PCs. Local checks/build evidence is recorded with Steps 8–9 below; physical two-PC acceptance remains pending.
 
-## Step 8 — Host as either Santa or Evil Dwarf
+## Step 8 (partial) — Host as either Santa or Evil Dwarf
 
 **Priority: core multiplayer. Depends on: Step 7.**
 
-- [ ] Add a two-player setup room with each player's name, faction, team colour, ready state and starting position. Host chooses map/rules; each person chooses their own faction.
-- [ ] First support Santa versus dwarf in both connection arrangements. A remote Santa must be able to aim/fire, harvest, select helpers, set house jobs and submit/extend base plans through the host, not merely move.
-- [ ] A hosting dwarf uses his own controls and economy. Local menus block only that player's commands. Cameras follow the local commander independently.
-- [ ] Both sides see the agreed settings before starting. Changing a setting clears readiness. Prevent mid-loading faction changes and reject incompatible content.
+- [x] **Step 8.1 (done)** — Each PC chooses Santa or Evil Dwarf before Host/Join; negotiate immutable choices in the versioned handshake and retain them for rematches.
+- [x] **Step 8.2 (done)** — Support a remote Santa's movement, jumping, aiming/firing, harvesting, helper selection/jobs, house jobs/heating, base plans/extensions and factory upgrades through the host.
+- [x] **Step 8.3 (done)** — A hosting dwarf uses his own controls/economy. Both cameras and HUDs follow their local owner; construction continues while a local online Home menu is open.
+- [ ] Add the broader setup room with player names, explicit ready states, spawn previews and agreed map/rules; changing rules clears readiness.
+- [ ] Complete full human-played matches, construction, combat and rematches on two physical PCs, including touch input.
 
-**Playable gate:** on separate PCs, complete host-Santa/client-dwarf and host-dwarf/client-Santa matches, with full construction, combat and rematches in both.
+**Playable gate:** host-Santa/client-dwarf and host-dwarf/client-Santa work on separate PCs with full construction/combat/rematches.
 
-## Step 9 — Santa versus Santa and Evil Dwarf versus Evil Dwarf
+## Step 9 (partial) — Santa versus Santa and Evil Dwarf versus Evil Dwarf
 
 **Priority: core multiplayer. Depends on: Step 8.**
 
-- [ ] Instantiate two independent faction instances, with their own commander, workforce, income, structures, population and research. Do not identify a side by a character class or object name.
-- [ ] Add team-colour trim to coats/scarves/shields, flags on buildings and selection rings. Default to clearly separated blue/orange palettes, with selectable alternatives.
-- [ ] Add redundant identification: player names, different banner emblems, ally/enemy outlines and minimap marker shapes. Never rely on red/green alone. Preserve the main character textures.
-- [ ] Include team identity in projectiles, combat and production. Your cannon must not target the other Santa's units just because they share a model; it must target enemies by ownership.
-- [ ] Offer mirrored starting resources and positions. Swap spawn sides during balance checks.
+- [x] **Step 9.1 (done)** — Instantiate independent commanders, economies, workforces, buildings, press/portal populations and house upgrades for both current factions.
+- [x] **Step 9.2 (done)** — Implement the user's requested screen-relative mirror palettes: own team original; opposing Santa dark grey including trousers, with grey beard/trim; opposing gingerbread much darker; opposing dwarf cloth/shield strongly red; opposing snowman hats/scarves black, including all normal-snowman green hat stripes and dark buttons. Each screen reverses ownership correctly. Mixed-faction and solo palettes remain original. This supersedes the proposed default blue/orange palette for this slice.
+- [x] **Step 9.3 (done)** — Resolve attacks and match outcomes by owning player, including same-faction enemies; preserve choices and rebuild ownership on rematch. Show both commanders on the local minimap.
+- [x] **Step 9.4 (done)** — Start both owners at zero resources in opposing spawn slots, with no free dwarf portals. Existing helpers belong to their Santa.
+- [x] **Step 9.5 (done)** — Brighten gameplay illumination and add a screen-local OPPONENT badge/red foot ring for the opposing mirror-match dwarf, independent of model colour and without changing collision.
+- [ ] Add optional player names, distinct banner emblems, selection/outlining options and minimap shapes for redundant identification; custom palettes/building flags remain later work.
+- [x] **Step 9.6 (done)** — Inspect and save rendered host/client mirror views, including the final accessory corrections, for user review.
+- [x] **Step 9.7 (done)** — Make both opposing normal-snowman buttons black, plus the opposing top-hat snowman's coat/sleeves and buttons. Completed 21 December 2026 using calibrated atlas masks and UV seam coverage. All 3,818 coat/button sample checks, Unity verification/release builds and all four packaged faction handshake/disconnect pairs passed. New release: `Builds/Windows-2026-12-21-SnowmanColours`; ZIP `Builds/DefendTheNorthPole-SnowmanColours-Windows-2026-12-21.zip`. Evidence: the `snowman-colours` subfolder under this session's evidence root. This follow-up has no fresh rendered/device acceptance; existing own/opponent gating is unchanged and user colour acceptance remains open.
+- [ ] Complete user colour acceptance, a full human session and physical two-PC/touch checks for all four pairings; swap spawn sides for balance checks.
 
-**Playable gate / Release C:** complete all four host/client faction combinations on two PCs, including both mirrors. No shared wallets, stolen helpers, cross-owned production or ambiguous commanders.
+**Playable gate / Release C:** all four combinations on two PCs, including both mirrors, without shared wallets, stolen helpers, cross-owned production or ambiguous commanders.
+
+**Progress, 21 December 2026:** the requested faction-choice/mirror slice and brighter illumination are implemented. `MirrorChecks` passed **312 network assertions** across all four pairings in both Santa scenes; the existing `DuelChecks` solo regression passed **72 assertions**, 36 per scene. Checks cover independent slots/wallets/cameras, no free portals, host-owned remote movement and construction costs, remote Santa factory upgrades, owner-aware splash, actual remote bazooka/axe attacks, input ownership, surrender outcomes and eight mutual rematches. Null graphics cannot validate Lit material pixels, so unavailable shader properties are excluded from those checks. Native rendered host/client views separately confirmed reciprocal palettes, grey Santa trousers/beard/trim, darker helpers, stronger red dwarf cloth/shield, black snowman accessories and the corrected opponent badge/ring. The final normal-snowman scarf/stripe/button correction was recaptured for review. Screenshots use controlled posed actors; they are not a complete human-played match.
+
+Complete non-development release: `Builds/Windows-2026-12-21-FactionChoice-Final`; ZIP: `Builds/DefendTheNorthPole-FactionChoice-Final-Windows-2026-12-21.zip`. The final packaged release passed headless start/handshake/disconnect smoke checks for all four faction combinations. Runtime helpers are excluded, and runtime source/derived-texture hashes match the verification copy. Existing earlier releases and user-staged artwork are preserved. Evidence: `C:/Users/Keith/.codex/visualizations/2026/12/21/01a29908-8754-7ec0-9caf-00286806bf73`, including `pair-results-1797866859.json`, `solo-results.json`, `runtime-source-manifest-final.json`, `release-build-final.log`, `release-smoke.json`, `release-files.json` and the four `review-*` screenshot folders. A pre-existing client bindpose warning remains; no runtime exceptions appeared in the passing final gameplay/smoke runs. Physical two-PC/LAN, finger input, full human sessions, balance and broader lobby/identity work remain open. Steps 7–9 therefore remain partial at their broader roadmap/acceptance gates.
 
 ## Step 10 — Give Evil Dwarf a workforce and a useful opening
 
@@ -468,6 +478,20 @@ Complete release: `Builds/Windows-2026-12-21-CommanderDuel`; distributable: `Bui
 
 **Playable gate:** each extension has an explicit supported device/network envelope and completes its own acceptance session. Do not make an untested networking replacement a prerequisite for the existing LAN game.
 
+## Step 28 (done) — Eliminate build errors and warnings
+
+- [x] **Step 28.1 (done)** — Stop the network catalog from passing scene files to `LoadAllAssetsAtPath`; skip repeat saves/info logs when unchanged.
+- [x] **Step 28.2 (done)** — Prepare triangle/convex pre-bake flags before catalog/build collection. Persist 23 native mesh flags and required imported-model flags; retain geometry, GUIDs and open scenes.
+- [x] **Step 28.3 (done)** — Upgrade all 91 legacy ModelImporter files and the old TextureImporter file with Unity's serializer, preserving all 92 GUIDs and 546 local asset IDs.
+- [x] **Step 28.4 (done)** — Correct 15 native main-object/filename mismatches and their authoring scripts. Factory detailing resolves its descriptive labels through the source manifest; material properties remain unchanged.
+- [x] **Step 28.5 (done)** — Complete the clean non-development Windows build, audit sources/assets, package the release and pass all four packaged faction handshake/disconnect pairs.
+
+**Completed 21 December 2026:** Unity 6000.6.8f1 exited 0; build summary has **0 warnings, 0 errors**, and the preparation diagnostic list is empty. Idempotence, unchanged scene setup, 114 prefab collider references and a stable 396-entry network catalog passed. Final log scan has zero ReadObjectThreaded, collision, name, old-importer, compiler, exception and JobTempAlloc diagnostics. An audit of 37 native assets allows only names/pre-bake flags; 694 source/native files match the verification copy. Two bounded local `qwen2.5-coder:14b` reviews returned NO_FINDINGS. Initial helper numeric-type and legacy-version detection issues were corrected before the final run.
+
+**Release:** `Builds/Windows-2026-12-21-CleanBuild`; ZIP `Builds/DefendTheNorthPole-CleanBuild-Windows-2026-12-21.zip` (187 packaged files). Previous releases, staged/user artwork, scene/prefab content and package versions are retained. Verification helpers remain under Tools and scratch Editor, outside shipped runtime code.
+
+**Evidence:** `C:/Users/Keith/.codex/visualizations/2026/12/21/01a29a4d-984f-7d60-96a8-d8c82d4ba2f0`: `clean-build-verified.log`, `clean-build-report.json`, `build-diagnostic-summary.json`, `native-preservation-audit.json`, `source-manifest.json`, `release-files.json`, `release-smoke.json`, `package-report.json`. Final packaged pair checks passed start/disconnect with no runtime exceptions. Existing client bindpose messages remain a separate runtime issue. No desktop/rendered review, full human match, physical touchscreen or physical two-PC acceptance was performed; broader roadmap gates remain partial.
+
 ## Release order and dependency checkpoints
 
 | Checkpoint | Steps | What the player can do |
@@ -530,7 +554,7 @@ Unity [ScriptableObject data containers](https://docs.unity3d.com/6000.1/Documen
 
 ## Completion record
 
-Updated 21 December 2026. Steps 1, 2, 3, 5, 6 and 16 are partial; completed substeps are marked `(done)`. Step 3 implementation and local two-scene solo/network verification are complete, with a packaged Windows release. Physical two-PC/finger acceptance remains open. Other roadmap steps remain planned.
+Updated 21 December 2026. Steps 1, 2, 3, 5, 6 and 16 are partial; completed substeps are marked `(done)`. Step 3 implementation and local two-scene solo/network verification are complete, with a packaged Windows release. Physical two-PC/finger acceptance remains open. Step 28 is complete for build cleanup and packaging; other roadmap steps retain their individual status.
 
 | Step | Completed work | Evidence and remaining scope |
 | --- | --- | --- |
@@ -540,9 +564,10 @@ Updated 21 December 2026. Steps 1, 2, 3, 5, 6 and 16 are partial; completed subs
 | 16 | Early requested slice: Army helpers, gumdrop volleys and independent L1–L3 factory upgrades for future helpers | Costs, newborn levels, retained old levels, work rates and actual projectile damage passed in both scenes. Broader research/specialisation remains. |
 | 5 | Native gameplay controls, pointer capture, concurrent actions, camera gestures and gameplay panels | Existing two-scene simulated touch suite and later layout checks. Handedness, training area and complete physical match remain. |
 | 6 | Wood-collector startup, accepted-plan nearest-builder recruitment, zero-igloo house-only construction | `HOUSE_PLAN_ALL_OK` (21 assertions), zero-choice check and `HUD_LAYOUT_ALL_OK` (288 cases), successful isolated player builds. Auto toggle/return, manual locks, queued retries and broader acceptance remain. |
+| 28 | Build cleanup, explicit collision pre-baking, legacy importer migration and native asset-name alignment | Zero build/preparation diagnostics; clean Windows folder/ZIP; four packaged headless faction smoke pairs. Physical/runtime gates remain separate. |
 
 Earlier touch/baseline evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a292a5-7319-7711-b47c-7274247d63ee`. Later HUD/worker evidence: `C:/Users/Keith/.codex/visualizations/2026/12/20/01a29314-e823-77c1-b41c-4891779c0267`, especially `layout-checks-3.log`, `house-checks.log` and `wood-start-checks.log`. These are dated local reports, not new test runs during this documentation update.
 
 Preserved release: `Builds/Windows-2026-12-19-Multiplayer`. Touch release: `Builds/Windows-2026-12-20-Touch`; `menu-release-build.log` contains `MENU_PLAYER_BUILD_OK`. Later HUD/worker fixes are source changes with an isolated check-player build at the later evidence root's `layout-verify/Builds/HudLayout/HudLayout.exe`, not an updated distributable game release.
 
-Latest complete release: `Builds/Windows-2026-12-21-CommanderDuel`; ZIP: `Builds/DefendTheNorthPole-CommanderDuel-Windows-2026-12-21.zip`. This includes the earlier touch/HUD/worker refinements as well as the new duel and Army/factory work.
+Latest complete release: `Builds/Windows-2026-12-21-CleanBuild`; ZIP: `Builds/DefendTheNorthPole-CleanBuild-Windows-2026-12-21.zip`. This includes the preceding touch/HUD/worker, Commander Duel, flexible factions and snowman-colour work, plus the clean-build corrections in Step 28.

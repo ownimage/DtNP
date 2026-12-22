@@ -49,7 +49,8 @@ public class SantaPlayer : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused || GetComponent<SantaHealth>()?.IsDead == true) return;
-        if (NorthPoleHome.PlayingEvilDwarf) { BuildThreeBases(Time.deltaTime); return; }
+        if (NorthPoleTeam.RemoteActor(this)) { MoveWorld(NorthPoleNetwork.DwarfMovement, NorthPoleNetwork.DwarfRunning, NorthPoleNetwork.ConsumeRemoteJump(), Time.deltaTime); return; }
+        if (!NorthPoleNetwork.Active && NorthPoleHome.PlayingEvilDwarf) { BuildThreeBases(Time.deltaTime); return; }
         Move(NorthPoleInput.Movement,
             NorthPoleInput.RunHeld, NorthPoleInput.JumpPressed, Time.deltaTime);
     }
@@ -61,7 +62,7 @@ public class SantaPlayer : MonoBehaviour
     readonly System.Collections.Generic.HashSet<Vector2Int> unreachableBases = new System.Collections.Generic.HashSet<Vector2Int>();
     void BuildThreeBases(float dt)
     {
-        var building=BaseBuildingGame.Instance;
+        var building=NorthPoleTeam.Of(this)?.Bases ?? BaseBuildingGame.Instance;
         if(building==null)return;
         if(baseNavigator==null)baseNavigator=new DarkElfNavigator(transform,controller);
         IsMoving=false;MovementDirection=Vector3.zero;
@@ -125,6 +126,10 @@ public class SantaPlayer : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(camera.forward, Vector3.up).normalized;
         Vector3 right = Vector3.ProjectOnPlane(camera.right, Vector3.up).normalized;
         Vector3 direction = Vector3.ClampMagnitude(forward * input.y + right * input.x, 1);
+        MoveWorld(direction,running,jumping,deltaTime);
+    }
+    public void MoveWorld(Vector3 direction, bool running, bool jumping, float deltaTime)
+    {
         IsMoving = direction.sqrMagnitude > .01f;
         MovementDirection = direction;
         if (IsMoving)

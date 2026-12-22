@@ -6,6 +6,7 @@ public enum HelperRole { WoodGatherer, Builder, PixieDustCollector, Gatherer, Ar
 [RequireComponent(typeof(CharacterController))]
 public sealed partial class ElfBuilder : MonoBehaviour
 {
+    BaseBuildingGame OwnedGame => GetComponentInParent<BaseBuildingGame>() ?? BaseBuildingGame.Instance;
     public GameObject hammer;
     CharacterController controller;
     Animator animator;
@@ -43,6 +44,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
 
     public void SetRole(HelperRole role)
     {
+        if (NorthPoleNetwork.IsClient) { NorthPoleNetwork.RequestSantaAction(this, 1, (int)role); return; }
         if(!NorthPoleMatch.CanChange || !System.Enum.IsDefined(typeof(HelperRole),role))return;
         RequestedRole = role;
         if (role == Role || (Site != null && Site.Busy && Working)) return;
@@ -54,6 +56,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
 
     void Awake()
     {
+        if (NorthPoleNetwork.IsClient) return;
         controller=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();
         if(hammer!=null)hammer.SetActive(false);
         navigator = new DarkElfNavigator(transform, controller, .75f);
@@ -192,7 +195,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
     void FindTree()
     {
         float best = float.PositiveInfinity;
-        var game = BaseBuildingGame.Instance;
+        var game = OwnedGame;
         foreach (var tree in HarvestableTree.Trees)
         {
             if (tree == null || !tree.CanHarvest || rejected.Contains(tree)) continue;
@@ -243,7 +246,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
         if (!Working) SetWorking(true);
         chopTime += dt * GatheringEfficiency;
         if (chopTime < SantaHarvesting.ChopSeconds) return;
-        Tree.Fell(BaseBuildingGame.Instance.Inventory, transform.position);
+        Tree.Fell(OwnedGame.Inventory, transform.position);
         DropTree(false);
     }
 
@@ -272,7 +275,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
         }
         if(Role == HelperRole.Gatherer)
             foreach(var tree in HarvestableTree.Trees)
-                if(tree != null && tree.CanHarvest && !rejected.Contains(tree) && !BaseBuildingGame.Instance.Claimed(tree))
+                if(tree != null && tree.CanHarvest && !rejected.Contains(tree) && !OwnedGame.Claimed(tree))
                     treeDistance=Mathf.Min(treeDistance,(tree.transform.position-transform.position).sqrMagnitude);
         if(nearest != null && dustDistance <= treeDistance)
         {
@@ -298,7 +301,7 @@ public sealed partial class ElfBuilder : MonoBehaviour
         chopTime+=dt*GatheringEfficiency;
         if(chopTime<PixieDustClump.CollectSeconds)return;
         var clump=Dust;
-        clump.Collect(BaseBuildingGame.Instance.Inventory,this);
+        clump.Collect(OwnedGame.Inventory,this);
         DropDust(false);
     }
     void OnDestroy() { ReleaseDust(); }

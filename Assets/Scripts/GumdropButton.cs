@@ -29,7 +29,7 @@ public sealed class GumdropButton : MonoBehaviour
         if (nearest.HasValue)
         {
             var target = NorthPoleDamage.Target(nearest.Value.collider);
-            if (NorthPoleDamage.Hostile(target,NorthPoleSide.Santa)) ((INorthPoleDamageable)target).Damage(8);
+            if (NorthPoleDamage.Hostile(target,NorthPoleSide.Santa,owner)) ((INorthPoleDamageable)target).Damage(8);
             Destroy(gameObject); return;
         }
         transform.position += heading*distance; age += Time.deltaTime;

@@ -8,7 +8,8 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
 {
     public enum Choice { SpawnPoint, StoneMine, CoalMine, SnowmanPress }
     public const int SpawnWood = 20;
-    public static EvilDwarfBuilding Instance { get; private set; }
+    static EvilDwarfBuilding fallback;
+    public static EvilDwarfBuilding Instance { get => NorthPoleNetwork.Active && NorthPoleTeam.Local != null ? NorthPoleTeam.Local.Dwarf?.GetComponent<EvilDwarfBuilding>() ?? fallback : fallback; private set => fallback = value; }
     sealed class Job
     {
         public DarkElfStructure structure;
@@ -184,14 +185,15 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
 
     void Update()
     {
-        if(NorthPoleNetwork.IsHost){if(!NorthPoleHome.IsPaused)TickBuildings(Time.deltaTime);return;}
+        if(NorthPoleNetwork.IsHost && NorthPoleTeam.RemoteActor(this)){if(!NorthPoleHome.IsPaused)TickBuildings(Time.deltaTime);return;}
+        if(NorthPoleNetwork.IsHost && !NorthPoleHome.IsPaused)TickBuildings(Time.deltaTime);
         bool active = NorthPoleHome.PlayingEvilDwarf && !NorthPoleHome.LocalInputBlocked;
         if (ring != null) ring.gameObject.SetActive(active && selected.HasValue && hasSite);
         if (accessRing != null) accessRing.gameObject.SetActive(active && selected.HasValue && hasSite);
         if (padRing != null) padRing.gameObject.SetActive(false);
         if (preview != null) preview.SetActive(active && selected.HasValue && hasSite);
         if (!active) { tracking = false; touchRotating=false; return; }
-        if(!NorthPoleNetwork.IsClient){TopHatSnowmanSpawns.Instance?.ConfigurePlayerMode();TickBuildings(Time.deltaTime);}
+        if(!NorthPoleNetwork.IsClient){(NorthPoleTeam.Of(this)?.Portals ?? TopHatSnowmanSpawns.Instance)?.ConfigurePlayerMode();if(!NorthPoleNetwork.IsHost)TickBuildings(Time.deltaTime);}
         if (NorthPoleInput.Pressed(UnityEngine.InputSystem.Key.Escape)) Close();
         if (selected.HasValue && NorthPoleInput.MousePressed(1) && !NorthPoleUIInput.BlocksWorld) { rotating=!rotating; rotatePointer=NorthPoleInput.MousePosition; }
         if (selected.HasValue && rotating && !NorthPoleUIInput.BlocksWorld && !NorthPoleInput.TouchHeld && !touchRotating && !(NorthPoleInput.PrimaryTouch?.press.wasReleasedThisFrame ?? false))
@@ -281,8 +283,9 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
 
     public static bool ReservesGround(Vector3 point, float radius)
     {
-        if(Instance==null||!NorthPoleHome.DwarfIsPlayerControlled)return false;
-        foreach(var job in Instance.jobs)if(job.structure!=null)foreach(var area in JobAreas(job))if(area.Near(point,radius))return true;
+        if(!NorthPoleHome.DwarfIsPlayerControlled && !NorthPoleNetwork.Active)return false;
+        foreach(var building in FindObjectsByType<EvilDwarfBuilding>())
+            foreach(var job in building.jobs)if(job.structure!=null)foreach(var area in JobAreas(job))if(area.Near(point,radius))return true;
         return false;
     }
     public bool CanPlace(Choice choice,Vector3 point,out string reason) => CanPlace(choice,point,Quaternion.Euler(0,yaw,0),out reason);
@@ -311,10 +314,10 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
             foreach(var tree in HarvestableTree.Trees)
                 if(tree!=null&&tree.gameObject.activeInHierarchy&&area.Overlaps(Area(tree.GroundReservation,Vector3.zero,Quaternion.identity)))
                 {reason="A tree or its regrowth overlaps the building or access.";return false;}
-            if(BaseBuildingGame.Instance!=null)foreach(var baseSite in BaseBuildingGame.Instance.Sites)
+            foreach(var bases in FindObjectsByType<BaseBuildingGame>())foreach(var baseSite in bases.Sites)
                 if(baseSite!=null&&area.Near(baseSite.transform.position,BaseBuildingGame.FootprintRadius))
                 {reason="Leave room for Santa's complete base plan.";return false;}
-            foreach(var job in jobs)if(job.structure!=null)foreach(var other in JobAreas(job))if(area.Overlaps(other))
+            foreach(var industry in FindObjectsByType<EvilDwarfBuilding>())foreach(var job in industry.jobs)if(job.structure!=null)foreach(var other in JobAreas(job))if(area.Overlaps(other))
                 {reason="This overlaps another building or its access.";return false;}
             float bottom=area.circle?pad.bottom:point.y+.12f;
             float top=area.circle?pad.top:Mathf.Max(bottom+.5f,area.Center.y+area.bounds.extents.y);
@@ -338,19 +341,20 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
     {
         if(NorthPoleMatch.Finished){reason="The match has finished.";return false;}
         if(NorthPoleNetwork.IsClient)return NorthPoleNetwork.RequestBuild(choice,point,rotation,out reason);
-        if (!NorthPoleHome.DwarfIsPlayerControlled || NorthPoleHome.IsPaused) { reason = "Construction is paused."; return false; }
+        if (!NorthPoleTeam.PlayerDwarf(this) || NorthPoleHome.IsPaused) { reason = "Construction is paused."; return false; }
         if (!CanPlace(choice, point, rotation, out reason)) return false;
         Cost(choice, out int wood, out int stone, out int coal);
         if (!owner.CanAfford(wood, stone, coal)) { reason = "Insufficient resources. Chop trees or mine, then try again."; return false; }
         if (choice == Choice.SpawnPoint)
         {
-            var spawns = TopHatSnowmanSpawns.Instance;
+            var spawns = NorthPoleTeam.Of(this)?.Portals ?? TopHatSnowmanSpawns.Instance;
             if (spawns == null || !spawns.AddPlayerPoint(point,rotation)) { reason = "Spawn point unavailable or 12-point limit reached."; return false; }
         }
         else
         {
             var kind = choice == Choice.StoneMine ? DarkElfStructure.Kind.StoneMine : choice == Choice.CoalMine ? DarkElfStructure.Kind.CoalMine : DarkElfStructure.Kind.SnowmanPress;
             var structure = DarkElfStructure.Create(kind, point,rotation);
+            if (NorthPoleTeam.Of(this) is NorthPoleTeam team) structure.transform.SetParent(team.transform,true);
             var pad=Support(choice,SnowmanEnemyGame.Ground(point),rotation);
             if(pad.needed)structure.AddWhiteFoundation(pad.radius,pad.Height,pad.center,pad.top);
             jobs.Add(new Job { structure = structure, choice = choice, padRadius=pad.needed?pad.radius:0 });
@@ -360,7 +364,7 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
     }
     void TickBuildings(float dt)
     {
-        var game=SnowmanEnemyGame.Instance;
+        var game=NorthPoleTeam.Of(this)?.Press ?? SnowmanEnemyGame.Instance;
         if(game==null)return;
         foreach(var job in jobs)
         {
@@ -400,7 +404,7 @@ public sealed partial class EvilDwarfBuilding : MonoBehaviour
     public bool Mine(float dt, out Vector3 target)
     {
         target = default;
-        if (!NorthPoleHome.DwarfIsPlayerControlled || !NorthPoleNetwork.DwarfChopping || !GetComponent<CharacterController>().isGrounded)
+        if (!NorthPoleTeam.PlayerDwarf(this) || !(NorthPoleTeam.RemoteActor(this)?NorthPoleNetwork.DwarfChopping:NorthPoleInput.WorkHeld) || !GetComponent<CharacterController>().isGrounded)
         { mining = null; mineProgress = 0; return false; }
         DarkElfStructure nearest = null; float best = 4.5f * 4.5f;
         foreach (var job in jobs)

@@ -37,7 +37,8 @@ public sealed class NorthPoleNetworkBuild : IPreprocessBuildWithReport
         var references = new Dictionary<string, Object>(StringComparer.Ordinal);
         foreach (var path in AssetDatabase.GetDependencies(roots, true))
         {
-            if (path == Path) continue;
+            // Scenes contribute dependencies, but cannot be loaded as ordinary asset containers.
+            if (path == Path || path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
                 if (asset is Mesh || asset is Material || asset is Texture2D) Add(asset, references);
         }
@@ -60,8 +61,10 @@ public sealed class NorthPoleNetworkBuild : IPreprocessBuildWithReport
             catalog = ScriptableObject.CreateInstance<NorthPoleNetworkAssets>();
             AssetDatabase.CreateAsset(catalog, Path);
         }
+        var assets = references.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value).ToArray();
+        if (catalog.fingerprint == fingerprint && catalog.assets != null && catalog.assets.SequenceEqual(assets)) return;
         catalog.fingerprint = fingerprint;
-        catalog.assets = references.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Value).ToArray();
+        catalog.assets = assets;
         EditorUtility.SetDirty(catalog);
         AssetDatabase.SaveAssetIfDirty(catalog);
         Debug.Log("NETWORK_ASSETS_OK " + catalog.assets.Length + " assets; " + fingerprint);

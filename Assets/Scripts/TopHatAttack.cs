@@ -52,7 +52,7 @@ public sealed class TopHatAttack : MonoBehaviour
         // Santa can move behind cover during the visible windup.
         Vector3 origin=hat.position;
         if(!enemy.CanFireFrom(origin))return false;
-        Vector3 direction=(enemy.Game.Player.transform.position+Vector3.up*1.2f-origin).normalized;
+        Vector3 direction=(enemy.Game.Opponent.position+Vector3.up*1.2f-origin).normalized;
         hat.SetParent(null,true);
         hat.gameObject.AddComponent<SnowmanNose>().Launch(direction,transform,true);
         NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,origin);

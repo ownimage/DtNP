@@ -165,7 +165,7 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         {
             foreach(var marker in NorthPoleNetwork.Markers)
             {
-                var color=marker.kind==1?new Color(1,.15f,.13f):marker.kind==2?new Color(1,.4f,.05f):marker.kind==3?new Color(1,.72f,.1f):new Color(.1f,.8f,1);
+                var color=marker.owner==NorthPoleNetwork.LocalSlot?new Color(.2f,1,.35f):new Color(1,.25f,.4f);
                 Marker(marker.position,color,marker.kind==3?7:marker.kind==2?4:3);
             }
         }
@@ -182,6 +182,9 @@ public sealed class NorthPoleMinimap : MonoBehaviour
             if(site.IglooCount>0)Marker(site.transform.position,new Color(.1f,.85f,1),3);
         }
         if(controller.Target!=null)Marker(controller.Target.position,new Color(.2f,1,.35f),5);
+        if(NorthPoleNetwork.InMatch)
+            foreach(var team in NorthPoleTeam.Players)
+                if(team!=null && team.Commander!=null)Marker(team.Commander.position,team.IsLocal?new Color(.2f,1,.35f):new Color(1,.25f,.4f),6);
         GUI.EndGroup();
         DrawFootprint();
         DrawCameraDirection();

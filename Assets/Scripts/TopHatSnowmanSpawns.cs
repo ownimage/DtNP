@@ -4,7 +4,8 @@ using UnityEngine;
 // Independent carrot-snowman portals. Class name retained to preserve references.
 public sealed class TopHatSnowmanSpawns : MonoBehaviour
 {
-    public static TopHatSnowmanSpawns Instance { get; private set; }
+    static TopHatSnowmanSpawns fallback;
+    public static TopHatSnowmanSpawns Instance { get => NorthPoleNetwork.Active && NorthPoleTeam.Local != null ? NorthPoleTeam.Local.Portals ?? fallback : fallback; private set => fallback = value; }
     public const int MaximumPoints=12;
     public const int MaximumPopulation=500;
     int pointCount=3,populationLimit=14,serial;

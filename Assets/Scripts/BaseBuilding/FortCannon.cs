@@ -56,7 +56,7 @@ public sealed class FortCannon : MonoBehaviour
             target = null;
             foreach (var enemy in FindObjectsByType<MonoBehaviour>())
             {
-                if (!NorthPoleDamage.Hostile(enemy, NorthPoleSide.Santa)) continue;
+                if (!NorthPoleDamage.Hostile(enemy, NorthPoleSide.Santa,transform)) continue;
                 float distance = (enemy.transform.position - transform.position).sqrMagnitude;
                 if (distance < best) { best = distance; target = enemy; }
             }

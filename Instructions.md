@@ -42,13 +42,15 @@ The dwarf's upper-right panel shows his wood, stone, coal, press/portal populati
 
 ## Two players on different PCs
 
-Use the same Windows game build on both PCs. From Home choose **Two players — Host / Join**. The first version supports exactly two players: **the host plays Santa**, and **the joining player plays Evil Dwarf**.
+Use the same Windows game build on both PCs. From Home choose **Two players — Host / Join**. Exactly two players are supported. **Each PC independently chooses Santa or Evil Dwarf** before hosting or joining. All four pairings work, including Santa versus Santa and Evil Dwarf versus Evil Dwarf.
 
-1. On Santa's PC, leave the port at **7777** and choose **Host game — Santa**. Hosting starts a fresh match and displays that PC's LAN address.
-2. On the other PC, enter that address under **Host address**, use the same port and choose **Join game — Evil Dwarf**. The default `127.0.0.1` connects to the same PC and is useful for local testing.
+1. On the hosting PC, choose **Santa** or **Evil Dwarf**, leave the port at **7777** and choose **Host game**. Hosting starts a fresh match and displays that PC's LAN address.
+2. On the other PC, choose your own **Santa** or **Evil Dwarf**, enter that address under **Host address**, use the same port and choose **Join game**. The default `127.0.0.1` connects to the same PC and is useful for local testing.
 3. Allow the host game through Windows Firewall on your private network if Windows asks. The match begins after both games have loaded and synchronised.
 
 There is no account, lobby service, relay or dedicated server. For PCs on different internet connections, the host needs a reachable public address and a **TCP** port forward to the chosen port; some connections cannot accept incoming connections. LAN play needs no router port forward.
+
+In a mirror match, your own team retains its original colours on your screen. Only your opponent changes: opposing Santa's red clothing and trousers become dark grey, with a greyer beard and coat trim; opposing gingerbread helpers become much darker. Opposing Evil Dwarf cloth/shield is strongly red, with an **OPPONENT** badge and red foot ring. Opposing snowmen have black hat/scarf fabric; the normal snowman's green hat stripes and buttons become black/dark grey too. The other PC reverses this presentation: its own team is original and yours is alternate. Different-faction matches and single-player keep the original palettes. These are local texture/colour overrides; supplied textures and shared faction materials are preserved. Brighter ambient light, a stronger warm key light and lighter fog improve visibility in both gameplay scenes.
 
 Each player has an independent camera, minimap and controls. Santa moves, shoots, harvests and builds his bases. Evil Dwarf moves, chops, mines and places paid spawn points, mines and presses with the existing preview/rotation controls. There are no free starting enemy spawn points in a two-player match. Both economies begin at their normal zero balances. Santa's and Evil Dwarf's automatic player-character orders are replaced by the two humans; helper workers and manufactured enemies still act automatically.
 
@@ -60,7 +62,7 @@ The host runs the shared world, validates building locations and costs, and send
 
 On the home page choose **Play as Santa** or **Play as Evil Dwarf**, then **Start level**. A new choice takes effect with **Restart level**; **Continue level** resumes your existing character and progress.
 
-As **Evil Dwarf**, use WASD or the arrow keys to move relative to the camera, and hold Left Shift to run. Stand still within 4.5 units of a reachable tree and hold **R** for 2.5 seconds to chop it for 10 dwarf wood. The existing axe animation, falling trees and regrowth are used. **Home** follows the dwarf. Camera pan, rotation and zoom remain available. His automatic industry stops in this mode. Use the construction menu below to build; hold R near a completed mine to work it. Direct dwarf combat is not yet implemented.
+As **Evil Dwarf**, use WASD or the arrow keys to move relative to the camera, and hold Left Shift to run. Stand still within 4.5 units of a reachable tree and hold **R** for 2.5 seconds to chop it for 10 dwarf wood. The existing axe animation, falling trees and regrowth are used. **Home** follows the dwarf. Camera pan, rotation and zoom remain available. His automatic industry stops in this mode. Use the construction menu below to build; hold R near a completed mine to work it. Press **Q** or **Axe attack** for a short, visible axe windup; Work/R remains harvesting and mining.
 
 In single-player Evil Dwarf mode, **Santa acts on these orders automatically**: find a site for the first base and start a full build, then find a second site and start a full build, then do the same for a third. He walks to each clear, level site, waits for 20 wood from his helpers and commissions a gingerbread man to build walls, four igloos, four roof cannons, one Gingerbread House and one Santa's Workshop. Construction can overlap between sites. He skips blocked routes and searches again if no suitable site is available.
 
@@ -275,3 +277,7 @@ Open **F2 > General** for the two shared audio sliders: **Music volume** and **S
 Update this file whenever controls, UI labels, construction rules/times, scene startup or player-visible behaviour changes. Check the actual scripts and current gameplay; do not document planned features as available.
 
 The minimap’s **Follow Santa** button tracks Santa in either character mode, including when he is building bases autonomously. **Follow Evil Dwarf** tracks the dwarf. **Home** returns the camera to your playable character. Choosing another follow target stays active until you pan, select a different target or press Home.
+
+The faction-choice command-line option is `-dtnp-faction santa` or `-dtnp-faction dwarf`, used with `-dtnp-host` or `-dtnp-join ADDRESS`. Each player has a separate wallet, workforce, buildings and production. Use the new matching complete build on both PCs; it is incompatible with the older fixed-role protocol.
+
+Current complete Windows release: `Builds/Windows-2026-12-21-SnowmanColours`. Copy the whole folder, or use `Builds/DefendTheNorthPole-SnowmanColours-Windows-2026-12-21.zip`. Both PCs must use this same build. In dwarf mirror matches, both opposing normal-snowman buttons are black, and the opposing top-hat snowman's coat, sleeves and buttons are black. Your own snowmen retain their original colours.

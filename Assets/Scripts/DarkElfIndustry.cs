@@ -8,7 +8,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
 {
     public const int StoneMineWood=30,CoalMineWood=40,PressStone=40,PressCoal=20,CoalPerSnowman=2;
     public const float RunSpeed=7,ChopSeconds=2.5f,MineSeconds=5,BuildMineSeconds=8,BuildPressSeconds=12;
-    public static DarkElfIndustry Instance { get; private set; }
+    static DarkElfIndustry fallback;
+    public static DarkElfIndustry Instance { get => NorthPoleNetwork.Active && NorthPoleTeam.Local != null ? NorthPoleTeam.Local.Dwarf ?? fallback : fallback; private set => fallback = value; }
     public enum Task { GatherWood,BuildStoneMine,MineStone,BuildCoalMine,MineCoal,BuildPress,FuelPress }
     public Task CurrentTask { get; private set; }
     public int Wood { get; private set; }
@@ -47,6 +48,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
         root.name="Dark Elf";root.GetComponent<DarkElfIndustry>().Initialize(encounter);
     }
     void Awake(){Instance=this;body=GetComponent<CharacterController>();animator=GetComponentInChildren<Animator>();navigator=new DarkElfNavigator(transform,body);}
+    internal void ConfigureEncounter(SnowmanEnemyGame encounter) { game = encounter; }
     public void Initialize(SnowmanEnemyGame encounter)
     {
         game=encounter;territory=transform.position;
@@ -80,9 +82,10 @@ public sealed class DarkElfIndustry : MonoBehaviour
     void Update(){if (NorthPoleHome.IsPaused) return; Tick(Time.deltaTime);}
     public void Tick(float dt)
     {
-        if(!NorthPoleMatch.CanChange||GetComponent<DwarfHealth>()?.IsDead==true||game==null||game.Player==null)return;
+        if(!NorthPoleMatch.CanChange||GetComponent<DwarfHealth>()?.IsDead==true||game==null)return;
         if(NorthPoleNetwork.IsClient)return;
-        if(NorthPoleHome.DwarfIsPlayerControlled){TickPlayer(dt);return;}
+        if(NorthPoleTeam.PlayerDwarf(this)){TickPlayer(dt);return;}
+        if(game.Player==null)return;
         elapsed+=dt;working=false;
         if(game.EnemiesPaused){navigator.Stand(dt);Animate();return;}
         RunPress(dt);
@@ -151,8 +154,8 @@ public sealed class DarkElfIndustry : MonoBehaviour
         var input=NorthPoleInput.Movement;
         var direction=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(camera.forward,Vector3.up).normalized*input.y+
             Vector3.ProjectOnPlane(camera.right,Vector3.up).normalized*input.x,1);
-        bool running=NorthPoleNetwork.IsHost?NorthPoleNetwork.DwarfRunning:NorthPoleInput.RunHeld;
-        if(NorthPoleNetwork.IsHost)direction=NorthPoleNetwork.DwarfMovement;
+        bool running=NorthPoleTeam.RemoteActor(this)?NorthPoleNetwork.DwarfRunning:NorthPoleInput.RunHeld;
+        if(NorthPoleTeam.RemoteActor(this))direction=NorthPoleNetwork.DwarfMovement;
         if(body.isGrounded&&playerFallSpeed<0)playerFallSpeed=-2;
         playerFallSpeed+=Physics.gravity.y*dt;
         body.Move((direction*(running?RunSpeed:5)+Vector3.up*playerFallSpeed)*dt);
@@ -177,7 +180,7 @@ public sealed class DarkElfIndustry : MonoBehaviour
                 nearest=candidate;best=distance;
             }
             if(tree!=nearest){tree=nearest;Progress=0;}
-            if(tree!=null&&body.isGrounded&&NorthPoleNetwork.DwarfChopping)
+            if(tree!=null&&body.isGrounded&&(NorthPoleTeam.RemoteActor(this)?NorthPoleNetwork.DwarfChopping:NorthPoleInput.WorkHeld))
             {
                 FaceWork(tree.transform.position,dt,true);working=true;Progress+=dt/ChopSeconds;
                 if(Progress>=1){if(tree.Fell(transform.position)){Wood+=HarvestableTree.WoodYield;TreesCut++;}tree=null;Progress=0;}

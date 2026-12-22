@@ -15,7 +15,7 @@ public static class StoneSnowmanImport
         AssetDatabase.Refresh();
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(Root+"/StoneSnowman.asset");
         if(mesh==null){mesh=new Mesh();AssetDatabase.CreateAsset(mesh,Root+"/StoneSnowman.asset");}
-        mesh.Clear();mesh.name="Carved regular snowman with open front tunnel";mesh.indexFormat=IndexFormat.UInt32;
+        mesh.Clear();mesh.name="StoneSnowman";mesh.indexFormat=IndexFormat.UInt32;
         using(var r=new BinaryReader(File.OpenRead(Root+"/StoneSnowman.meshdata")))
         {
             if(r.ReadInt32()!=0x534e4f57)throw new InvalidDataException("Invalid stone snowman mesh");

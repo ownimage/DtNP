@@ -37,7 +37,7 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         return SnowmanEnemyGame.Ground(point)+Vector3.up*1.2f;
     }
     public void FollowSanta(){followedTarget=Target;if(Target!=null)desiredFocus=GroundFocus(Target.position);}
-    public void Recenter(){if(NorthPoleHome.PlayingEvilDwarf && FollowEvilDwarf())return;FollowSanta();}
+    public void Recenter(){if(NorthPoleNetwork.Active && NorthPoleTeam.Local?.Commander != null){followedTarget=NorthPoleTeam.Local.Commander;desiredFocus=GroundFocus(followedTarget.position);return;}if(NorthPoleHome.PlayingEvilDwarf && FollowEvilDwarf())return;FollowSanta();}
     public bool FollowEvilDwarf()
     {
         var dwarf=DarkElfIndustry.Instance;

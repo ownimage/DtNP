@@ -9,6 +9,7 @@ public sealed class SantaHarvesting : MonoBehaviour
     SantaResources inventory;
     SantaPlayer player;
     float nextSearch;
+    internal void ApplyNetwork(float progress) { if(NorthPoleNetwork.IsClient) Progress=progress; }
     void Start()
     {
         inventory=GetComponent<SantaResources>();player=GetComponent<SantaPlayer>();
@@ -28,7 +29,7 @@ public sealed class SantaHarvesting : MonoBehaviour
     public bool Chop(HarvestableTree tree) => CanReach(tree)&&tree.Fell(inventory,transform.position);
     void Update()
     {
-        if ((NorthPoleHome.IsPaused || NorthPoleHome.PlayingEvilDwarf)) return;
+        if (NorthPoleHome.IsPaused || !NorthPoleNetwork.Active && NorthPoleHome.PlayingEvilDwarf) return;
         if(Time.time>=nextSearch||(Target!=null&&!CanReach(Target)))
         {
             nextSearch=Time.time+.25f;HarvestableTree nearest=null;float best=Reach*Reach;
@@ -40,7 +41,7 @@ public sealed class SantaHarvesting : MonoBehaviour
             }
             if(nearest!=Target)Progress=0;Target=nearest;
         }
-        if(Target==null||!NorthPoleInput.WorkHeld||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
+        if(Target==null||!(NorthPoleTeam.RemoteActor(this) ? NorthPoleNetwork.DwarfChopping : NorthPoleInput.WorkHeld)||player.IsMoving||!GetComponent<CharacterController>().isGrounded){Progress=0;return;}
         Progress+=Time.deltaTime/ChopSeconds;
         if(Progress>=1){Chop(Target);Progress=0;Target=null;}
     }

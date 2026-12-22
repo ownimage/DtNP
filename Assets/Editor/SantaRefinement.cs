@@ -144,7 +144,7 @@ public static class SantaRefinement
         }
         public Mesh Finish(Transform rig)
         {
-            var mesh=new Mesh{name="Refined Santa — no baked weapon",indexFormat=IndexFormat.UInt32};
+            var mesh=new Mesh{name="SantaRefinedMesh",indexFormat=IndexFormat.UInt32};
             mesh.SetVertices(vertices);mesh.SetNormals(normals);mesh.SetUVs(0,uvs);mesh.boneWeights=weights.ToArray();
             mesh.bindposes=bones.Select(t=>t.worldToLocalMatrix*rig.localToWorldMatrix).ToArray();
             mesh.subMeshCount=triangles.Count;for(int i=0;i<triangles.Count;i++)mesh.SetTriangles(triangles[i],i);

@@ -57,7 +57,7 @@ public sealed class NorthPoleHome : MonoBehaviour
         instance.initialPlayerFollowPending = restarting;
         if (NorthPoleNetwork.Active)
         {
-            PlayingEvilDwarf = NorthPoleNetwork.IsClient;
+            PlayingEvilDwarf = NorthPoleNetwork.LocalFaction == NorthPoleSide.Dwarf;
             instance.levelStarted = true;
             instance.page = Page.Level;
             NorthPoleNetwork.LevelLoaded();

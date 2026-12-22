@@ -42,8 +42,8 @@ public sealed class SnowmanEnemy : MonoBehaviour
     }
     public bool CanFireFrom(Vector3 origin)
     {
-        if(FactoryExiting||Game==null||Game.Player==null||Game.EnemiesPaused)return false;
-        Vector3 delta=Game.Player.transform.position+Vector3.up*1.2f-origin;
+        if(FactoryExiting||Game==null||Game.Opponent==null||Game.EnemiesPaused)return false;
+        Vector3 delta=Game.Opponent.position+Vector3.up*1.2f-origin;
         if(delta.magnitude>Mathf.Clamp(Game.FireRange,2,25))return false;
         int count=Physics.RaycastNonAlloc(origin,delta.normalized,hits,delta.magnitude+.2f,~0,QueryTriggerInteraction.Ignore);
         float nearest=float.PositiveInfinity;Collider obstruction=null;
@@ -52,13 +52,13 @@ public sealed class SnowmanEnemy : MonoBehaviour
             if(hits[i].transform.IsChildOf(transform)||hits[i].distance>=nearest)continue;
             nearest=hits[i].distance;obstruction=hits[i].collider;
         }
-        return obstruction!=null&&obstruction.GetComponentInParent<SantaPlayer>()==Game.Player;
+        return obstruction!=null&&NorthPoleDamage.Hostile(NorthPoleDamage.Target(obstruction),NorthPoleSide.Dwarf,transform);
     }
     public bool TryFire()
     {
         if(Time.time<nextShot||!CanFire())return false;
         if(hatAttack!=null)return hatAttack.Begin();
-        Vector3 aim=Game.Player.transform.position+Vector3.up*1.2f;
+        Vector3 aim=Game.Opponent.position+Vector3.up*1.2f;
         Vector3 heading=(aim-nose.position).normalized;
         CreateCarrotShot(nose,heading).Launch(heading,transform);
         NorthPoleAudio.Play(NorthPoleAudio.Shot.Carrot,nose.position);
@@ -139,10 +139,10 @@ public sealed class SnowmanEnemy : MonoBehaviour
     void Update()
     {
         if (NorthPoleHome.IsPaused) return;
-        if(FactoryExiting||Game==null||Game.Player==null||Game.EnemiesPaused)return;
+        if(FactoryExiting||Game==null||Game.Opponent==null||Game.EnemiesPaused)return;
         if(hatAttack==null&&nose!=null&&!nose.gameObject.activeSelf&&Time.time>=restoreNose)nose.gameObject.SetActive(true);
         if(Time.time>=nextWander)ChooseWander();
-        Vector3 toward=Vector3.ProjectOnPlane(Game.Player.transform.position-transform.position,Vector3.up);
+        Vector3 toward=Vector3.ProjectOnPlane(Game.Opponent.position-transform.position,Vector3.up);
         if (Time.time >= nextThink)
         {
             nextThink = Time.time + .2f;

@@ -15,7 +15,7 @@ public sealed partial class NorthPoleNetwork
     public static void Surrender()
     {
         if (!InMatch || NorthPoleMatch.Finished) return;
-        if (IsHost) NorthPoleMatch.Surrender(NorthPoleSide.Santa);
+        if (IsHost) NorthPoleMatch.Surrender(HostFaction,0);
         else instance.Send(Message.Surrender);
     }
     public static void VoteRematch()
@@ -34,24 +34,26 @@ public sealed partial class NorthPoleNetwork
         world?.Dispose(); world = null;
         running = loaded = prepared = remoteReady = initialSent = initialReceived = false;
         hostRematch = clientRematch = buildPending = false;
+        santaPending=remoteJump=false;
         remoteMovement = Vector3.zero; remoteRunning = remoteChopping = false;
         began = lastPacket = Time.unscaledTime; lastInput = -100;
         answeredQuery = -1; nextSnapshot = nextInput = 0;
-        NorthPoleHome.BeginNetworkLevel(role == Role.Client,levelPath);
+        NorthPoleHome.BeginNetworkLevel(LocalFaction == NorthPoleSide.Dwarf,levelPath);
     }
     bool ReceiveMatch(Message message, BinaryReader r)
     {
+        if (ReceiveSanta(message,r)) return true;
         if (message == Message.Result && role == Role.Client && running)
         {
             var result = (NorthPoleMatch.Outcome)r.ReadByte(); string reason = r.ReadString();
-            if (result < NorthPoleMatch.Outcome.Santa || result > NorthPoleMatch.Outcome.Interrupted || reason.Length > 256)
+            if (result < NorthPoleMatch.Outcome.Santa || result > NorthPoleMatch.Outcome.Client || reason.Length > 256)
                 throw new InvalidDataException("Invalid match result.");
             NorthPoleMatch.Finish(result,reason); return true;
         }
         if (message == Message.Axe && role == Role.Host && running)
-        { if (!NorthPoleMatch.Finished) DarkElfIndustry.Instance?.GetComponent<DwarfAxe>()?.TryAttack(); return true; }
+        { if (!NorthPoleMatch.Finished) NorthPoleTeam.Players[1]?.Dwarf?.GetComponent<DwarfAxe>()?.TryAttack(); return true; }
         if (message == Message.Surrender && role == Role.Host && running)
-        { NorthPoleMatch.Surrender(NorthPoleSide.Dwarf); return true; }
+        { NorthPoleMatch.Surrender(ClientFaction,1); return true; }
         if (message == Message.RematchVote && role == Role.Host && running && NorthPoleMatch.Finished)
         { clientRematch = true; TryRematch(); return true; }
         if (message == Message.Rematch && role == Role.Client && running && NorthPoleMatch.Finished && clientRematch)

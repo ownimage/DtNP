@@ -48,7 +48,7 @@ public static class DarkElfIndustryAssets
             var toIdle=Transition(workState,idleState,"Working",AnimatorConditionMode.IfNot,0);toIdle.AddCondition(AnimatorConditionMode.Less,.1f,"Speed");
             var toRun=Transition(workState,runState,"Working",AnimatorConditionMode.IfNot,0);toRun.AddCondition(AnimatorConditionMode.Greater,.1f,"Speed");
             string avatarPath=Root+"/DarkElfGenericAvatar.asset";
-            var avatar=AvatarBuilder.BuildGenericAvatar(actor,"");avatar.name="Dark Elf generic rig";
+            var avatar=AvatarBuilder.BuildGenericAvatar(actor,"");avatar.name="DarkElfGenericAvatar";
             if(!avatar.isValid)throw new InvalidOperationException("Generic avatar failed");
             var existing=AssetDatabase.LoadAssetAtPath<Avatar>(avatarPath);
             if(existing==null)AssetDatabase.CreateAsset(avatar,avatarPath);else{EditorUtility.CopySerialized(avatar,existing);UnityEngine.Object.DestroyImmediate(avatar);avatar=existing;}

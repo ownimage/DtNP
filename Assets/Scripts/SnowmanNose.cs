@@ -41,7 +41,7 @@ public sealed class SnowmanNose : MonoBehaviour
             else
             {
                 var health=NorthPoleDamage.Target(hit);
-                if(NorthPoleDamage.Hostile(health,NorthPoleSide.Dwarf))((INorthPoleDamageable)health).Damage(2);
+                if(NorthPoleDamage.Hostile(health,NorthPoleSide.Dwarf,owner))((INorthPoleDamageable)health).Damage(2);
                 NorthPoleAudio.PlayImpact(NorthPoleAudio.Shot.Carrot,transform.position+direction*nearest);
             }
             Destroy(gameObject);enabled=false;return;

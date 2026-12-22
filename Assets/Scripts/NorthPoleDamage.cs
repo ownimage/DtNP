@@ -17,8 +17,10 @@ public static class NorthPoleDamage
             if (part is INorthPoleDamageable) return part;
         return null;
     }
-    public static bool Hostile(MonoBehaviour target, NorthPoleSide side) => target != null &&
-        target is INorthPoleDamageable health && !health.IsDead && health.Side != side;
+    public static bool Hostile(MonoBehaviour target, NorthPoleSide side, Transform owner = null) => target != null &&
+        target is INorthPoleDamageable health && !health.IsDead && (NorthPoleNetwork.Active
+            ? NorthPoleTeam.Of(target) != null && NorthPoleTeam.Of(owner) != null && NorthPoleTeam.Of(target) != NorthPoleTeam.Of(owner)
+            : health.Side != side);
 
     // Ignore the firing actor, but retain all solid cover and intervening actors.
     public static bool Visible(Vector3 origin, MonoBehaviour target, Transform owner)
@@ -42,7 +44,7 @@ public static class NorthPoleDamage
         foreach (var collider in Physics.OverlapSphere(position, radius, ~(1 << 2), QueryTriggerInteraction.Ignore))
         {
             var target = Target(collider);
-            if (Hostile(target, side) && seen.Add(target) && Visible(position + Vector3.up * .04f, target, owner))
+            if (Hostile(target, side, owner) && seen.Add(target) && Visible(position + Vector3.up * .04f, target, owner))
                 ((INorthPoleDamageable)target).Damage(damage);
         }
     }
