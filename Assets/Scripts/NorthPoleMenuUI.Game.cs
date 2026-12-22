@@ -36,8 +36,8 @@ public sealed partial class NorthPoleMenuUI
             var panel = Panel(content, new Rect(left, y, 420, Mathf.Min(554, Height - y - 16)), "Camera controls");
             var list = Scroll(panel, new Rect(8, 8, 404, Mathf.Min(538, Height - y - 32)), 620, "Camera choices");
             Button(list, new Rect(8, 8, 370, 56), "Close camera controls", () => { cameraMenu = false; Rebuild(); });
-            Button(list, new Rect(8, 76, 180, 56), "Follow Santa", rts.FollowSanta);
-            Button(list, new Rect(198, 76, 180, 56), "Follow dwarf", () => rts.FollowEvilDwarf());
+            Button(list, new Rect(8, 76, 180, 56), "Follow me", rts.FollowLocalCommander);
+            Button(list, new Rect(198, 76, 180, 56), "Follow opponent", rts.FollowOpponent);
             Button(list, new Rect(8, 144, 180, 56), "Zoom in", () => rts.SetZoom(rts.Zoom * .88f));
             Button(list, new Rect(198, 144, 180, 56), "Zoom out", () => rts.SetZoom(rts.Zoom / .88f));
             Button(list, new Rect(8, 212, 180, 56), "Rotate left", () => rts.Rotate(-15));

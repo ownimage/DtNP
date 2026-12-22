@@ -18,6 +18,7 @@ public sealed class NorthPoleTreeType : MonoBehaviour
             SceneManager.MoveGameObjectToScene(tree, scene);
             tree.name = original.name;
             tree.transform.localScale = original.transform.localScale;
+            NorthPoleForestDetail.Configure(tree);
             tree.SetActive(original.activeSelf);
             original.SetActive(false);
             Object.Destroy(original);

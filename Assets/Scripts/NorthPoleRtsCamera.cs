@@ -44,6 +44,16 @@ public sealed class NorthPoleRtsCamera : MonoBehaviour
         if(dwarf==null)return false;
         followedTarget=dwarf.transform;desiredFocus=GroundFocus(followedTarget.position);return true;
     }
+    public void FollowLocalCommander() => Recenter();
+    public void FollowOpponent()
+    {
+        Transform opponent = NorthPoleNetwork.Active ? NorthPoleTeam.Remote?.Commander
+            : NorthPoleHome.PlayingEvilDwarf ? Object.FindAnyObjectByType<SantaPlayer>()?.transform
+            : DarkElfIndustry.Instance?.transform;
+        if (opponent == null) return;
+        followedTarget = opponent;
+        desiredFocus = GroundFocus(opponent.position);
+    }
     public void LookAtWorld(Vector3 point){followedTarget=null;desiredFocus=GroundFocus(point);}
     public void SetZoom(float size){Zoom=Mathf.Clamp(size,MinimumZoom,MaximumZoom);}
     public void Rotate(float degrees){Yaw=Mathf.Repeat(Yaw+degrees,360);}

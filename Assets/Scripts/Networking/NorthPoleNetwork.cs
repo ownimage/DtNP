@@ -45,6 +45,10 @@ public sealed partial class NorthPoleNetwork : MonoBehaviour
     public static float RemoteSantaHealth => NorthPoleTeam.Remote?.Santa?.GetComponent<SantaHealth>()?.Health ?? 100;
     public static int ReplicatedNodes => instance?.world?.NodeCount ?? 0;
     public static int LastSnapshotBytes => instance?.world?.LastPacketBytes ?? 0;
+    public static int WorldSnapshotsReceived => instance?.worldSnapshotsReceived ?? 0;
+    public static float SecondsSinceWorldSnapshot => instance == null || instance.worldSnapshotsReceived == 0 ? -1 : Time.unscaledTime - instance.lastWorldSnapshot;
+    int worldSnapshotsReceived;
+    float lastWorldSnapshot;
     public static bool BuildPending => IsClient && instance.buildPending;
     int pressAlive, pressCap, portalAlive, portalCap;
     public static int PressAlive => IsClient ? instance.pressAlive : SnowmanEnemyGame.Instance != null ? SnowmanEnemyGame.Instance.AliveCount : 0;
@@ -270,6 +274,7 @@ public sealed partial class NorthPoleNetwork : MonoBehaviour
         else if (message == Message.World && role == Role.Client && prepared)
         {
             ReadStats(r); world.Apply(r);
+            worldSnapshotsReceived++; lastWorldSnapshot = Time.unscaledTime;
             foreach(var team in NorthPoleTeam.Players) team.Bases?.RefreshReplicas();
             if (!initialReceived) { initialReceived = true; Send(Message.Applied); }
         }

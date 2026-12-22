@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e636cf6fa2caf74f8a8ea6731ebf82e, type: 3}
   m_Name: NorthPoleNetworkAssets
   m_EditorClassIdentifier: Assembly-CSharp::NorthPoleNetworkAssets
-  fingerprint: B136E92F4F97E17F3A778E8B4D8566CF37272E9FC4C00D092207B2E328D58A38
+  fingerprint: 2C29BBE96DEC6429B5696EDD9284730015850CFC7992BF6E77FCE766A98D033F
   assets:
   - {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
   - {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
@@ -354,6 +354,7 @@ MonoBehaviour:
   - {fileID: 4300000, guid: d3172b628824cff4b86543fb2d0e998a, type: 2}
   - {fileID: 4300000, guid: d34d0b7e4461c7444b4a2d7ef0a5572c, type: 2}
   - {fileID: 2100000, guid: d3fe35ad37d6e114f80fd3674bc22898, type: 2}
+  - {fileID: 4300000, guid: d4b864d49fb816d458ba74226a8a4df3, type: 2}
   - {fileID: 2100000, guid: d5d7d583049435447b24fa2aab3344c1, type: 2}
   - {fileID: 4300000, guid: d6678dd2bb2eacb4ba1529de33a59d83, type: 2}
   - {fileID: 4300000, guid: d6b23288f9377ac4292c9b1e24bb6d52, type: 2}

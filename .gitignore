@@ -7,3 +7,5 @@
 .vs/
 *.csproj
 *.sln
+
+.scratch-performance/

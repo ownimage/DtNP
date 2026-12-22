@@ -20,6 +20,8 @@ internal sealed class NorthPoleWorldSync : IDisposable
         public Vector3 fromPosition, position, fromScale, scale;
         public Quaternion fromRotation, rotation;
         public float received;
+        public bool interpolating;
+        public NorthPolePixieFlight pixie;
     }
     readonly NorthPoleNetworkAssets catalog;
     readonly Dictionary<Object, int> assetIds = new Dictionary<Object, int>();
@@ -31,6 +33,9 @@ internal sealed class NorthPoleWorldSync : IDisposable
     readonly Dictionary<int, Node> nodes = new Dictionary<int, Node>();
     readonly Dictionary<string, Transform> scenePaths = new Dictionary<string, Transform>();
     readonly HashSet<Transform> bound = new HashSet<Transform>();
+    readonly List<Node> interpolating = new List<Node>();
+    readonly MemoryStream stateStream = new MemoryStream(256);
+    readonly BinaryWriter stateWriter;
     int nextNode = 1, nextAsset = -1;
     readonly bool client;
     public int NodeCount => nodes.Count;
@@ -39,6 +44,7 @@ internal sealed class NorthPoleWorldSync : IDisposable
 
     public NorthPoleWorldSync(NorthPoleNetworkAssets assets, bool isClient)
     {
+        stateWriter = new BinaryWriter(stateStream, System.Text.Encoding.UTF8, true);
         catalog = assets;
         client = isClient;
         for (int i = 0; i < catalog.assets.Length; i++)
@@ -83,6 +89,8 @@ internal sealed class NorthPoleWorldSync : IDisposable
         result.Add(item);
         foreach (Transform child in item) Gather(child, result);
     }
+
+    static T GetOrAdd<T>(Transform t) where T : Component => t.TryGetComponent<T>(out var component) ? component : t.gameObject.AddComponent<T>();
 
     static byte[] Bytes(Action<BinaryWriter> write)
     {
@@ -263,7 +271,8 @@ internal sealed class NorthPoleWorldSync : IDisposable
 
     byte[] State(Node node)
     {
-        return Bytes(w =>
+        stateStream.Position = 0; stateStream.SetLength(0);
+        var w = stateWriter;
         {
             var t = node.transform;
             w.Write(node.id); w.Write(Id(t.parent));
@@ -287,7 +296,12 @@ internal sealed class NorthPoleWorldSync : IDisposable
                 ColorValue(w, line.startColor); ColorValue(w, line.endColor);
                 w.Write(line.positionCount); for (int i = 0; i < line.positionCount; i++) Vector(w, line.GetPosition(i));
             }
-        });
+        }
+        int length = (int)stateStream.Length;
+        var buffer = stateStream.GetBuffer();
+        bool same = node.previous != null && node.previous.Length == length;
+        for (int i = 0; same && i < length; i++) same = node.previous[i] == buffer[i];
+        return same ? node.previous : stateStream.ToArray();
     }
 
     public void Capture(BinaryWriter writer)
@@ -311,7 +325,7 @@ internal sealed class NorthPoleWorldSync : IDisposable
         foreach (var transform in transforms)
         {
             var node = hostNodes[transform]; var state = State(node);
-            if (Equal(node.previous, state)) continue;
+            if (ReferenceEquals(node.previous, state)) continue;
             node.previous = state; changes.Add(state);
         }
         var removed = nodes.Keys.Where(id => !present.Contains(id)).ToArray();
@@ -353,15 +367,16 @@ internal sealed class NorthPoleWorldSync : IDisposable
             { t = new GameObject(name).transform; bound.Add(t); }
             t.SetParent(TransformById(parent), false); t.gameObject.layer = Mathf.Clamp(layer, 0, 31);
             var node = new Node { id = id, transform = t }; nodes.Add(id, node);
+            if (name == "Roaming Pixie") node.pixie = GetOrAdd<NorthPolePixieFlight>(t);
             byte kind = r.ReadByte(); Renderer renderer = null;
             if (kind == 1)
             {
-                var filter = t.GetComponent<MeshFilter>() ?? t.gameObject.AddComponent<MeshFilter>(); filter.sharedMesh = Asset(r.ReadInt32()) as Mesh;
-                renderer = t.GetComponent<MeshRenderer>() ?? t.gameObject.AddComponent<MeshRenderer>();
+                var filter = GetOrAdd<MeshFilter>(t); filter.sharedMesh = Asset(r.ReadInt32()) as Mesh;
+                renderer = GetOrAdd<MeshRenderer>(t);
             }
             else if (kind == 2)
             {
-                var skin = t.GetComponent<SkinnedMeshRenderer>() ?? t.gameObject.AddComponent<SkinnedMeshRenderer>();
+                var skin = GetOrAdd<SkinnedMeshRenderer>(t);
                 skin.sharedMesh = Asset(r.ReadInt32()) as Mesh; int root = r.ReadInt32();
                 var boneIds = new int[Count(r, 1024)]; for (int j = 0; j < boneIds.Length; j++) boneIds[j] = r.ReadInt32();
                 skin.localBounds = new Bounds(Vector(r), Vector(r)); skin.updateWhenOffscreen = true;
@@ -370,11 +385,11 @@ internal sealed class NorthPoleWorldSync : IDisposable
             }
             else if (kind == 3)
             {
-                var ps = t.GetComponent<ParticleSystem>() ?? t.gameObject.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var ps = GetOrAdd<ParticleSystem>(t); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
                 var main = ps.main; main.startLifetime = r.ReadSingle(); main.startSpeed = r.ReadSingle(); main.startSize = r.ReadSingle(); main.startColor = ColorValue(r); main.maxParticles = Count(r, 128);
                 var emission = ps.emission; emission.rateOverTime = r.ReadSingle(); ps.Play(); renderer = t.GetComponent<ParticleSystemRenderer>();
             }
-            else if (kind == 4) renderer = t.GetComponent<LineRenderer>() ?? t.gameObject.AddComponent<LineRenderer>();
+            else if (kind == 4) renderer = GetOrAdd<LineRenderer>(t);
             else if (kind != 0) throw new InvalidDataException("Invalid renderer kind.");
             if (renderer != null) { renderer.shadowCastingMode = (ShadowCastingMode)r.ReadByte(); renderer.receiveShadows = r.ReadBoolean(); }
         }
@@ -390,6 +405,9 @@ internal sealed class NorthPoleWorldSync : IDisposable
             node.fromPosition = t.localPosition; node.fromRotation = t.localRotation; node.fromScale = t.localScale;
             node.position = Vector(r); node.rotation = Rotation(r); node.scale = Vector(r); node.received = Time.unscaledTime;
             if (first) { t.localPosition = node.position; t.localRotation = node.rotation; t.localScale = node.scale; node.previous = Array.Empty<byte>(); }
+            if (node.pixie != null) node.pixie.ApplyReplicaPose(node.position, node.rotation, node.scale);
+            else if (!first && !node.interpolating && (t.localPosition != node.position || t.localRotation != node.rotation || t.localScale != node.scale))
+            { node.interpolating = true; interpolating.Add(node); }
             t.gameObject.SetActive(r.ReadBoolean());
             if (r.ReadBoolean())
             {
@@ -419,20 +437,29 @@ internal sealed class NorthPoleWorldSync : IDisposable
         }
     }
 
-    public void Interpolate()
+    // A packet can arrive on every rendered frame when GPU-bound. Include the
+    // frame step so receiving a new pose cannot reset movement to zero forever.
+    internal static float InterpolationFraction(float elapsed, float frameSeconds) =>
+        Mathf.Clamp01((Mathf.Max(0, elapsed) + Mathf.Max(0, frameSeconds)) * 15);
+
+    public void Interpolate() => Interpolate(Time.unscaledDeltaTime);
+    internal void Interpolate(float frameSeconds)
     {
-        foreach (var node in nodes.Values)
+        for (int i = interpolating.Count - 1; i >= 0; i--)
         {
-            if (node.transform == null) continue;
-            float fraction = Mathf.Clamp01((Time.unscaledTime - node.received) * 15);
+            var node = interpolating[i];
+            if (node.transform == null) { node.interpolating = false; interpolating.RemoveAt(i); continue; }
+            float fraction = InterpolationFraction(Time.unscaledTime - node.received, frameSeconds);
             node.transform.localPosition = Vector3.Lerp(node.fromPosition, node.position, fraction);
             node.transform.localRotation = Quaternion.Slerp(node.fromRotation, node.rotation, fraction);
             node.transform.localScale = Vector3.Lerp(node.fromScale, node.scale, fraction);
+            if (fraction >= 1) { node.interpolating = false; interpolating.RemoveAt(i); }
         }
     }
     public void Dispose()
     {
         if (client) foreach (var asset in runtimeAssets.Values) if (asset != null) Object.Destroy(asset);
-        nodes.Clear(); hostNodes.Clear(); runtimeAssets.Clear();
+        stateWriter.Dispose(); stateStream.Dispose();
+        interpolating.Clear(); nodes.Clear(); hostNodes.Clear(); runtimeAssets.Clear();
     }
 }

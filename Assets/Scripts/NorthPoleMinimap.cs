@@ -138,10 +138,10 @@ public sealed class NorthPoleMinimap : MonoBehaviour
         {
         Fill(Controls,new Color(.035f,.075f,.11f,.95f));
         float x=Controls.x+8,y=Controls.y+8,width=Controls.width-16;
-        if(GUI.Button(new Rect(x,y,width,28),"Follow Santa"))controller.FollowSanta();
+        if(GUI.Button(new Rect(x,y,width,28),"Follow me"))controller.FollowLocalCommander();
         bool wasEnabled=GUI.enabled;
         GUI.enabled=wasEnabled&&DarkElfIndustry.Instance!=null;
-        if(GUI.Button(new Rect(x,y+32,width,28),"Follow Evil Dwarf"))controller.FollowEvilDwarf();
+        if(GUI.Button(new Rect(x,y+32,width,28),"Follow opponent"))controller.FollowOpponent();
         GUI.enabled=wasEnabled;
         GUI.Label(new Rect(x,y+62,width,20),controller.FollowingSanta?"Following Santa":controller.FollowingEvilDwarf?"Following Evil Dwarf":"Free camera");
         if(GUI.Button(new Rect(x,y+82,36,30),"+"))controller.SetZoom(controller.Zoom-4);

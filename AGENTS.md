@@ -15,6 +15,10 @@ Updated: 2026-12-21. This records the work completed in the original development
 - Do not treat this handoff as permission to publish, communicate externally, or make unrelated changes.
 - **Todo tracking (user preference, 2026-12-20): update `Todo.md` as each task is completed.** Use `Step N (done) — Title` for a fully completed step. If broader scope or acceptance checks remain, use `Step N (partial) — Title` and mark completed substeps `[x]` with `Step N.M (done)` labels. Keep unfinished work unchecked, date the completion note and record actual validation/build paths and limitations. Do not leave completed work unmarked, or mark a broader physical-device/network gate done from compilation/simulated tests alone. The current catch-up update records completed baseline, touch/HUD, gameplay-control and worker-plan work under partial Steps 1, 2, 5 and 6; automatic return to a prior helper role and physical acceptance remain pending.
 
+## Build and packaging preference (2026-12-22)
+
+- Do not automatically create release players or ZIP packages after each change. The user builds the game from Unity. Only create a distributable build or ZIP when explicitly requested. Targeted compilation and isolated verification are still appropriate; do not overwrite existing releases.
+
 ## Local tools and credit efficiency (user preference, 2026-12-20)
 
 - **Always use local tools where possible. Prioritise reducing GPT credit use, even when local work takes longer.** Begin with targeted `rg` searches and local scripts; use local inference for bounded drafting, code review, bulk analysis and repetitive work. Keep remote-model orchestration and returned logs compact. Explain briefly which work is running locally; do not claim this chat itself runs on the GPU or promise a measured saving without usage evidence.
@@ -302,7 +306,7 @@ After script or runtime-spawning changes, stop and restart Play mode to recreate
 | Mouse wheel / Camera > Zoom in or Zoom out | Orthographic view zoom, without changing lens FOV. |
 | Alt + middle mouse drag | Orbit horizontally and tilt around the current focus (20-85 degrees); retains following. |
 | Middle mouse drag | Pan the camera independently of Santa. |
-| Home key / Follow me button | Recenter on the playable character; Camera also offers explicit Follow Santa and Follow dwarf. |
+| Home key / Follow me button | Recenter on the playable character; Camera also offers Follow me and Follow opponent. |
 | Follow Evil Dwarf button | Continuously follow the Dark Elf / Evil Dwarf. |
 | Minimap click | Inspect another world location with the camera. |
 | M / map visibility button | Show/hide minimap; camera controls stay visible. |
@@ -668,3 +672,32 @@ External previews and guides were saved under `C:\Users\Keith\Documents\Codex\20
 - Verification: Unity 6000.6.8f1 runtime and Editor compilation passed. Native-free production scheduler/structural allocation checks passed simultaneous progress, no assignment theft, pinned target continuation, structural completion without interrupting roof work and late-arriving workers (MIXED_CONSTRUCTION_ALL_OK).
 - Fresh isolated SantaExploration Play-mode reproduction with two real runtime helpers passed: one constructing the next igloo while the other upgraded a real roof cannon, with both completing (MIXED_PLAY_ALL_OK). Helper Tools/Art/MixedConstructionChecks.cs. An unrelated Unity Editor SearchDatabase index exception was logged during startup; the gameplay assertions and completion passed. No full two-scene/three-base, physical-input, role-regression or standalone build is claimed.
 - Native building material/prefab checks and rendered twilight preview passed (BUILDING_GLOW_ALL_OK). All three rendered buildings were inspected. Initial render check caught EmissiveIsBlack flags disabling igloo glow on prefab load; emission flags were corrected and rerun successfully. Helper Tools/Art/BuildingGlowChecks.cs. Logs/render in Temp/WorkerVerify (ignored scratch), copies under the current chat visualization directory. Tested runtime sources, igloo prefab and window textures SHA-256 matched deployed files. Restart Play to recreate workers/buildings.
+
+## Performance, display startup and pixie investigation (2026-12-22)
+
+- New complete release: `Builds/Windows-2026-12-22-Performance`; ZIP `Builds/DefendTheNorthPole-Performance-Windows-2026-12-22.zip`. Use the same complete package on both PCs. Earlier releases are preserved.
+- Distant supplied trees use a separate 3,705-triangle derivative; original 24,709-triangle meshes remain nearby and original art/prefabs/scenes are preserved. `Tools/Art/build_tree_reduced.py` uses installed Blender on preserved christmasdata; `NorthPoleForestMeshes.Build` creates the native Resources derivative. Screen-local LOD groups are prepared during scene tree creation on each peer.
+- Host world state serialisation reuses scratch storage and retains previous byte arrays for unchanged nodes. Client interpolation tracks moving nodes and stops writing stationary transforms. Wire format is unchanged; content catalog changes still require matching builds.
+- `NorthPoleDisplay` overrides saved windowed startup with borderless fullscreen at Display.main system dimensions. Explicit command-line fullscreen/window or dimension requests remain supported. Actual release fullscreen Home was visually verified and closed; no persistent desktop control.
+- User clarified two-player lag and both pixie movement/wing animation stopping, peer unknown. Stutter reproduced in bounded rendered local-peer measurements; throughput improved modestly, median remained approximately 31 ms. This is not a claim of a fully resolved lag complaint or physical LAN acceptance. All 312 MirrorChecks assertions passed across all faction combinations/both scenes; a 90-second real-transport headless check found eight moving, wing-animating pixies on both peers with no finished match. Reported freeze was not reproduced and remains open. Todo Step 29 is partial.
+- Release build passed with zero build warnings/errors and excludes all runtime verification helper types. Existing bindpose warnings and rendered stripped unused postprocessing shader messages remain. Evidence: `C:/Users/Keith/.codex/visualizations/2026/12/22/01a29de2-035b-7880-95fe-536a3d68b218`; see Todo Step 29 for measurements and exact logs. Two bounded installed qwen2.5-coder:14b reviews ran locally and were inspected; models unloaded before rendering. No downloads/paid generation; desktop sessions explicitly authorised by the user for this task.
+
+### Joining-player pixie presentation and camera follow-up (2026-12-22)
+
+- User confirmed pixies move/animate on host but appear frozen on joining PC. Roaming pixie replica nodes now have explicit local presentation components: received root-pose interpolation and local wing animation, with no client AI or dust spawning. Host/showreel sampling is retained. World sync uses TryGetComponent for component creation to handle Unity's missing-component sentinel objects correctly in Editor as well as players.
+- Camera/minimap controls are now Follow me / Follow opponent, resolving Local/Remote player commanders online and the selected/opposing commander in solo. Faction-specific internal helpers remain for solo settings.
+- Focused isolated Editor verification passed 23 assertions (actual serialized world graph recreation, client pose/wing sampling, and both camera choices for four faction pairings/two slots). Evidence `client-presentation-checks-3.log` in the 2026-12-22 evidence root above. This is not a fresh rendered physical two-PC check of the reported freeze; acceptance remains open in Todo 29.5. Step 30 records completed camera behavior.
+- No release player or ZIP was produced for this follow-up. The user builds from Unity; existing releases do not include these changes. Explicit user preference near the top of this file forbids automatic distributable/ZIP generation unless requested. No desktop access was used for the follow-up.
+
+### Low-spec evidence and optional diagnostics (2026-12-22)
+
+User supplied windowed-720p and fullscreen logs from Intel UHD/Direct3D 11 joining PC. Both connect and contain the same existing warnings, without runtime exceptions/OOM messages. User reports 720p fine and fullscreen base placement working but pixies still apparently frozen. Logs have no FPS/actual-resolution/snapshot-flow telemetry; the cause remains unconfirmed.
+
+`-dtnp-diagnostics` now enables lightweight five-second local log summaries (FPS/worst frame, actual resolution/mode, focus/time scale, snapshot rate/age, pixie counts and tracked root/wing motion), plus build/device identity and focus transitions. No diagnostic component is installed without the flag. First interval finds a pixie; subsequent intervals measure its movement. Source compiled and 23 focused Editor checks passed. No new player build/ZIP or desktop access. See Todo 29.6 for exact input/evidence paths and pending native-versus-720p fullscreen comparison.
+
+
+### Confirmed low-frame-rate client movement starvation (2026-12-22)
+
+The user's matching-build diagnostics now resolve the previous uncertainty. The slow Intel UHD client runs native 3840x2160 at about 5.7 FPS versus about 21.4 FPS at 1280x720, while both receive about 10.5–10.8 snapshots/s. At 4K pixie wings continue animating but root travel is zero. User reports GPU saturation. Each incoming snapshot reset interpolation elapsed time to zero before presentation, preventing progress whenever packets arrived every rendered frame. This affected ordinary replicated movement as well as pixies.
+
+Both paths now use a shared interpolation fraction that includes rendered frame duration; slow frames catch up to the latest authoritative pose and higher-FPS smoothing remains. An actual-serialization burst harness reproduced the old freeze (13 assertions), then passed 22 fixed-code checks plus the prior 23 presentation/camera checks in the isolated headless Editor. Evidence: `low-fps-before.log`, `low-fps-fixed.log`, `low-spec-log-comparison.json` in the existing 2026-12-22 evidence root. See Todo 29.7. No new release/ZIP or desktop access. User must rebuild in Unity and copy matching complete builds; slow-device confirmation remains pending. This source fix prevents movement starvation but does not make native 4K rendering fast on the integrated GPU; 720p fullscreen remains the practical workaround.

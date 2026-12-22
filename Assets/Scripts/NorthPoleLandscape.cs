@@ -130,6 +130,7 @@ public sealed class NorthPoleLandscape : MonoBehaviour
                 tree.name = "Snow Pine — outer forest";
                 tree.transform.localScale = Vector3.one * scale;
                 NorthPoleCombat.ImproveTree(tree);
+                NorthPoleForestDetail.Configure(tree);
             }
         }
         Physics.SyncTransforms();
